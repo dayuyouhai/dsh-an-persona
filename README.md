@@ -56,8 +56,10 @@ structbert-base-fact.zip是事件判断模型可下载，也可暂时可不用�
 
 区县边界（`assets/geo/districts/`）由 `postinstall` 首次联网生成，缺失不影响主体功能。
 
-<img width="2261" height="1194" alt="4" src="https://github.com/user-attachments/assets/75559f1a-6f5c-488d-a3cf-70b387a2c6d1" />
-
+<img width="2264" height="1189" alt="1" src="https://github.com/user-attachments/assets/75065e75-c131-4c69-80ec-bb9e84910daa" />
+<img width="2262" height="1188" alt="2" src="https://github.com/user-attachments/assets/dcfef05c-aeb4-4fcc-80e6-33ab422f2863" />
+<img width="2252" height="1192" alt="3" src="https://github.com/user-attachments/assets/949bc64f-4ac5-42de-9c1d-29ba44019640" />
+<img width="2261" height="1194" alt="4" src="https://github.com/user-attachments/assets/b898db60-deab-4637-8c50-5bcc5591dfc7" />
 
 ## 数据与隐私
 
