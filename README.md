@@ -1,2 +1,84 @@
-# dsh-an-persona
+# 鲸梦 · dsh-an-persona
+
 DSH 插件「鲸梦」：陪伴人格、本地永久记忆、人格演变。
+
+人格不是一段写死的 prompt，而是会随相处慢慢变化的状态；记忆全部留在本机 `persona.db`，不上传、不联网同步。
+本插件的开发过程中，大部分的精力都花在记忆检索的优化上，事实上就是前置检索。其他功能尚需要优化，但日常使用基本不受影响。
+在使用上，聊一次大概两三分钱，前置检索如果结果多，稍微多一两分。另外，学习功能和后面唤醒区间，也是一项挂机的固定花费，视个人情况是否开启。
+
+本仓库分发的是**编译产物**，不是源码：`lib/`、`client/`、`locale/`、`assets/` 与运行必需的脚本。`src/`、`tests/`、内部门禁与开发工具不公开。
+
+## 能力
+
+- **学习**：对话里的事实、偏好和关系线会被整理进记忆；该记的记，该降权的降权，不靠上下文窗口硬撑。
+- **检索**：按关系线、时间和话题找回相关片段，中文自己切词，不交给 FTS5。想起什么由当下场景决定，不是把历史整段塞回去。
+- **人格演化**：漂移与成长以「提议」落库，可以拒绝、可以回看，不会静默改写设定。
+- **面板**：设置页「鲸梦」入口，星图、记忆、生活、人格各页可查可改。
+
+## 安装
+
+仓库根就是插件包根（`package.json` 在根上）。
+
+macOS / Linux：
+
+```bash
+git clone https://github.com/dayuyouhai/dsh-an-persona.git ~/.dsh/dsh-config-manager/local-plugins/dsh-an-persona
+cd ~/.dsh/dsh-config-manager/local-plugins/dsh-an-persona
+npm install --omit=dev
+```
+
+Windows（PowerShell）：
+
+```powershell
+git clone https://github.com/dayuyouhai/dsh-an-persona.git "$env:USERPROFILE\.dsh\dsh-config-manager\local-plugins\dsh-an-persona"
+cd "$env:USERPROFILE\.dsh\dsh-config-manager\local-plugins\dsh-an-persona"
+npm install --omit=dev
+```
+
+装完重启 DSH，设置页会出现「鲸梦」；点它打开面板。
+
+## 依赖
+
+- Node `^22.19.0 || >=24.0.0`
+- DSH `>=0.2.0-rc.2 <0.3.0-0`
+- 运行时依赖只有 `fflate`，`npm install --omit=dev` 会装好
+- 可选：`onnxruntime-web` 与 `@huggingface/tokenizers`，用于本地向量与事实复核
+
+## 运行时资产
+
+`assets/vector/model/` 里的向量模型是**可选的运行时资产**，不随仓库分发。没有它插件照常对话，只是语义召回降级。需要时把 `model_quantized.onnx` 等文件放进该目录。
+
+区县边界（`assets/geo/districts/`）由 `postinstall` 首次联网生成，缺失不影响主体功能。
+
+## 数据与隐私
+
+人格与记忆全部存在本机的 `persona.db`，不上传、不联网同步。卸载插件前请自行备份数据目录。
+
+## 许可
+
+[PolyForm Noncommercial License 1.0.0](LICENSE)。
+
+- 允许：个人使用、研究、学习、hobby 项目；阅读、修改、非商业再分发（需带许可证原文）。
+- 禁止：任何商业用途，包括在商业产品/服务/项目内部使用，以及以商业为目的的集成、引用或再分发。需要商用另行授权。
+- 不提供任何担保。
+
+这是**源码可见的非商业许可**，不是 OSI 开源许可。
+
+## 参与方式
+
+**不接受 PR。** 源码、测试与发布流程由作者单独维护；fork 后的改动请自行维护，不保证兼容。
+
+## 联系与动态
+
+- 邮箱：`dayuyouhai[at]qq.com`（发信时把 `[at]` 换成 `@`）
+- GitHub：<https://github.com/dayuyouhai/dsh-an-persona>
+- B站：<https://space.bilibili.com/3707037726804928/dynamic>
+- 抖音：<https://v.douyin.com/O5rZePsP-dQ>
+
+只回复安装与故障，不保证及时。
+
+## 赞赏
+
+如果它对你有点用，可以请作者喝杯咖啡。赞赏是维护下去的信号，不构成购买、订阅或任何服务承诺。
+
+![赞赏码](assets/atlas/zx.png)
