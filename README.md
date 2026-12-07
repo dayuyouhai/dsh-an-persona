@@ -44,9 +44,11 @@ npm install --omit=dev
 - 运行时依赖只有 `fflate`，`npm install --omit=dev` 会装好
 - 可选：`onnxruntime-web` 与 `@huggingface/tokenizers`，用于本地向量与事实复核
 
-[bge-small-zh-v1.5-vector.zip]([url](https://github.com/dayuyouhai/dsh-an-persona/releases/download/deepseek/bge-small-zh-v1.5-vector.zip))是向量小模型，也可在面板中下载。
-[structbert-base-fact.zip]([url](https://github.com/dayuyouhai/dsh-an-persona/releases/download/deepseek/structbert-base-fact.zip))是事件判断模型可下载，也可暂时可不用下载。
+bge-small-zh-v1.5-vector.zip是向量小模型，也可在面板中下载。
+<https://github.com/dayuyouhai/dsh-an-persona/releases/download/deepseek/bge-small-zh-v1.5-vector.zip>
 
+structbert-base-fact.zip是事件判断模型可下载，也可暂时可不用下载。
+<https://github.com/dayuyouhai/dsh-an-persona/releases/download/deepseek/structbert-base-fact.zip>
 ## 运行时资产
 
 `assets/vector/model/` 里的向量模型是**可选的运行时资产**，不随仓库分发。没有它插件照常对话，只是语义召回降级。需要时把 `model_quantized.onnx` 等文件放进该目录。
