@@ -149,8 +149,9 @@
   }
 
   
-  function modelStateWithTask(base, task) {
+  function modelStateWithTask(base, task, installed) {
     if (!task || task.state === 'ready' || task.state === 'cancelled') return base
+    if (installed === true && task.state === 'failed') return base
     var text = modelTaskText(task)
     return text === '' ? base : text
   }
@@ -600,7 +601,9 @@
     var task = modelTaskOf('fact', assets)
     var stateText = nli ? (nli.state === 'ready' ? '已加载' : nli.state === 'idle' ? '已上传，首次复核时加载' : nli.state === 'missing-model' ? '未上传模型' : nli.state === 'missing-runtime' ? '缺 NLI 运行时' : '加载失败') : '复核状态未接线'
     if (nli && nli.reason) stateText += '：' + nli.reason
-    stateText = modelStateWithTask(stateText, task)
+    var factInstalled = !!(nli && (nli.state === 'ready' || nli.state === 'idle'))
+      || !!(assets && assets.installed && assets.installed.fact && (assets.installed.fact.state === 'ready' || assets.installed.fact.state === 'idle'))
+    stateText = modelStateWithTask(stateText, task, factInstalled)
     var modelName = nli && nli.model ? nli.model : ''
     var counts = status
       ? '待复核 ' + num(status.pending) + ' 条 · 已生效 ' + num(status.active) + ' 条 · 打回 ' + num(status.rejected) + ' 条 · 存疑 ' + num(status.disputed) + ' 条 · 已退位 ' + num(status.superseded) + ' 条'
@@ -937,8 +940,8 @@
     var sourceName = data.source === 'config' ? '插件配置' : (data.source === 'panel' ? '面板设置' : '默认')
     var probeText = ''
     if (probe && probe.dir) {
-      if (probe.hasDatabase) probeText = '这个目录里已经有鲸梦数据（persona.db）：重启后直接使用它，不会复制当前数据。'
-      else if (probe.exists) probeText = '目录已存在，但还没有 persona.db：勾选复制可把当前记忆带过去，否则重启后会从空库开始。'
+      if (probe.hasDatabase || probe.hasAttachments || probe.hasSettings) probeText = '这个目录里已经有鲸梦数据：保存时会让你选择「覆盖」还是「使用现有数据」。'
+      else if (probe.exists) probeText = '目录已存在，但还没有鲸梦数据：勾选复制可把当前记忆带过去，否则重启后会从空库开始。'
       else probeText = '目录还不存在，保存时会创建：勾选复制可把当前记忆带过去，否则重启后会从空库开始。'
     }
     var html = '<h3>数据目录</h3><p>人格、记忆、附件与设置都存放在这里。默认是 <code>' +
@@ -971,6 +974,14 @@
         ? '<button class="quick-btn" type="button" data-settings-action="data-dir-confirm-empty">仍然切换（空库开始）</button>'
         : '') +
       '</div>'
+    if (ui && ui.dataDirOccupied === true) {
+      html += '<div class="notice bad">目标目录已有鲸梦数据。选「覆盖并切换」会用当前目录的数据替换它；选「使用现有数据」只切换指针，不改动目标里的任何文件。</div>' +
+        '<div class="form-actions">' +
+        '<button class="quick-btn on" type="button" data-settings-action="data-dir-overwrite">覆盖并切换</button>' +
+        '<button class="quick-btn" type="button" data-settings-action="data-dir-adopt">使用现有数据</button>' +
+        '<button class="quick-btn" type="button" data-settings-action="data-dir-cancel-occupied">取消</button>' +
+        '</div>'
+    }
     html += fallbackHtml
     html += '<p class="field-hint">当前生效：<code>' + esc(data.active || '') + '</code>（来源：' + esc(sourceName) + '）</p>'
     if (data.pending) {
@@ -1033,7 +1044,9 @@
     var model = data.model || {}
     var task = modelTaskOf('vector', assets)
     var modelState = model.state === 'ready' ? '已加载' : model.state === 'missing-model' ? '未上传模型' : model.state === 'missing-runtime' ? '缺语义运行时' : model.state === 'error' ? '加载失败' : '已上传，首次检索时加载'
-    modelState = modelStateWithTask(modelState, task)
+    var vectorInstalled = model.state === 'ready' || model.state === 'idle'
+      || !!(assets && assets.installed && assets.installed.vector && (assets.installed.vector.state === 'ready' || assets.installed.vector.state === 'idle'))
+    modelState = modelStateWithTask(modelState, task, vectorInstalled)
     var rounds = typeof data.maxRounds === 'number' ? data.maxRounds : 5
     var evidenceMin = typeof data.evidenceMin === 'number' ? data.evidenceMin : 3
     var evidenceMax = typeof data.evidenceMax === 'number' ? data.evidenceMax : 5
@@ -3278,6 +3291,7 @@
     dataDirHtml: dataDirHtml,
     searchStatus: searchStatus,
     searchHtml: searchHtml,
+    modelStateWithTask: modelStateWithTask,
     modelGuideHtml: modelGuideHtml,
     profileHtml: profileHtml,
     multiLimit: multiLimit,

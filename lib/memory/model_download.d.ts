@@ -23,6 +23,7 @@ export interface ModelDownloader {
         error: string;
     }>;
     cancel(kind: ModelKind): boolean;
+    clear(kind: ModelKind): boolean;
     restore(): void;
 }
 export interface ModelDownloaderDeps {

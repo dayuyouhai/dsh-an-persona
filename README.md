@@ -51,8 +51,8 @@ npm install --omit=dev
 
 下载地址：
 
-- 向量小模型 `bge-small-zh-v1.5-vector.zip`（面板里也能下载）：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/deepseek/bge-small-zh-v1.5-vector.zip>
-- 事件判断模型 `structbert-base-fact.zip`（不下也能跑）：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/deepseek/structbert-base-fact.zip>
+- 向量小模型 `bge-small-zh-v1.5-vector.zip`（面板里也能下载）：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/dsh-an-persona/bge-small-zh-v1.5-vector.zip>
+- 事件判断模型 `structbert-base-fact.zip`（不下也能跑）：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/dsh-an-persona/structbert-base-fact.zip>
 
 区县边界（`assets/geo/districts/`）由 `postinstall` 首次联网生成，缺失不影响主体功能。
 

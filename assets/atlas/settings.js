@@ -1173,17 +1173,37 @@
     return labels[code] || code
   }
 
-  function saveDataDir(confirmEmpty) {
+  function saveDataDir(mode) {
     if (!state.dataDir || state.dataDir.locked === true) return
     var value = dataDirValue()
-    var migrate = dataDirMigrateChecked()
-    setNotice('general-data-dir', migrate ? '保存中（可能正在复制数据）…' : '保存中…')
-    post('/data-dir', { dir: value, migrate: migrate, confirmEmpty: confirmEmpty === true }).then(function (data) {
+    var kind = mode || ''
+    var confirmEmpty = kind === 'empty'
+    var overwrite = kind === 'overwrite'
+    var adopt = kind === 'adopt'
+    var confirmOccupied = overwrite || adopt
+    var migrate = overwrite ? true : (adopt ? false : dataDirMigrateChecked())
+    setNotice('general-data-dir', overwrite ? '覆盖并复制中（可能正在复制数据）…' : (migrate ? '保存中（可能正在复制数据）…' : '保存中…'))
+    post('/data-dir', {
+      dir: value,
+      migrate: migrate,
+      confirmEmpty: confirmEmpty,
+      confirmOccupied: confirmOccupied,
+      overwrite: overwrite,
+    }).then(function (data) {
       if (data.ok !== true) {
         if (data.error && data.error.code === 'empty-target') {
           state.ui.dataDirConfirmEmpty = true
+          state.ui.dataDirOccupied = false
           state.dataDirProbe = data.probe || state.dataDirProbe
           setNotice('general-data-dir', '目标目录还没有鲸梦数据；确认后重启会从空库开始。', true)
+          renderDataDir()
+          return
+        }
+        if (data.error && data.error.code === 'target-occupied') {
+          state.ui.dataDirOccupied = true
+          state.ui.dataDirConfirmEmpty = false
+          state.dataDirProbe = data.probe || state.dataDirProbe
+          setNotice('general-data-dir', '目标目录已有鲸梦数据：选「覆盖并切换」或「使用现有数据」。', true)
           renderDataDir()
           return
         }
@@ -1197,6 +1217,7 @@
       state.dataDirProbe = null
       state.ui.dataDirDraft = null
       state.ui.dataDirConfirmEmpty = false
+      state.ui.dataDirOccupied = false
       var target = state.dataDir && state.dataDir.selected ? state.dataDir.selected : value
       var copied = data.migrated
       var copiedText = ''
@@ -1208,7 +1229,9 @@
         copiedText = parts.length ? '；已复制 ' + parts.join('、') : ''
       }
       var emptyText = confirmEmpty === true && !copied ? '（空库开始）' : ''
-      setNotice('general-data-dir', '已保存' + emptyText + copiedText + '，重启 DSH 后切换到 ' + target)
+      var adoptText = adopt ? '（使用目标现有数据）' : ''
+      var overwriteText = overwrite ? '（已覆盖目标原有数据）' : ''
+      setNotice('general-data-dir', '已保存' + emptyText + adoptText + overwriteText + copiedText + '，重启 DSH 后切换到 ' + target)
       renderDataDir()
     }).catch(function (error) {
       setNotice('general-data-dir', '保存失败：' + (error && error.message ? error.message : String(error)), true)
@@ -1227,6 +1250,7 @@
       state.dataDirProbe = null
       state.ui.dataDirDraft = null
       state.ui.dataDirConfirmEmpty = false
+      state.ui.dataDirOccupied = false
       setNotice('general-data-dir', '已恢复默认；重启 DSH 后生效。')
       renderDataDir()
     }).catch(function (error) {
@@ -1252,7 +1276,38 @@
     })
   }
 
+  
   function openDirPicker() {
+    if (!state.dataDir || state.dataDir.locked === true) return
+    setNotice('general-data-dir', '正在打开系统目录选择框…')
+    post('/data-dir/pick', {}).then(function (data) {
+      if (data && data.ok === true) {
+        setNotice('general-data-dir', '')
+        if (typeof data.dir === 'string' && data.dir !== '') applyPickedDataDir(data.dir)
+        return
+      }
+      var code = data && data.error ? data.error.code : ''
+      if (code === 'busy') {
+        setNotice('general-data-dir', '已经有一个目录选择窗口开着，先把它处理掉。', true)
+        return
+      }
+      openBuiltinDirPicker()
+    }).catch(function () {
+      openBuiltinDirPicker()
+    })
+  }
+
+  function applyPickedDataDir(path) {
+    state.ui.dataDirDraft = path
+    state.ui.dataDirConfirmEmpty = false
+    state.ui.dataDirOccupied = false
+    var input = $('#dataDirInput')
+    if (input) input.value = path
+    renderDataDir()
+    probeDataDirDraft()
+  }
+
+  function openBuiltinDirPicker() {
     var dialog = $('#dirDialog')
     if (!dialog) return
     state.ui.dirList = null
@@ -1317,6 +1372,8 @@
     var listing = state.ui.dirList
     if (!listing) return
     state.ui.dataDirDraft = listing.path
+    state.ui.dataDirConfirmEmpty = false
+    state.ui.dataDirOccupied = false
     var input = $('#dataDirInput')
     if (input) input.value = listing.path
     closeDirPicker()
@@ -2717,6 +2774,8 @@
         setNotice(noticeKey, '向量模型已替换，正在后台重建索引')
         renderGeneral()
       }
+      
+      loadModelAssets()
     }).catch(function (error) {
       setNotice(noticeKey, '上传失败：' + (error && error.message ? error.message : String(error)), true)
     })
@@ -4305,9 +4364,15 @@
       else if (action === 'trace-kind') setTraceKind(value)
       else if (action === 'refresh-about') loadAbout(true)
       else if (action === 'pick-data-dir') openDirPicker()
-      else if (action === 'save-data-dir') saveDataDir(false)
+      else if (action === 'save-data-dir') saveDataDir('')
       else if (action === 'reset-data-dir') resetDataDir()
-      else if (action === 'data-dir-confirm-empty') saveDataDir(true)
+      else if (action === 'data-dir-confirm-empty') saveDataDir('empty')
+      else if (action === 'data-dir-overwrite') saveDataDir('overwrite')
+      else if (action === 'data-dir-adopt') saveDataDir('adopt')
+      else if (action === 'data-dir-cancel-occupied') {
+        state.ui.dataDirOccupied = false
+        renderDataDir()
+      }
       else if (action === 'dir-enter') loadDirList(value)
     })
 
@@ -4331,6 +4396,7 @@
       else if (key === 'data-dir') {
         state.ui.dataDirDraft = el.value
         state.ui.dataDirConfirmEmpty = false
+        state.ui.dataDirOccupied = false
       } else if (key === 'data-dir-migrate') state.ui.dataDirMigrate = el.checked !== false
     })
 
@@ -4434,7 +4500,7 @@
       var inputKey = el.getAttribute('data-settings-input')
       if (inputKey === 'data-dir') {
         event.preventDefault()
-        saveDataDir(false)
+        saveDataDir('')
       } else if (inputKey === 'weather-city') {
         event.preventDefault()
         el.blur()

@@ -5,6 +5,9 @@ export interface DataDirMigration {
     files: number;
     bytes: number;
 }
+export interface DataDirMigrationOptions {
+    overwrite?: boolean;
+}
 export interface DataDirView {
     active: string;
     defaultDir: string;
@@ -20,7 +23,7 @@ export interface DataDirSettingsDeps {
     active: string;
     configured: string;
     fallbackFrom?: string;
-    relocate?: (target: string) => DataDirMigration;
+    relocate?: (target: string, options?: DataDirMigrationOptions) => DataDirMigration;
 }
 export type DataDirSaveResult = {
     ok: true;

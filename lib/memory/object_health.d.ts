@@ -36,6 +36,7 @@ export declare class ObjectIndexHealth {
     close(): void;
     private startBuild;
     private readStatus;
+    private dropStaleStatus;
     private writeStatus;
     private alive;
 }

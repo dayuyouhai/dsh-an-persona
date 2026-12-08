@@ -540,6 +540,10 @@ window.__ModuleLoader__.load({
 
     
     function dockClampRect(rect) {
+      
+      
+      
+      if (rect === null || rect === undefined) return null
       const maxW = Math.max(DOCK_MIN.w, window.innerWidth - DOCK_EDGE * 2)
       const maxH = Math.max(DOCK_MIN.h, window.innerHeight - DOCK_EDGE * 2)
       const w = Math.min(Math.max(Math.round(rect.w), DOCK_MIN.w), maxW)
@@ -747,8 +751,10 @@ window.__ModuleLoader__.load({
       const dragRef = React.useRef(null)
       
       const boxRef = React.useRef(null)
-      const posRef = React.useRef(pos)
-      posRef.current = pos
+      
+      const viewPos = dockClampPos(pos.x, pos.y)
+      const posRef = React.useRef(viewPos)
+      posRef.current = viewPos
 
       
       const stickRef = React.useRef(true)
@@ -1004,7 +1010,7 @@ window.__ModuleLoader__.load({
         if (typeof w !== 'number' || typeof h !== 'number' || w <= 0 || h <= 0) return undefined
         setMenuSize((previous) => (previous.w === w && previous.h === h ? previous : { w, h }))
         return undefined
-      }, [menu.open, menu.error, pos.x, pos.y])
+      }, [menu.open, menu.error, viewPos.x, viewPos.y])
 
       
       React.useEffect(() => {
@@ -1083,7 +1089,7 @@ window.__ModuleLoader__.load({
       }
 
       
-      const dockRect = rect === null ? dockClampRect(dockInitialRect(pos)) : rect
+      const dockRect = rect === null ? dockClampRect(dockInitialRect(viewPos)) : dockClampRect(rect)
 
       
       const onBoxDown = (event, kind) => {
@@ -1570,7 +1576,7 @@ window.__ModuleLoader__.load({
           'aria-expanded': open,
           title: '拖动移动，点击展开',
           className: 'dsh-dock-ball',
-          style: { left: `${pos.x}px`, top: `${pos.y}px` },
+          style: { left: `${viewPos.x}px`, top: `${viewPos.y}px` },
           onPointerDown: onBallPointerDown,
           onPointerMove: onBallPointerMove,
           onPointerUp: onBallPointerUp,
@@ -1590,7 +1596,7 @@ window.__ModuleLoader__.load({
         ),
         
         menu.open
-          ? h('div', { ref: menuRef, className: 'dsh-dock-menu', style: dockMenuPos(pos, menuSize), role: 'menu' },
+          ? h('div', { ref: menuRef, className: 'dsh-dock-menu', style: dockMenuPos(viewPos, menuSize), role: 'menu' },
             h('button', {
               type: 'button',
               role: 'menuitem',
@@ -1614,7 +1620,7 @@ window.__ModuleLoader__.load({
         
         open || toasts.length === 0
           ? null
-          : h('div', { className: 'dsh-dock-toasts', style: dockToastStack(pos) },
+          : h('div', { className: 'dsh-dock-toasts', style: dockToastStack(viewPos) },
             toasts.map((toast) => h('button', {
               key: toast.id,
               type: 'button',

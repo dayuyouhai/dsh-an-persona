@@ -30,7 +30,10 @@ export interface DataDirCopyResult {
     files: number;
     bytes: number;
 }
-export declare function copyDataDir(source: string, target: string): DataDirCopyResult;
+export interface DataDirCopyOptions {
+    overwrite?: boolean;
+}
+export declare function copyDataDir(source: string, target: string, options?: DataDirCopyOptions): DataDirCopyResult;
 export declare function createDataBackup(dataDir: string, destDir: string, reason: string, now?: Date): DataBackupManifest;
 export declare function listDataBackups(destDir: string): DataBackupSummary[];
 export declare function verifyDataBackup(destDir: string, id: string): string[];

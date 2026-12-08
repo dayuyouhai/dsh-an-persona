@@ -12,6 +12,7 @@ export interface DataDirProbe {
     isDirectory: boolean;
     hasDatabase: boolean;
     hasAttachments: boolean;
+    hasSettings: boolean;
 }
 export interface DataDirEntry {
     name: string;
