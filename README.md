@@ -49,7 +49,17 @@ npm install --omit=dev
 
 `assets/vector/model/` 里的向量模型是**可选的运行时资产**，不随仓库分发。没有它插件照常对话，只是语义召回降级。需要时把 `model_quantized.onnx` 等文件放进该目录。
 
+下载地址：
+
+- 向量小模型 `bge-small-zh-v1.5-vector.zip`（面板里也能下载）：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/deepseek/bge-small-zh-v1.5-vector.zip>
+- 事件判断模型 `structbert-base-fact.zip`（不下也能跑）：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/deepseek/structbert-base-fact.zip>
+
 区县边界（`assets/geo/districts/`）由 `postinstall` 首次联网生成，缺失不影响主体功能。
+
+<img width="2264" height="1189" alt="1" src="https://github.com/user-attachments/assets/75065e75-c131-4c69-80ec-bb9e84910daa" />
+<img width="2262" height="1188" alt="2" src="https://github.com/user-attachments/assets/dcfef05c-aeb4-4fcc-80e6-33ab422f2863" />
+<img width="2252" height="1192" alt="3" src="https://github.com/user-attachments/assets/949bc64f-4ac5-42de-9c1d-29ba44019640" />
+<img width="2261" height="1194" alt="4" src="https://github.com/user-attachments/assets/b898db60-deab-4637-8c50-5bcc5591dfc7" />
 
 ## 数据与隐私
 
@@ -82,4 +92,5 @@ npm install --omit=dev
 
 如果它对你有点用，可以请作者喝杯咖啡。赞赏是维护下去的信号，不构成购买、订阅或任何服务承诺。
 
-![赞赏码](assets/atlas/zx.png)
+<img width="360" alt="赞赏码" src="https://github.com/user-attachments/assets/1aa8c761-09d5-4031-a885-9b60bc4d7778" />
+
