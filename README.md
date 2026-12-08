@@ -20,9 +20,25 @@ DSH 插件「鲸梦」：陪伴人格、本地长记忆、人格演变、QQ和�
 
 ## 安装
 
-dsh plugin add https://github.com/dayuyouhai/dsh-an-persona/releases/download/dsh-an-persona/dsh-an-persona-0.1.0.tgz
+推荐 npm，国内默认走 npmmirror 镜像，不需要 git、不用 clone：
 
-仓库根就是插件包根（`package.json` 在根上）。
+```powershell
+dsh plugin add dsh-an-persona
+```
+
+升级同样一条，带上版本标签拉最新：
+
+```powershell
+dsh plugin add dsh-an-persona@latest
+```
+
+没有 npm 账号、或要从 GitHub 直接装，用 Release 里的 tgz：
+
+```powershell
+dsh plugin add https://github.com/dayuyouhai/dsh-an-persona/releases/download/dsh-an-persona/dsh-an-persona-0.1.1.tgz
+```
+
+想自己改代码，就把仓库 clone 到本地插件目录（仓库根就是包根）：
 
 macOS / Linux：
 
@@ -40,7 +56,7 @@ cd "$env:USERPROFILE\.dsh\dsh-config-manager\local-plugins\dsh-an-persona"
 npm install --omit=dev
 ```
 
-装完重启 DSH，设置页会出现「鲸梦」；点它打开面板。
+装完重启 DSH，设置页会出现「鲸梦」；点它打开面板。有新版时关于页和侧栏会提示，只比较版本号，不上传任何数据。
 
 ## 依赖
 

@@ -156,6 +156,22 @@
     return text === '' ? base : text
   }
 
+  
+  function searchWithAssets(search, assets) {
+    if (!search || !search.model || search.model.state !== 'missing-model') return search
+    var installed = assets && assets.installed ? assets.installed.vector : null
+    if (!installed || !installed.state || installed.state === 'missing-model') return search
+    var dim = typeof search.model.dim === 'number' && search.model.dim > 0 ? search.model.dim : 512
+    var model = { state: installed.state, dim: dim }
+    if (typeof installed.reason === 'string' && installed.reason !== '') model.reason = installed.reason
+    var copy = {}
+    for (var key in search) {
+      if (Object.prototype.hasOwnProperty.call(search, key)) copy[key] = search[key]
+    }
+    copy.model = model
+    return copy
+  }
+
   function bandLabel(value) {
     var n = typeof value === 'number' ? value : 0
     if (n < 0.35) return '偏低'
@@ -1039,8 +1055,8 @@
   }
 
   function searchHtml(search, notices, assets) {
-    var status = searchStatus(search)
-    var data = search || {}
+    var data = searchWithAssets(search, assets) || {}
+    var status = searchStatus(data)
     var model = data.model || {}
     var task = modelTaskOf('vector', assets)
     var modelState = model.state === 'ready' ? '已加载' : model.state === 'missing-model' ? '未上传模型' : model.state === 'missing-runtime' ? '缺语义运行时' : model.state === 'error' ? '加载失败' : '已上传，首次检索时加载'
@@ -3215,22 +3231,63 @@
     }
     return html
   }
-  function aboutHtml(config, doctor) {
+  
+  function updatePillHtml(update) {
+    var data = update || {}
+    if (data.state !== 'available' || data.dismissed === true || !data.latest) return ''
+    return '<button class="update-pill" type="button" data-settings-action="update-open" role="status" aria-label="发现新版本 v' +
+      esc(data.latest) + '，点击查看">' +
+      '<span class="update-dot" aria-hidden="true"></span>' +
+      '<span>新版本 v' + esc(data.latest) + '</span>' +
+      '<span class="update-pill-arrow" aria-hidden="true">↑</span></button>'
+  }
+
+  function aboutHtml(config, doctor, updateArg) {
     var data = config || {}
+    var update = updateArg || {}
     var status = doctorStatus(doctor)
+    var local = data.version ? 'v' + data.version : '读取中…'
+    var versionCell = esc(local)
+    if (data.version) {
+      if (update.state === 'available' && update.latest) {
+        if (update.dismissed === true) {
+          versionCell += ' <span class="field-hint">已忽略 v' + esc(update.latest) + '</span>' +
+            ' <button class="quick-btn" type="button" data-settings-action="update-restore">恢复提示</button>'
+        } else {
+          versionCell += update.url
+            ? ' <a class="about-update-link" href="' + esc(update.url) + '" target="_blank" rel="noreferrer">新版本 v' +
+              esc(update.latest) + ' 可用 · 前往下载</a>'
+            : ' <span class="about-update-link">新版本 v' + esc(update.latest) + ' 可用</span>'
+          versionCell += ' <button class="quick-btn" type="button" data-settings-action="update-dismiss">忽略此版本</button>'
+          if (update.error) versionCell += ' <span class="field-hint">本次检查失败，显示的是缓存结果</span>'
+        }
+      } else if (update.state === 'current') {
+        versionCell += ' <span class="field-hint">已是最新</span>' +
+          ' <button class="quick-btn" type="button" data-settings-action="update-check">检查更新</button>'
+      } else if (update.state === 'error') {
+        versionCell += ' <span class="field-hint">检查更新失败</span>' +
+          ' <button class="quick-btn" type="button" data-settings-action="update-check">重试</button>'
+      } else {
+        versionCell += ' <span class="field-hint">未检查</span>' +
+          ' <button class="quick-btn" type="button" data-settings-action="update-check">检查更新</button>'
+      }
+      if (update.checking === true) versionCell += ' <span class="field-hint">检查中…</span>'
+    }
     var rows = [
-      ['插件', 'dsh-an-persona'],
-      ['版本', data.version ? 'v' + data.version : '读取中…'],
-      ['数据目录', data.dataDir || '读取中…'],
-      ['数据库结构', data.schemaLoaded === true ? '已加载' : data.schemaLoaded === false ? '未加载' : '读取中'],
-      ['启动时间', data.startedAt ? fmtDateTime(data.startedAt) : '—'],
-      ['运行期自检', status.text + (status.tone === 'bad' || status.tone === 'warn' ? '，去「调试」看明细' : '')],
+      ['插件', 'dsh-an-persona', false],
+      ['版本', versionCell, true],
+      ['数据目录', data.dataDir || '读取中…', false],
+      ['数据库结构', data.schemaLoaded === true ? '已加载' : data.schemaLoaded === false ? '未加载' : '读取中', false],
+      ['启动时间', data.startedAt ? fmtDateTime(data.startedAt) : '—', false],
+      ['运行期自检', status.text + (status.tone === 'bad' || status.tone === 'warn' ? '，去「调试」看明细' : ''), false],
     ]
     return '<h3>关于鲸梦</h3>' +
       '<p>人格、记忆与唤醒都在本地 persona.db 里；星图主界面来自随包发布的 atlas.html，保持原样。</p>' +
       '<table class="kv">' + rows.map(function (row) {
-        return '<tr><th>' + esc(row[0]) + '</th><td>' + esc(row[1]) + '</td></tr>'
+        return '<tr' + (row[0] === '版本' ? ' id="aboutVersion"' : '') + '><th>' + esc(row[0]) + '</th><td>' +
+          (row[2] ? row[1] : esc(row[1])) + '</td></tr>'
       }).join('') + '</table>' +
+      '<p class="field-hint">升级检查只读取最新版本号，不上传任何数据；检测源是 npm 镜像，GitHub 只作兜底。</p>' +
       '<div class="about-sponsor">' +
         '<div class="about-sponsor-copy">' +
           '<h3>支持鲸梦</h3>' +
@@ -3292,6 +3349,7 @@
     searchStatus: searchStatus,
     searchHtml: searchHtml,
     modelStateWithTask: modelStateWithTask,
+    searchWithAssets: searchWithAssets,
     modelGuideHtml: modelGuideHtml,
     profileHtml: profileHtml,
     multiLimit: multiLimit,
@@ -3327,6 +3385,7 @@
     debugLogHtml: debugLogHtml,
     mindDebugHtml: mindDebugHtml,
     aboutHtml: aboutHtml,
+    updatePillHtml: updatePillHtml,
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api

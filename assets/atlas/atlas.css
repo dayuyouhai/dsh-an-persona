@@ -37,6 +37,15 @@ button{cursor:pointer;background:none;border:0}
 .status-title{font-size:calc(12px * var(--ui-font-scale));font-weight:500;color:var(--text-1)}
 .status-sub{font-style:normal;font-weight:400;font-size:calc(10px * var(--ui-font-scale));line-height:1.4;font-family:var(--font-mono);color:var(--text-3)}
 .version{margin-top:14px;font-style:normal;font-weight:400;font-size:calc(9px * var(--ui-font-scale));line-height:1.4;font-family:var(--font-mono);letter-spacing:.05em;color:var(--text-3)}
+/* 侧栏升级提示：只放在「本地只读」上方，不抢状态卡的语义。 */
+.update-pill{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:9px 12px;border:1px solid color-mix(in srgb,var(--warn) 42%,var(--hairline));border-radius:12px;background:color-mix(in srgb,var(--warn) 10%,var(--surface-2));color:var(--text-1);font-size:calc(11px * var(--ui-font-scale));line-height:1.35;text-align:left;transition:background .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease)}
+.update-pill:hover{background:color-mix(in srgb,var(--warn) 16%,var(--surface-2));border-color:var(--warn)}
+.update-pill:active{transform:scale(.99)}
+.update-dot{flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 16%,transparent)}
+.update-pill-arrow{margin-left:auto;font-family:var(--font-mono);color:var(--warn)}
+.about-update-link{color:var(--accent);text-decoration:none;font-weight:500}
+.about-update-link:hover{text-decoration:underline}
+.about-version-flash th,.about-version-flash td{background:color-mix(in srgb,var(--accent) 12%,transparent);transition:background .4s var(--ease)}
 .workspace{display:flex;flex-direction:column;min-width:0;min-height:0}
 .topbar{flex:0 0 72px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px;background:var(--surface-1);border-bottom:1px solid var(--hairline-soft)}
 .top-tools{display:flex;align-items:center;gap:8px;flex-shrink:0}

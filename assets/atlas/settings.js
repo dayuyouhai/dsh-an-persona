@@ -26,6 +26,7 @@
     debug: null,
     doctor: null,
     config: null,
+    update: null,
     vision: null, model: null,
     
     
@@ -36,6 +37,7 @@
     calibration: null,
     notices: {},
     ui: {
+      aboutScroll: false,
       profileDraft: null,
       profileDirty: false,
       profileNote: '',
@@ -199,6 +201,7 @@
   var filesHtml = V.filesHtml, filePreviewHtml = V.filePreviewHtml, learnHtml = V.learnHtml
   var debugHeaderHtml = V.debugHeaderHtml, doctorHtml = V.doctorHtml, debugLogHtml = V.debugLogHtml
   var mindDebugHtml = V.mindDebugHtml, aboutHtml = V.aboutHtml
+  var updatePillHtml = V.updatePillHtml
 
 
   function traceSummary(record) {
@@ -1091,7 +1094,23 @@
   }
 
   function renderAbout() {
-    setHtml('#aboutInfo', aboutHtml(state.config, state.doctor))
+    setHtml('#aboutInfo', aboutHtml(state.config, state.doctor, state.update))
+    if (state.ui.aboutScroll === true) {
+      state.ui.aboutScroll = false
+      setTimeout(scrollAboutVersion, 0)
+    }
+  }
+
+  function scrollAboutVersion() {
+    var row = $('#aboutVersion')
+    if (!row) return
+    if (typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    if (row.classList && typeof row.classList.add === 'function') {
+      row.classList.add('about-version-flash')
+      setTimeout(function () {
+        if (row.classList && typeof row.classList.remove === 'function') row.classList.remove('about-version-flash')
+      }, 1600)
+    }
   }
 
 
@@ -2373,6 +2392,42 @@
     })
   }
 
+  function renderUpdate() {
+    setHtml('#updatePillSlot', updatePillHtml(state.update))
+    if (state.tab === 'about') renderAbout()
+  }
+
+  
+  function loadUpdate(force) {
+    if (state.update && force !== true) {
+      renderUpdate()
+      return Promise.resolve(state.update)
+    }
+    if (force === true && state.update) {
+      state.update.checking = true
+      renderUpdate()
+    }
+    return get('/update' + (force === true ? '?refresh=1' : '')).then(function (data) {
+      if (data.ok !== true) throw new Error(errorCode(data))
+      state.update = data
+      renderUpdate()
+      return data
+    }).catch(function (error) {
+      state.update = {
+        state: 'error',
+        local: state.config && state.config.version ? state.config.version : '',
+        latest: null,
+        url: null,
+        checkedAt: null,
+        checking: false,
+        dismissed: false,
+        error: error && error.message ? error.message : String(error),
+      }
+      renderUpdate()
+      return state.update
+    })
+  }
+
   function loadAbout(force) {
     if (state.config && state.doctor && !force) {
       renderAbout()
@@ -2410,7 +2465,7 @@
     var reload = refresh === true
     if (tab === 'general' || tab === 'persona') loadPersona(reload)
     else if (tab === 'life') loadLife(reload)
-    if (tab === 'general') { loadVision(reload); loadModel(reload); loadDataDir(reload) }
+    if (tab === 'general') { loadVision(reload); loadModel(reload); loadDataDir(reload); if (state.modelAssets) loadModelAssets() }
     else if (tab === 'memory') loadMemory(reload)
     else if (tab === 'people') loadPeople(reload)
     else if (tab === 'factaudit') { loadFactAudit(reload); loadCalibration(reload); loadModel(reload) }
@@ -2776,6 +2831,9 @@
       }
       
       loadModelAssets()
+      
+      
+      if (kind === 'vector') loadPersona(true)
     }).catch(function (error) {
       setNotice(noticeKey, '上传失败：' + (error && error.message ? error.message : String(error)), true)
     })
@@ -4216,7 +4274,25 @@
         })
       }
       else if (action === 'model-download') startModelDownload(value)
-      else if (action === 'refresh-general') { loadPersona(true); loadVision(true); loadModel(true) }
+      else if (action === 'refresh-general') { loadPersona(true); loadVision(true); loadModel(true); loadModelAssets(); loadUpdate(true) }
+      else if (action === 'update-open') {
+        state.ui.aboutScroll = true
+        activate('about', true)
+      }
+      else if (action === 'update-check') loadUpdate(true)
+      else if (action === 'update-dismiss' || action === 'update-restore') {
+        var updateVersion = action === 'update-restore' ? '' : (state.update && state.update.latest ? state.update.latest : '')
+        if (action === 'update-dismiss' && updateVersion === '') return
+        post('/update/dismiss', { version: updateVersion }).then(function (data) {
+          if (data.ok !== true) throw new Error(errorCode(data))
+          state.update = data
+          renderUpdate()
+        }).catch(function (error) {
+          if (!state.update) return
+          state.update.error = error && error.message ? error.message : String(error)
+          renderUpdate()
+        })
+      }
       else if (action === 'refresh-persona') loadPersona(true)
       else if (action === 'persona-rollback') {
         state.ui.personaRollbackVersion = value ? Number(value) : null
@@ -4527,6 +4603,8 @@
     activate(tab)
     
     loadModelAssets()
+    
+    loadUpdate(false)
   }
 
   

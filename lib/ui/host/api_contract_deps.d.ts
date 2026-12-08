@@ -41,6 +41,8 @@ import type { RejectStatsStore } from './reject_stats.js';
 import type { ConsolidationView, FeedSummary, MemoryView, WakeStatsView } from './api_contract_views.js';
 import type { SearchApi } from './api_contract_search.js';
 import type { SubpluginsApi } from './api_contract_subplugins.js';
+import type { UpdateApi } from '../../core/update_contract.js';
+export type { UpdateApi, UpdateSnapshot, UpdateState } from '../../core/update_contract.js';
 export type PersonaApiDeps = import('../../kernel/contracts/http.js').KernelHttpDeps & {
     version: string;
     startedAt: string;
@@ -50,6 +52,7 @@ export type PersonaApiDeps = import('../../kernel/contracts/http.js').KernelHttp
     tracer: Tracer;
     store: JsonlStore;
     dataDirSettings: DataDirSettings;
+    update?: UpdateApi;
     backup: {
         view(): {
             settings: {
