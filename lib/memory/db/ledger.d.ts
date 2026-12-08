@@ -1,0 +1,21 @@
+import type { DbHandle } from './connect.js';
+export declare const LEDGER_KEYS: {
+    readonly wake: "ledger:wake";
+    readonly consolidation: "ledger:consolidation";
+    readonly marks: "ledger:marks";
+    readonly maintenance: "ledger:maintenance";
+    readonly learn: "ledger:learn";
+    readonly learnTopics: "ledger:learn-topics";
+    readonly learnLocal: "ledger:learn-local";
+    readonly lastChannel: "ledger:last-channel";
+    readonly life: "ledger:life";
+    readonly lifeState: "ledger:life-state";
+    readonly learnMerge: "ledger:learn-merge";
+    readonly reject: "ledger:reject";
+};
+export interface Ledger {
+    read<T>(key: string): T | undefined;
+    update<T>(key: string, work: (current: T | undefined) => T): T | undefined;
+    problems(): string[];
+}
+export declare function createLedger(handle: DbHandle | undefined): Ledger;

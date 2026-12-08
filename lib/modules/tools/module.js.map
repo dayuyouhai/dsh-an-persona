@@ -1,0 +1,1 @@
+{"version":3,"file":"module.js","sourceRoot":"","sources":["../../../src/modules/tools/module.ts"],"names":[],"mappings":"AAEA,MAAM,CAAC,MAAM,WAAW,GAAmB;IACzC,EAAE,EAAE,OAAO;IACX,IAAI,EAAE,IAAI;IACV,KAAK,EAAE,EAAE;IACT,QAAQ,EAAE,EAAE;IACZ,KAAK,EAAE,EAAE,KAAK,EAAE,IAAI,EAAE;IACtB,SAAS,EAAE,CAAC,mBAAmB,EAAE,cAAc,EAAE,eAAe,CAAC;CAClE,CAAA"}

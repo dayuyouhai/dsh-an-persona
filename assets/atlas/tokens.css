@@ -1,0 +1,51 @@
+/* 鲸梦 · 设计令牌（颜色 / 字体 / 圆角 / 字号缩放的唯一真源）。
+   两个消费方都靠同一组属性命中：iframe 里的 atlas.html（`<html>` 上带
+   `data-persona-scope data-theme="…"`）与 DSH 页面里的窗口壳层、聊天框
+   （根节点上带同样两个属性）。所以 JS 里一个色值都不许再写——壳层改了主题
+   只是换 `data-theme`，颜色由浏览器重新算。
+   星域的固定深色在 atlas.css 的 `.sky` 里单独重声明，不在此列。 */
+[data-persona-scope]{
+  --font-sans:"Geist","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --font-mono:"Geist Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --r-card:12px; --r-ctrl:9px; --r-pill:999px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --glass-blur:16px;
+  --ui-font-scale:1.1;  /* 全局字体缩放默认 110%；外观抽屉的大中小/自定义只改这一个值 */
+}
+/* 薄暮 · 默认 */
+[data-persona-scope][data-theme="dusk"]{
+  --void:#1C2030; --surface-1:#202537; --surface-2:#262B40; --surface-3:#2E3450;
+  --hairline:#3E4763; --hairline-soft:#333B55;
+  --text-1:#F2F0EA; --text-2:#B9BBD0; --text-3:#9096B0;
+  --accent:#F2B966; --accent-ink:#241C10;
+  --star-gold:#E8B469; --star-violet:#9C8FD0; --star-cyan:#6FBDB8; --link:#7E9AC4;
+  --dust-a:#E4E0F2; --dust-b:#F0CE9A; --dust-c:#C2B6EA; --dust-d:#A6D9D4;
+  --ok:#5CC79B; --ok-ink:#10261E; --warn:#E7B96B; --danger:#F09595;
+  --panel-alpha:72%; --glass-blur:16px;
+  --nebula-op:.58; --core-op:.06;
+}
+/* 深空 · 对照 */
+[data-persona-scope][data-theme="void"]{
+  --void:#070A12; --surface-1:#0B1120; --surface-2:#0E1424; --surface-3:#141C30;
+  --hairline:#2A3A5C; --hairline-soft:#1B2740;
+  --text-1:#F2F5FF; --text-2:#A8B4D4; --text-3:#7C8AAE;
+  --accent:#F2B966; --accent-ink:#12182A;
+  --star-gold:#F2B966; --star-violet:#A794F0; --star-cyan:#67D8D0; --link:#7FA6E8;
+  --dust-a:#CFD8F5; --dust-b:#F2B966; --dust-c:#A794F0; --dust-d:#67D8D0;
+  --ok:#4ADE9B; --ok-ink:#0A1F17; --warn:#F5C56A; --danger:#FF9B9B;
+  --panel-alpha:72%; --glass-blur:16px;
+  --nebula-op:.7; --core-op:.1;
+}
+/* 素纸 · 浅色对照，仅作用于外围 UI / 设置面板；星域由 .sky 固定为深色 */
+[data-persona-scope][data-theme="paper"]{
+  --void:#E8E6E0; --surface-1:#F1EFE9; --surface-2:#F7F5EF; --surface-3:#FFFFFF;
+  --hairline:#C4C1B7; --hairline-soft:#D8D5CC;
+  --text-1:#22242C; --text-2:#4E5261; --text-3:#666B79;
+  --accent:#8A5418; --accent-ink:#FFF8EC;
+  --star-gold:#8A5418; --star-violet:#6E5FA8; --star-cyan:#2E7C78; --link:#5C7396;
+  --dust-a:#6C7182; --dust-b:#9A6A28; --dust-c:#6E5FA8; --dust-d:#2E7C78;
+  --ok:#1E7A57; --ok-ink:#F0FAF5; --warn:#9A6A1A; --danger:#B3261E;
+  --panel-alpha:86%; --glass-blur:10px;
+  --nebula-op:.7; --core-op:.1;
+}
+[data-persona-scope].contrast-boost{ --text-2:var(--text-1); --text-3:var(--text-2); }

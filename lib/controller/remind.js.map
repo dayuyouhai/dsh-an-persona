@@ -1,0 +1,1 @@
+{"version":3,"file":"remind.js","sourceRoot":"","sources":["../../src/controller/remind.ts"],"names":[],"mappings":"AAIA,MAAM,UAAU,YAAY,CAC1B,SAA6B,EAC7B,GAAW;IAEX,IAAI,SAAS,KAAK,SAAS;QAAE,OAAO,SAAS,CAAA;IAC7C,OAAO,IAAI,CAAC,GAAG,CAAC,SAAS,EAAE,GAAG,CAAC,CAAA;AACjC,CAAC"}

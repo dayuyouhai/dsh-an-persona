@@ -1,0 +1,93 @@
+import type { FactGuardReviewPort } from '../../controller/consolidation_facts.js';
+export { retryPolicyOf, retrySkippedAction } from '../../controller/consolidation_wiring.js';
+import type { ConsolidationResult } from '../../controller/consolidation_run.js';
+import type { ConsolidationBatchInfo, ConsolidationWiring, ChatSource } from '../../controller/consolidation_wiring.js';
+import type { Ledger } from '../../memory/db/ledger.js';
+import type { PeopleRuntime } from '../../memory/people_runtime.js';
+import type { EventLog } from '../../memory/events.js';
+import type { Disposition, DispositionReading } from '../../memory/disposition.js';
+import type { InferPort } from '../../llm/gateway.js';
+import type { KnowledgeStore } from '../../memory/knowledge.js';
+import type { FileStore } from '../../memory/attachment_files.js';
+import { type TicLearning } from '../../controller/tic_learn.js';
+import { type TicRuntime } from '../../memory/tic.js';
+import type { RecordsDb } from '../../memory/db/store.js';
+import type { PersonaProfile } from '../../memory/presets.js';
+import type { DebugEntry } from '../../memory/debug_log.js';
+import type { SessionSummaryStore } from '../../memory/session_summary.js';
+interface ModelPort {
+    canRun: () => boolean;
+    canRunBrain?: () => boolean;
+}
+export interface MemoryRuntimeDeps {
+    ledger: Ledger;
+    transact?: (work: () => void) => void;
+    chat: ChatSource;
+    chatOf?: (scope: string) => ChatSource;
+    scopes?: () => string[];
+    events: EventLog;
+    people: PeopleRuntime;
+    persona: {
+        profile: () => PersonaProfile;
+        disposition: () => DispositionReading;
+        applyDisposition: (score: Disposition & {
+            why: string;
+        }, basedOn: string[]) => void;
+        applyOwn: (input: {
+            text: string;
+            why: string;
+        }, basedOn: string[]) => boolean;
+        settleOwn: (reason: string) => boolean;
+        removeGrowth: (text: string) => {
+            ok: true;
+        } | {
+            ok: false;
+            error: string;
+        };
+    };
+    applyObserve: (input: {
+        text: string;
+        why: string;
+    }, basedOn: string[]) => string | undefined;
+    observations: () => Array<{
+        text: string;
+    }>;
+    growth: {
+        read(): Array<{
+            text: string;
+            why: string;
+        }>;
+    };
+    tic?: {
+        db?: RecordsDb;
+        enabled: () => boolean;
+    };
+    setTermPref: (text: string) => void;
+    enabled: () => boolean;
+    model: ModelPort;
+    infer: InferPort;
+    constitution?: () => string;
+    brief?: () => string;
+    knowledge: KnowledgeStore;
+    files: FileStore;
+    onLearnNote: (text: string) => void;
+    syncVectors?: () => void;
+    debugLog: {
+        write(entry: DebugEntry): void;
+    };
+    note: (...messages: string[]) => void;
+    retryPolicy?: () => {
+        retry: boolean;
+        maxRetries: number;
+    };
+    sessionSummary?: SessionSummaryStore;
+    summaryTurns?: () => number;
+    factGuard?: FactGuardReviewPort;
+    onBatchApplied?: (result: ConsolidationResult, batch: ConsolidationBatchInfo) => void;
+}
+export interface MemoryRuntime {
+    consolidation: ConsolidationWiring;
+    tic?: TicLearning;
+    ticStore?: TicRuntime;
+}
+export declare function setupMemoryRuntime(deps: MemoryRuntimeDeps): MemoryRuntime;

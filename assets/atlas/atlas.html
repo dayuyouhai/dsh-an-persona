@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-persona-scope data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>鲸梦 · 星图与设置</title>
+<script>
+/* 首帧外观：默认素纸 / 缩放 1 由 HTML 属性与 :root 变量直接给出，避免任何
+   首帧空白。真正的外观偏好（主题 / 字号）落在 persona-settings.json 的 `look`
+   section，由 initDefaults 在 DOM 就绪后异步 GET /atlas/look 拉取并应用——
+   这样关闭面板重开（overlay 重建 iframe）也能记住，不依赖浏览器 cookie
+   （iframe 实例不共享 cookie）。拉取前先以默认值渲染，拉到后无闪烁切换。 */
+</script>
+<!--
+  鲸梦 · 星图与设置（DSH 插件资产）
+  同源静态资源七件：本页 + atlas.js + views.js + settings.js + atlas.css +
+  tokens.css + shell.css，零第三方依赖、不联网。设置页由 views.js 拼 HTML、
+  settings.js 取数与写入；星图只读 `/atlas/data`，不再接受手工注入。
+  **首屏只加载 atlas.js + 两份 CSS**：视图/设置/数据库三份脚本共 316KB，
+  由 atlas.js 在进入设置 tab 时按需注入，并在星图取数完成后空闲预热。
+  星图基线：五个数据域共用一个 Canvas，背景与光晕预渲染到离屏画布；动效
+  上限 30 FPS，悬停、选中、拖动、搜索时停帧，避免每帧模糊与 DOM 粒子。
+  字体统一走 --ui-font-scale：所有字号都是 calc(Npx * var(--ui-font-scale))。
+  单页 TAB 应用，默认星图；设置面板收进右上角图标抽屉。
+-->
+<!-- 设计令牌（颜色 / 字体 / 圆角 / 字号缩放）来自 tokens.css，与 DSH 页面的
+     窗口壳层、聊天框共用同一份；本页只管自己的布局（atlas.css）。次序不能反：
+     令牌先到，atlas.css 里的 calc(Npx * var(--ui-font-scale)) 才有值可乘。 -->
+<link rel="stylesheet" href="/api/dsh-an-persona/atlas/tokens.css">
+<link rel="stylesheet" href="/api/dsh-an-persona/atlas/atlas.css">
+</head>
+<body>
+<div class="app">
+  <!-- ── 侧栏 ── -->
+  <aside class="sidebar" aria-label="主导航">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="11" stroke="var(--accent)" stroke-width="1" opacity=".6"/>
+        <ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(-28 16 16)" stroke="var(--star-violet)" stroke-width="1"/>
+        <circle cx="16" cy="16" r="3.2" fill="var(--accent)"/>
+        <circle cx="27" cy="10" r="1.6" fill="var(--star-cyan)"/>
+        <circle cx="5" cy="22" r="1.2" fill="var(--text-2)"/>
+      </svg>
+      <div class="brand-text">
+        <div class="brand-name">鲸梦</div>
+        <div class="brand-sub">PERSONA · MEMORY · ATLAS</div>
+      </div>
+    </div>
+
+    <div class="side-group">星图&nbsp; / &nbsp;STARFIELD</div>
+    <nav aria-label="星图" role="tablist">
+      <button class="nav-item" id="tab-stars" role="tab" aria-selected="false" aria-controls="overview" tabindex="-1" data-tab="stars" data-nav="星域总览">
+        <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 1.5l1.6 5.9L16.5 9l-5.9 1.6L9 16.5 7.4 10.6 1.5 9l5.9-1.6L9 1.5Z" fill="var(--accent)"/></svg><span>星域总览</span>
+      </button>
+      <button class="nav-item" id="tab-map" role="tab" aria-selected="true" aria-controls="sky" tabindex="0" data-tab="map" data-nav="星图">
+        <svg viewBox="0 0 18 18" fill="none" stroke-width="1.2" aria-hidden="true"><circle cx="9" cy="9" r="6.4" opacity=".55"/><circle cx="9" cy="9" r="2.2"/><circle cx="9" cy="2.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.4" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="2.6" cy="9" r="1.2" fill="currentColor" stroke="none"/></svg><span>星图</span>
+      </button>
+    </nav>
+
+    <div class="side-group tight">设置&nbsp; / &nbsp;SETTINGS</div>
+    <nav aria-label="设置" role="tablist">
+      <button class="nav-item" id="tab-general" role="tab" aria-selected="false" aria-controls="pane-general" tabindex="-1" data-tab="general" data-nav="通用">
+        <svg viewBox="0 0 18 18" fill="none" stroke-width="1.2" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12" stroke-linecap="round"/><circle cx="6.5" cy="5" r="1.8" fill="var(--surface-1)"/><circle cx="11.5" cy="9" r="1.8" fill="var(--surface-1)"/><circle cx="7.5" cy="13" r="1.8" fill="var(--surface-1)"/></svg><span>通用</span>
+      </button>
+      <button class="nav-item" id="tab-persona" role="tab" aria-selected="false" aria-controls="pane-persona" tabindex="-1" data-tab="persona" data-nav="人格">
+        <svg viewBox="0 0 18 18" fill="none" stroke-width="1.2" aria-hidden="true"><circle cx="9" cy="6" r="2.6"/><path d="M3.5 15c.6-3 2.8-4.6 5.5-4.6S13.9 12 14.5 15" stroke-linecap="round"/></svg><span>人格</span>
+      </button>
+      <button class="nav-item" id="tab-memory" role="tab" aria-selected="false" aria-controls="pane-memory" tabindex="-1" data-tab="memory" data-nav="记忆">
+        <svg viewBox="0 0 18 18" fill="none" stroke-width="1.2" aria-hidden="true"><ellipse cx="9" cy="4.8" rx="5.8" ry="2.2"/><path d="M3.2 4.8v4c0 1.2 2.6 2.2 5.8 2.2s5.8-1 5.8-2.2v-4M3.2 8.8v4c0 1.2 2.6 2.2 5.8 2.2s5.8-1 5.8-2.2v-4"/></svg><span>记忆</span>
+      </button>
+      <button class="nav-item" id="tab-life" role="tab" aria-selected="false" aria-controls="pane-life" tabindex="-1" data-tab="life" data-nav="生活">
+        <svg viewBox="0 0 18 18" fill="none" stroke-width="1.2" aria-hidden="true"><path d="M3.2 4.4h11.6M3.2 9h11.6M3.2 13.6h11.6" stroke-linecap="round"/><circle cx="6.2" cy="4.4" r="1.5" fill="var(--surface-1)"/><circle cx="11.8" cy="9" r="1.5" fill="var(--surface-1)"/><circle cx="7.4" cy="13.6" r="1.5" fill="var(--surface-1)"/></svg><span>生活</span>
+      </button>
+      <button class="nav-item" id="tab-people" role="tab" aria-selected="false" aria-controls="pane-people" tabindex="-1" data-tab="people" data-nav="人物">
+        <svg viewBox="0 0 18 18" fill="none" stroke-width="1.2" aria-hidden="true"><circle cx="6.2" cy="6.2" r="2.4"/><path d="M2.4 15c.5-2.7 2.2-4.1 4.4-4.1s3.8 1.4 4.2 3.7" stroke-linecap="round"/><circle cx="13.1" cy="6.9" r="1.9"/><path d="M11.4 12.2c.4-1.6 1.6-2.4 3-2.4 1.4 0 2.4.7 2.8 2.2" stroke-linecap="round"/></svg><span>人物</span>
+      </button>
+      <button class="nav-item" id="tab-factaudit" role="tab" aria-selected="false" aria-controls="pane-factaudit" tabindex="-1" data-tab="factaudit" data-nav="审计">
+        <svg viewBox="0 0 18 18" fill="none" stroke-width="1.2" aria-hidden="true"><path d="M9 2.2 15 4.6v4.3c0 3.5-2.3 6-6 7.1-3.7-1.1-6-3.6-6-7.1V4.6L9 2.2Z" stroke-linejoin="round"/><path d="m6.2 9 1.9 1.9 3.9-4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>审计</span>
+      </button>
+      <button class="nav-item" id="tab-learn" role="tab" aria-selected="false" aria-controls="pane-learn" tabindex="-1" data-tab="learn" data-nav="学问">
+        <svg viewBox="0 0 18 18" fill="none" stroke-width="1.2" aria-hidden="true"><path d="M3.2 3.4h9.2c.9 0 1.6.7 1.6 1.6v9.6H4.8c-.9 0-1.6-.7-1.6-1.6V3.4Z" stroke-linejoin="round"/><path d="M4.8 12.8h10" stroke-linecap="round"/><path d="M6 6h6M6 8.6h4.2" stroke-linecap="round"/></svg><span>学问</span>
+      </button>
+      <button class="nav-item" id="tab-files" role="tab" aria-selected="false" aria-controls="pane-files" tabindex="-1" data-tab="files" data-nav="附件">
+        <svg viewBox="0 0 18 18" fill="none" stroke-width="1.2" aria-hidden="true"><path d="M4.6 2.5h5l3.8 3.8v9.2H4.6z" stroke-linejoin="round"/><path d="M9.6 2.5v3.8h3.8" stroke-linejoin="round"/><path d="M6.8 10.6h4.4M6.8 13h3" stroke-linecap="round"/></svg><span>附件</span>
+      </button>
+      <button class="nav-item" id="tab-backup" role="tab" aria-selected="false" aria-controls="pane-backup" tabindex="-1" data-tab="backup" data-nav="备份">
+        <svg viewBox="0 0 18 18" fill="none" stroke-width="1.2" aria-hidden="true"><rect x="3" y="4" width="12" height="10" rx="2"/><path d="M3 7.5h12M7 4v3.5M11 4v3.5" stroke-linecap="round"/><path d="M6.5 11h5" stroke-linecap="round"/></svg><span>备份</span>
+      </button>
+      <button class="nav-item" id="tab-plugins" role="tab" aria-selected="false" aria-controls="pane-plugins" tabindex="-1" data-tab="plugins" data-nav="插件">
+        <svg viewBox="0 0 18 18" fill="none" stroke-width="1.2" aria-hidden="true"><rect x="3" y="3" width="6" height="12" rx="2"/><path d="M9 6h3.2M9 9h4.2M9 12h3.2" stroke-linecap="round"/></svg><span>插件</span>
+      </button>
+      <button class="nav-item" id="tab-debug" role="tab" aria-selected="false" aria-controls="pane-debug" tabindex="-1" data-tab="debug" data-nav="调试">
+        <svg viewBox="0 0 18 18" fill="none" stroke-width="1.2" aria-hidden="true"><rect x="6" y="6" width="6" height="8" rx="2.4"/><path d="M9 3v3M6 8H3M15 8h-3M6 12H3.5M14.5 12H12M6.5 15l-2 1.5M11.5 15l2 1.5" stroke-linecap="round"/></svg><span>调试</span>
+      </button>
+      <button class="nav-item" id="tab-about" role="tab" aria-selected="false" aria-controls="pane-about" tabindex="-1" data-tab="about" data-nav="关于">
+        <svg viewBox="0 0 18 18" fill="none" stroke-width="1.2" aria-hidden="true"><circle cx="9" cy="9" r="6.4"/><path d="M9 8v5" stroke-linecap="round"/><circle cx="9" cy="5.4" r=".9" fill="currentColor" stroke="none"/></svg><span>关于</span>
+      </button>
+    </nav>
+
+    <div class="side-spacer"></div>
+    <div class="status-card">
+      <svg class="status-dot" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="var(--ok)" opacity=".2"/><circle cx="5" cy="5" r="2.2" fill="var(--ok)"/></svg>
+      <div><div class="status-title">本地只读</div><div class="status-sub" id="renderState">persona.db · 打开星图时取数</div></div>
+    </div>
+    <div class="version">DSH PLUGIN · PERSONA</div>
+  </aside>
+
+  <div class="workspace">
+    <!-- ── 顶栏 ── -->
+    <header class="topbar" id="topbar" data-tab="map">
+      <div>
+        <div class="crumb" id="pageCrumb">鲸梦&nbsp; / &nbsp;星图&nbsp; / &nbsp;星图</div>
+        <h1 class="page-title" id="pageTitle">星图</h1>
+      </div>
+      <div class="top-tools">
+        <button class="top-tool" id="settingsToggle" type="button" aria-controls="settingsPanel" aria-expanded="false" aria-haspopup="dialog" aria-label="打开外观与星图设置" title="外观与星图设置">
+          <svg viewBox="0 0 20 20" fill="none" stroke-width="1.3" aria-hidden="true"><circle cx="10" cy="10" r="6.4"/><path d="M10 3.6v12.8" stroke-linecap="round"/><path d="M10 3.6a6.4 6.4 0 0 1 0 12.8" fill="currentColor" stroke="none" opacity=".5"/></svg>
+          <span>外观</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- ── 星域总览：轻量统计，不建 Canvas ── -->
+      <section class="tabpane pad overview" id="overview" role="tabpanel" aria-labelledby="tab-stars" aria-hidden="true">
+        <div class="tab-head"><div class="eyebrow">LOCAL STARFIELD&nbsp; / &nbsp;OVERVIEW</div>
+          <h2>星域总览</h2><p>五个数据域直接来自本地库：人格、记忆、念头、关系、学问。这里只算总量，进入星图后才会建画布。</p></div>
+        <div class="stat-grid" id="overviewStats"></div>
+        <div class="overview-panels">
+          <div class="box overview-mix" id="overviewMix"></div>
+          <div class="box overview-health" id="overviewHealth"></div>
+        </div>
+        <div class="overview-domains" id="overviewDomains"></div>
+        <div class="box overview-recent" id="overviewRecent"></div>
+        <div class="overview-go"><button class="btn btn-primary" id="overviewGo">进入星图</button></div>
+      </section>
+
+      <!-- ── 星图：定稿原型的 3D 星域 + 富详情 ── -->
+      <section class="sky tabpane on" id="sky" role="tabpanel" aria-labelledby="tab-map" aria-label="记忆星图">
+        <canvas id="atlasCanvas" tabindex="0" role="img" aria-label="记忆星图：数据域是星系，大类是恒星，记录绕行，卫星是细节。悬停查看，点击展开。"></canvas>
+        <div class="atlas-vignette" aria-hidden="true"></div>
+
+        <header class="atlas-topbar">
+          <div class="atlas-brand">
+            <div class="atlas-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 1.8l1.8 8.4L22.2 12l-8.4 1.8L12 22.2l-1.8-8.4L1.8 12l8.4-1.8L12 1.8Z" fill="#F2C56B" opacity=".96"/>
+                <circle cx="12" cy="12" r="2.1" fill="#FFF7E0"/>
+              </svg>
+            </div>
+            <div>
+              <div class="eyebrow">PERSONA&nbsp; / &nbsp;MEMORY&nbsp; / &nbsp;ATLAS</div>
+              <h1>记忆星图</h1>
+              <p>五个数据域，一张会呼吸的本地记忆图。<br>星系是数据域，恒星是大类，星球是内容，卫星是细节。</p>
+            </div>
+          </div>
+          <div class="atlas-actions">
+            <label class="atlas-search" for="searchInput">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" stroke-width="1.5"/><path d="M15.4 15.4L20 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span class="sr-only">检索记忆节点</span>
+              <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索一条记忆…">
+              <span class="atlas-search-count" id="searchCount"></span>
+            </label>
+            <button class="atlas-ghost atlas-auto on" id="autoToggle" type="button" aria-pressed="true" title="暂停 / 继续自动漫游"><span class="pulse"></span><span>自动漫游</span></button>
+            <button class="atlas-ghost" id="indexBtn" type="button" title="打开目录"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>目录</span></button>
+          </div>
+        </header>
+
+        <aside class="atlas-rail" aria-label="数据域筛选">
+          <div class="atlas-rail-head"><span>数据域</span><em id="domainCount">05 DOMAINS</em></div>
+          <button class="atlas-rail-all active" id="railAll" type="button" aria-pressed="true"><span>全部星域</span><span>↖</span></button>
+          <div class="atlas-rail-list" id="railList"></div>
+          <div class="atlas-rail-hint">点击星域聚焦；空白处按住拖动可平移整张图，滚轮缩放。</div>
+          <div class="atlas-rail-foot" id="mapHud">读取本地库…</div>
+        </aside>
+
+        <aside class="atlas-detail" id="detailCard" aria-live="polite" aria-label="选中内容">
+          <div class="detail-kicker" id="detailKicker">本地库 · 只读</div>
+          <h2 class="detail-title" id="detailTitle">记忆总量</h2>
+          <div class="detail-meta" id="detailMeta"></div>
+          <div class="detail-body" id="detailBody"></div>
+        </aside>
+
+        <footer class="atlas-hud">
+          <div class="atlas-legend" aria-hidden="true">
+            <span><i></i>星系 · 数据域</span>
+            <span><i></i>恒星 · 大类</span>
+            <span><i></i>星球 · 内容</span>
+            <span><i></i>卫星 · 细节</span>
+          </div>
+          <div class="atlas-hud-right">
+            <span class="atlas-live"><i></i><span id="liveText">LIVE</span></span>
+            <span id="modeText">AUTO · ≤30 FPS</span>
+            <span id="zoomText">144%</span>
+          </div>
+        </footer>
+
+        <div class="atlas-tools" aria-label="视图控制">
+          <button class="atlas-tool" id="zoomIn" type="button" title="放大一档（+45%）" aria-label="放大一档">＋</button>
+          <button class="atlas-tool" id="zoomOut" type="button" title="缩小一档（-45%）" aria-label="缩小一档">−</button>
+          <button class="atlas-tool wide" id="zoomReset" type="button" title="重置视图">◎</button>
+        </div>
+
+        <div class="atlas-hover" id="hoverChip"></div>
+
+        <div class="atlas-empty" id="emptyState">
+          <b>本地库还没有可画的记录</b>
+          <span id="emptyHint">固定记忆、事件、日记、念头、学问出现后，会在这里长成星域；空域不会占位。</span>
+        </div>
+
+        <div class="atlas-scrim" id="atlasScrim"></div>
+        <aside class="atlas-drawer" id="indexDrawer" aria-hidden="true" aria-label="星图索引">
+          <div class="atlas-drawer-head">
+            <div><b>索引</b><span>MEMORY INDEX</span></div>
+            <button class="atlas-drawer-close" id="indexClose" type="button" aria-label="关闭目录">×</button>
+          </div>
+          <div class="atlas-drawer-hint">与画布一一对应的文字视图；点任一行回到星图并选中该内容。</div>
+          <div class="atlas-drawer-body" id="indexBody"></div>
+        </aside>
+      </section>
+
+
+      <!-- ── 设置 01 · 通用 ── -->
+      <section class="tabpane pad" id="pane-general" role="tabpanel" aria-labelledby="tab-general" aria-hidden="true">
+        <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;GENERAL</div>
+          <h2>通用</h2><p>模型、识图、检索与运行环境。改完立即保存。</p></div>
+        <div class="settings-grid triple equal">
+          <div class="box" id="generalModel"></div>
+          <div class="box" id="generalVision"></div>
+          <div class="box" id="generalSearch"></div>
+        </div>
+        <div class="settings-grid triple equal">
+          <div class="box" id="generalReject"></div>
+          <div class="box" id="generalWeather"></div>
+          <div class="box" id="generalDataDir"></div>
+        </div>
+        <div class="box" id="generalDatabase">
+          <h3>数据库</h3>
+          <p>直接查看 <code>persona.db</code> 里的表和行：按表翻页、表内筛选、跨表搜索。只读，不写库、不改运行时。</p>
+          <div class="form-actions">
+            <button class="quick-btn" type="button" data-db-action="open">查看数据库…</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 设置 02 · 人格 ── -->
+      <section class="tabpane pad" id="pane-persona" role="tabpanel" aria-labelledby="tab-persona" aria-hidden="true">
+        <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;PERSONA</div>
+          <h2>人格</h2><p>人格的档案、口头禅、人格成长与变化时间线。设定是人写的、能整版回档；自己长出来的性格可逐条去除或整体回档（见下方）。</p></div>
+        <div class="box" id="personaProfile"></div>
+        <div class="box" id="personaTic"></div>
+        <div class="settings-grid">
+          <div class="box" id="personaTimeline"></div>
+          <div class="box" id="personaGrowth"></div>
+        </div>
+        <div class="settings-grid">
+          <div class="box" id="personaObservation"></div>
+          <div class="box" id="personaGrowthSnap"></div>
+        </div>
+      </section>
+
+      <!-- ── 设置 03 · 记忆 ── -->
+      <section class="tabpane pad" id="pane-memory" role="tabpanel" aria-labelledby="tab-memory" aria-hidden="true">
+        <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;MEMORY</div>
+          <h2>记忆</h2><p>你是谁、记得的事与最近对话窗口。账号关联在插件页，聊天记录与主观标注都在 persona.db。</p></div>
+        <div class="settings-grid equal">
+          <div class="box" id="memoryOwner"></div>
+          <div class="memory-side">
+            <div class="box" id="memoryContext"></div>
+            <div class="box compact-card" id="memoryConsolidate"></div>
+          </div>
+        </div>
+        <div class="settings-grid equal">
+          <div class="box" id="memoryDay"></div>
+          <div class="box" id="memorySession"></div>
+        </div>
+        <div class="settings-grid">
+          <div class="box" id="memoryMind"></div>
+          <div class="box" id="memorySubjective"></div>
+        </div>
+        <div class="box" id="memoryRecent"></div>
+      </section>
+
+      <!-- ── 设置 04 · 生活 ── -->
+      <section class="tabpane pad" id="pane-life" role="tabpanel" aria-labelledby="tab-life" aria-hidden="true">
+        <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;LIFE</div>
+          <h2>生活</h2><p>人格的生活：此刻在哪、在做什么、有没有抱着对方；状态按“现在 / 刚才 / 上次知道”显示。一条真实来源一个 case，每一拍都留下痕迹。</p></div>
+        <div class="box" id="lifeNow"></div>
+        <div class="box" id="memoryDiary"></div>
+        <div class="box" id="memoryTodo"></div>
+        <div class="box" id="generalLife"></div>
+        <div class="box" id="generalWake"></div>
+      </section>
+
+      <!-- ── 设置 · 人物 ── -->
+      <section class="tabpane pad" id="pane-people" role="tabpanel" aria-labelledby="tab-people" aria-hidden="true">
+        <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;PEOPLE</div>
+          <h2>人物</h2><p>记得的每个人一张卡：关系、判断（行为、习惯、作息、偏好、雷区）、叫法和一起经过的瞬间。点开看详情。这里是只读的——改认知仍走聊天与整理，公理只在「记忆」页的设置里改。</p></div>
+        <div class="box" id="peopleList"></div>
+      </section>
+
+      <!-- ── 设置 · 审计 ── -->
+      <section class="tabpane pad" id="pane-factaudit" role="tabpanel" aria-labelledby="tab-factaudit" aria-hidden="true">
+        <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;AUDIT</div>
+          <h2>审计</h2><p>事实复核的档位、阈值与模型，每一条候选事实的原话、判官结论和处置轨迹，以及校准卡：只从低置信召回里出题，主人答过的标签只积累、不改当前排序。台账与校准标签都只读展示；打回、存疑、确认都要经过同一本台账，pending 与 disputed 永远不会进 prompt。</p></div>
+        <div class="box" id="factReviewBody"></div>
+        <div class="box" id="calibrationBody"></div>
+        <div class="box" id="factAuditBody"></div>
+      </section>
+
+      <!-- ── 设置 05 · 学问 ── -->
+      <section class="tabpane pad" id="pane-learn" role="tabpanel" aria-labelledby="tab-learn" aria-hidden="true">
+        <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;KNOWLEDGE</div>
+          <h2>学问</h2><p>读过、想过、认为以后用得上的东西。不是原文存档——每一条是蒸馏后的标题、内容、心得、想法、用法，外带来源指针；附件原文仍在「附件」页那份存储里，这里不另存。</p></div>
+        <div class="learn-page" id="learnBrowser"></div>
+      </section>
+
+      <!-- ── 设置 06 · 附件 ── -->
+      <section class="tabpane pad" id="pane-files" role="tabpanel" aria-labelledby="tab-files" aria-hidden="true">
+        <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;FILES</div>
+          <h2>附件</h2><p>聊天里的图片与文件按发送日期存成 年 / 月 / 日 三级目录，就在 persona.db 旁边。这里列出来的就是磁盘上那些文件本身，点一张看大图，也可以直接用系统程序打开。</p></div>
+        <div class="box" id="filesBrowser"></div>
+      </section>
+
+      <!-- ── 设置 06 · 备份 ── -->
+      <section class="tabpane pad" id="pane-backup" role="tabpanel" aria-labelledby="tab-backup" aria-hidden="true">
+        <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;BACKUP</div>
+          <h2>备份</h2><p>只打包 persona.db（唯一真源）与设置文件；恢复是唯一会覆盖记忆的动作，所以保留二次确认。</p></div>
+        <div class="box" id="backupActions"></div>
+        <div class="box" id="backupSettings"></div>
+        <div class="box" id="backupRestore"></div>
+        <div class="box" id="backupList"></div>
+      </section>
+
+      <!-- ── 设置 07 · 插件 ── -->
+      <section class="tabpane pad" id="pane-plugins" role="tabpanel" aria-labelledby="tab-plugins" aria-hidden="true">
+        <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;PLUGINS</div>
+          <h2>插件</h2><p>上传安装包即装即生效：包被解到独立目录，挂载后立刻进入能力；停用、卸载也在这里。装进什么、能用什么接口由包规范决定，这里只做管理，不解释模块内部。子插件的数据写在它自己的目录里，不进主库。</p></div>
+        <div class="settings-grid equal">
+          <div class="box" id="pluginsAccount"></div>
+          <div class="box compact-card" id="pluginsMerge"></div>
+        </div>
+        <div class="box" id="pluginsForm"></div>
+        <div class="box" id="pluginsList"></div>
+      </section>
+
+      <!-- ── 设置 08 · 调试 ── -->
+      <section class="tabpane pad" id="pane-debug" role="tabpanel" aria-labelledby="tab-debug" aria-hidden="true">
+        <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;DEBUG</div>
+          <h2>调试</h2><p>运行期自检、调试日志、手动唤醒与最近一轮的真实证据。这里的按钮不占唤醒冷却。</p></div>
+        <div class="stat-grid" id="debugHeader"></div>
+        <div class="box" id="debugDoctor"></div>
+        <div class="box" id="debugLog"></div>
+        <div class="box" id="debugMind"></div>
+        <div class="box" id="debugTrace"></div>
+      </section>
+
+      <!-- ── 设置 09 · 关于 ── -->
+      <section class="tabpane pad" id="pane-about" role="tabpanel" aria-labelledby="tab-about" aria-hidden="true">
+        <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;ABOUT</div>
+          <h2>关于</h2><p>鲸梦的版本、数据目录与运行期状态。设置本身不改变这里的读数。</p></div>
+        <div class="box" id="aboutInfo"></div>
+      </section>
+
+      <!-- ── 外观偏好（右侧抽屉，默认隐藏） ── -->
+      <aside class="settings" id="settingsPanel" aria-label="外观与可读性设置">
+        <div class="settings-body">
+        <div class="panel-head">
+          <button class="drawer-close" id="drawerClose" aria-label="关闭设置" title="关闭设置">×</button>
+          <div class="eyebrow">APPEARANCE&nbsp; / &nbsp;可读性</div>
+          <h2>外观与可读性</h2>
+          <p>主题、星图与字号在这里调；模型、记忆、学问等选项在完整设置页。</p>
+        </div>
+        <div class="panel-rule"></div>
+
+        <div class="group-label">主题&nbsp; / &nbsp;THEME</div>
+        <section class="card" aria-labelledby="g2">
+          <h3 class="sr-only" id="g2">主题设置</h3>
+          <div class="setting-row"><span class="field-name">主题</span><span class="field-value" id="themeName">素纸</span></div>
+          <div class="theme-swatches" role="group" aria-label="主题">
+            <button class="theme-chip" data-theme-value="void" aria-pressed="false" aria-label="深空主题"><i></i></button>
+            <button class="theme-chip" data-theme-value="dusk" aria-pressed="false" aria-label="薄暮主题"><i></i></button>
+            <button class="theme-chip" data-theme-value="paper" aria-pressed="true" aria-label="素纸主题"><i></i></button>
+          </div>
+        </section>
+
+        <div class="group-label">星图&nbsp; / &nbsp;STARFIELD</div>
+        <section class="card" aria-labelledby="g2b">
+          <h3 class="sr-only" id="g2b">星图设置</h3>
+          <div class="setting-row">
+            <div><div class="field-name">默认视图</div><div class="field-hint">打开星图默认近两档；＋ / − 每档 45%，最高 520%</div></div>
+            <div class="mini-seg" role="group" aria-label="星图默认大小">
+              <button data-map-zoom="1.16" aria-pressed="false">远望</button>
+              <button data-map-zoom="1.44" aria-pressed="true">标准</button>
+              <button data-map-zoom="1.72" aria-pressed="false">近观</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="field-name">动态效果</div><div class="field-hint">漫游、流星、呼吸与流光</div></div>
+            <button class="switch" id="mapMotionSwitch" role="switch" aria-checked="true" aria-label="动态效果"><span class="sr-only">开</span></button>
+          </div>
+          <div class="setting-row">
+            <div><div class="field-name">漫游速度</div><div class="field-hint">只影响自动旋转的快慢</div></div>
+            <div class="mini-seg" role="group" aria-label="漫游速度">
+              <button data-map-spin="off" aria-pressed="false">静止</button>
+              <button data-map-spin="slow" aria-pressed="true">缓慢</button>
+              <button data-map-spin="normal" aria-pressed="false">常速</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div class="field-name">星点密度</div><div class="field-hint">自动按画布宽度，丰富模式每类最多 10 颗</div></div>
+            <div class="mini-seg" role="group" aria-label="星点密度">
+              <button data-map-density="auto" aria-pressed="true">自动</button>
+              <button data-map-density="light" aria-pressed="false">精简</button>
+              <button data-map-density="full" aria-pressed="false">丰富</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="group-label">可读性&nbsp; / &nbsp;ACCESSIBILITY</div>
+        <section class="card" aria-labelledby="g3">
+          <h3 class="sr-only" id="g3">可读性设置</h3>
+          <div class="setting-row">
+            <div><div class="field-name">字体大小</div><div class="field-hint" id="fontHint">侧栏、设置页与详情卡一起缩放</div></div>
+            <div class="mini-seg" role="group" aria-label="字体大小">
+              <button data-act="font" data-val="0.935" aria-pressed="false">小</button>
+              <button data-act="font" data-val="1.1" aria-pressed="true">中</button>
+              <button data-act="font" data-val="1.32" aria-pressed="false">大</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label class="field-name" for="fontCustom">自定义（%）</label>
+            <div style="display:flex;align-items:center;gap:8px">
+              <input id="fontCustom" class="form-input" type="number" min="64" max="145" step="5" value="100" aria-label="自定义字体大小（相对默认 110% 的百分比）" style="width:88px">
+              <span class="field-value" id="fontValue">100%</span>
+            </div>
+          </div>
+        </section>
+        <div class="a11y-note">星图固定深色&nbsp; · &nbsp;正文 ≥ 4.5:1&nbsp; · &nbsp;30 FPS 上限</div>
+
+        <div class="panel-spacer"></div>
+        </div><!-- /.settings-body -->
+        <div class="actions">
+          <button class="btn btn-primary" id="settingsFull">完整设置</button>
+          <button class="btn btn-ghost" id="resetBtn">恢复默认</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="traceFilterDialog" aria-labelledby="traceFilterTitle">
+  <div class="lightbox trace-filter-dialog">
+    <div class="lightbox-head">
+      <div>
+        <div class="eyebrow">DEBUG LOG&nbsp; / &nbsp;FILTER</div>
+        <h2 id="traceFilterTitle">选择要加载的调试信息</h2>
+      </div>
+      <button class="lightbox-close" id="traceFilterClose" data-settings-action="trace-filter-close" aria-label="关闭筛选" title="关闭">×</button>
+    </div>
+    <div class="lightbox-body" id="traceFilterBody"></div>
+    <div class="dlg-actions">
+      <span class="dlg-spacer"></span>
+      <button class="btn btn-ghost" type="button" id="traceFilterCancel" data-settings-action="trace-filter-close">关闭</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- 附件看大图。用原生 <dialog> 而不是自己搭遮罩：焦点归位、Esc 关闭、
+     背景不可点都由浏览器保证，省掉一整套易错的手写状态。 -->
+<dialog id="fileDialog" aria-labelledby="fileDialogTitle">
+  <div class="lightbox">
+    <div class="lightbox-head">
+      <div>
+        <div class="eyebrow" id="fileDialogMeta">ATTACHMENT</div>
+        <h2 id="fileDialogTitle">附件</h2>
+      </div>
+      <button class="lightbox-close" id="fileDialogClose" aria-label="关闭预览" title="关闭">×</button>
+    </div>
+    <div class="lightbox-body" id="fileDialogBody"></div>
+    <div class="file-about" id="fileDialogAbout"></div>
+    <div class="dlg-actions">
+      <span class="dlg-spacer"></span>
+      <button type="button" class="btn btn-ghost" id="fileDialogOpen">用系统程序打开</button>
+    </div>
+    <div class="dlg-hint" id="fileDialogHint"></div>
+  </div>
+</dialog>
+
+<!-- 子插件设置。字段由包里的默认 config 生成，保存写设置表并重新挂载；
+     不读包目录里的凭据文件，面板与包之间只有 config 这一条通道。 -->
+<dialog id="pluginDialog" aria-labelledby="pluginDialogTitle">
+  <div class="lightbox plugin-settings">
+    <div class="lightbox-head">
+      <div>
+        <div class="eyebrow">SUBPLUGIN CONFIG</div>
+        <h2 id="pluginDialogTitle">子插件设置</h2>
+      </div>
+      <button class="lightbox-close" id="pluginDialogClose" aria-label="关闭设置" title="关闭">×</button>
+    </div>
+    <div class="lightbox-body" id="pluginSettingsBody"></div>
+    <div class="dlg-actions">
+      <span class="dlg-spacer"></span>
+      <button class="btn btn-ghost" type="button" id="pluginSettingsCancel">取消</button>
+      <button class="btn btn-primary" type="button" id="pluginSettingsSave">保存并重挂</button>
+    </div>
+    <div class="dlg-hint" id="pluginSettingsHint"></div>
+  </div>
+</dialog>
+
+<!-- 首次引导：本地模型不随包分发，缺向量模型时开一次；下载地址进清单后即可一键装，
+     现未配置时只提示手动上传。原生 <dialog> 负责 Esc / 焦点 / 背板。 -->
+<dialog id="modelGuideDialog" aria-labelledby="modelGuideTitle">
+  <div class="lightbox model-guide">
+    <div class="lightbox-head">
+      <div>
+        <div class="eyebrow">LOCAL MODELS</div>
+        <h2 id="modelGuideTitle">本地模型还没装</h2>
+      </div>
+      <button class="lightbox-close" id="modelGuideClose" aria-label="关闭" title="关闭">×</button>
+    </div>
+    <div class="lightbox-body" id="modelGuideBody"></div>
+    <div class="dlg-actions">
+      <span class="notice" id="modelGuideNotice"></span>
+      <span class="dlg-spacer"></span>
+      <button type="button" class="btn btn-ghost" id="modelGuideLater">稍后</button>
+      <button type="button" class="btn btn-primary" id="modelGuideStart">开始下载</button>
+    </div>
+    <div class="dlg-hint" id="modelGuideHint"></div>
+  </div>
+</dialog>
+
+<!-- 数据目录选择。插件拿不到 Electron 的原生选目录框，所以由后端列目录、
+     这里用原生 <dialog> 逐级浏览；路径也可以直接粘贴。 -->
+<dialog id="dirDialog" aria-labelledby="dirDialogTitle">
+  <div class="lightbox dir-picker">
+    <div class="lightbox-head">
+      <div>
+        <div class="eyebrow">DATA DIRECTORY</div>
+        <h2 id="dirDialogTitle">选择数据目录</h2>
+      </div>
+      <button class="lightbox-close" id="dirDialogClose" aria-label="关闭目录选择" title="关闭">×</button>
+    </div>
+    <div class="dir-path-row">
+      <input class="form-input mono" id="dirPathInput" spellcheck="false" aria-label="目录路径" placeholder="粘贴路径，例如 D:\persona">
+      <button class="btn btn-ghost" type="button" id="dirGo">转到</button>
+      <button class="btn btn-ghost" type="button" id="dirUp">上一级</button>
+    </div>
+    <div class="dir-list" id="dirList"></div>
+    <div class="dlg-actions">
+      <span class="dlg-spacer"></span>
+      <button class="btn btn-ghost" type="button" id="dirCancel">取消</button>
+      <button class="btn btn-primary" type="button" id="dirChoose">选用此目录</button>
+    </div>
+    <div class="dlg-hint" id="dirDialogHint"></div>
+  </div>
+</dialog>
+
+<!-- 人物详情。点列表里的卡开出；只读展示，不在这里改她的认知。
+     原生 <dialog>：Esc、焦点归位、背板不可点都由浏览器保证。 -->
+<dialog id="personDialog" aria-labelledby="personDialogTitle">
+  <div class="lightbox person-detail">
+    <div class="lightbox-head">
+      <div>
+        <div class="eyebrow" id="personDialogMeta">PERSON</div>
+        <h2 id="personDialogTitle">人物</h2>
+      </div>
+      <button class="lightbox-close" id="personDialogClose" aria-label="关闭人物详情" title="关闭">×</button>
+    </div>
+    <div class="lightbox-body" id="personDialogBody"></div>
+    <div class="dlg-actions">
+      <span class="dlg-spacer"></span>
+      <button type="button" class="btn btn-ghost" id="personDialogDone">关闭</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- 数据库浏览器。只读：表清单、分页、跨表搜索都在 db_browser.js 里。
+     静态壳是为了让最小 DOM 测试能直接 querySelector，不依赖运行时 createElement。 -->
+<dialog id="dbDialog" aria-labelledby="dbDialogTitle">
+  <div class="lightbox db-shell">
+    <div class="lightbox-head">
+      <div data-db-drag="1">
+        <div class="eyebrow" id="dbDialogMeta">DATABASE · PERSONA.DB</div>
+        <h2 id="dbDialogTitle">数据库浏览器</h2>
+      </div>
+      <span class="trace-tip-move db-move-hint">拖动 · 边缘调大小</span>
+      <button type="button" class="lightbox-close" id="dbDialogClose" data-db-action="close" aria-label="关闭数据库" title="关闭">×</button>
+    </div>
+    <div class="db-toolbar">
+      <input class="form-input db-search" id="dbSearchInput" type="search" spellcheck="false"
+             placeholder="搜索整个数据库（回车执行）" aria-label="搜索整个数据库">
+      <button class="quick-btn" id="dbSearchBtn" type="button" data-db-action="search">搜索</button>
+      <button class="quick-btn" id="dbSearchClear" type="button" data-db-action="clear">清空</button>
+      <span class="db-meta mono" id="dbMeta"></span>
+    </div>
+    <div class="db-body">
+      <aside class="db-rail" id="dbRail" aria-label="数据库表清单"></aside>
+      <section class="db-main" id="dbMain"></section>
+    </div>
+    <div class="dlg-actions db-actions">
+      <span class="notice" id="dbStatus"></span>
+      <span class="dlg-spacer"></span>
+      <button type="button" class="btn btn-ghost" id="dbDialogDone" data-db-action="close">关闭</button>
+    </div>
+    <div class="trace-resize trace-resize-nw" data-db-resize="nw" aria-hidden="true"></div>
+    <div class="trace-resize trace-resize-ne" data-db-resize="ne" aria-hidden="true"></div>
+    <div class="trace-resize trace-resize-sw" data-db-resize="sw" aria-hidden="true"></div>
+    <div class="trace-resize trace-resize-se" data-db-resize="se" aria-hidden="true"></div>
+    <div class="trace-resize trace-resize-n" data-db-resize="n" aria-hidden="true"></div>
+    <div class="trace-resize trace-resize-s" data-db-resize="s" aria-hidden="true"></div>
+  </div>
+</dialog>
+
+<script src="/api/dsh-an-persona/atlas/atlas.js"></script>
+</body>
+</html>

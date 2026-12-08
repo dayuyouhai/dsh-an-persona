@@ -1,0 +1,11 @@
+{
+  "meta": {
+    "title": "鲸梦",
+    "description": "人格状态、三层记忆、演变提议与调试面板。"
+  },
+  "nav": {
+    "persona": "鲸梦",
+    "memory": "记忆",
+    "debug": "调试"
+  }
+}

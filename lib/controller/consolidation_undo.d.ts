@@ -1,0 +1,11 @@
+export interface GrowthRef {
+    id: string;
+    why: string;
+}
+export declare function buildGrowthBlock(list: GrowthRef[]): string;
+export interface TermRef {
+    id: string;
+    why: string;
+}
+export declare function buildTermBlock(list: TermRef[], ta?: string): string;
+export declare function buildSelfTermBlock(list: TermRef[], ta?: string): string;

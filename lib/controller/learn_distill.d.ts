@@ -1,0 +1,29 @@
+import type { InferPort } from '../llm/gateway.js';
+import type { KnowledgeDraft } from '../core/learn.js';
+import { type LearnContext, type LearnMaterialView } from './learn_prompt.js';
+export type DistillOutcome = {
+    kind: 'keep';
+    draft: KnowledgeDraft;
+    raw: string;
+    model?: string;
+} | {
+    kind: 'skip';
+    why: string;
+    raw: string;
+    model?: string;
+} | {
+    kind: 'error';
+    code: string;
+    message: string;
+    raw?: string;
+};
+export interface LearnTrace {
+    material: string;
+    system: string;
+    user: string;
+    raw: string;
+    reasoning: string;
+    ms: number;
+    model?: string;
+}
+export declare function distillMaterial(infer: InferPort, scope: string, material: LearnMaterialView, onTrace?: (trace: LearnTrace) => void, context?: LearnContext): Promise<DistillOutcome>;

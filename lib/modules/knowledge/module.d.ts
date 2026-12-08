@@ -1,0 +1,2 @@
+import type { ModuleManifest } from '../../kernel/contracts/module.js';
+export declare const knowledgeModule: ModuleManifest;

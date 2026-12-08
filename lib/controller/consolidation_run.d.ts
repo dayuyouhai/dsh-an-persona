@@ -1,0 +1,117 @@
+import type { InferPort } from '../llm/gateway.js';
+import { type EventInput, type EventLog, type EventRecord } from '../memory/events.js';
+import type { Disposition } from '../memory/disposition.js';
+import type { FactQuote, ImpressionKind } from '../memory/people_belief.js';
+import { type FactCandidate, type FactGuardReviewPort } from './consolidation_facts.js';
+import type { RelationScore } from '../memory/people.js';
+import { type ConsolidationTurn } from './consolidation_spans.js';
+import { type ConsolidationFailure } from './consolidation_verdict.js';
+export type { ConsolidationTurn } from './consolidation_spans.js';
+export interface ConsolidationDeps {
+    infer: InferPort;
+    factGuard?: FactGuardReviewPort;
+    events: EventLog;
+    turns: ConsolidationTurn[];
+    from: string;
+    to: string;
+    who?: string;
+    scope?: string;
+    counterpartPronoun?: string;
+    observations?: () => Array<{
+        text: string;
+    }>;
+    knownEvents?: () => Array<{
+        id: string;
+        title: string;
+        at: string;
+    }>;
+    knownPending?: () => Array<{
+        id: string;
+        text: string;
+        kind: string;
+    }>;
+    knownJudgments?: () => Array<{
+        id: string;
+        text: string;
+        kind: string;
+    }>;
+    knownFacts?: () => Array<{
+        id: string;
+        text: string;
+    }>;
+    knownGrowth?: () => Array<{
+        id: string;
+        why: string;
+    }>;
+    knownTerms?: () => Array<{
+        id: string;
+        why: string;
+    }>;
+    knownSelfTerms?: () => Array<{
+        id: string;
+        why: string;
+    }>;
+    marks?: Array<{
+        at: string;
+        title: string;
+    }>;
+    idleTimeoutMs?: number;
+    resolveLocalIdleTimeoutMs?: () => number | undefined;
+    maxWaitMs?: number;
+}
+export interface ConsolidationResult {
+    events: number;
+    reason?: string;
+    failure?: ConsolidationFailure;
+    prompt?: {
+        system: string;
+        sent: string;
+    };
+    pendingEvents?: EventInput[];
+    written?: EventRecord[];
+    terms: Array<{
+        text: string;
+        why: string;
+        replaces?: string;
+    }>;
+    selfTerms: Array<{
+        text: string;
+        why: string;
+    }>;
+    prefer?: string;
+    disposition?: Disposition & {
+        why: string;
+    };
+    relation?: RelationScore;
+    impressions?: Array<{
+        kind: ImpressionKind;
+        text: string;
+        why: string;
+        weight: number;
+        replaces?: string;
+        quotes?: FactQuote[];
+    }>;
+    facts?: FactCandidate[];
+    confirmed?: string[];
+    todoDrafts?: Array<{
+        text: string;
+        why: string;
+        quote?: string;
+        action?: string;
+        done?: string;
+    }>;
+    closes?: string[];
+    ungrow?: string[];
+    unterm?: string[];
+    selfUnterm?: string[];
+    observe?: {
+        text: string;
+        why: string;
+    };
+    own?: {
+        text: string;
+        why: string;
+    };
+    ownSettled?: boolean;
+}
+export declare function consolidateRounds(deps: ConsolidationDeps): Promise<ConsolidationResult>;

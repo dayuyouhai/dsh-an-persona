@@ -1,0 +1,37 @@
+{
+  "license": "SEE LICENSE IN LICENSE",
+  "name": "dsh-an-persona",
+  "version": "0.1.0",
+  "description": "DSH 插件「鲸梦」：人格状态、三层记忆、演变提议与调试面板。",
+  "type": "module",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.2.0-rc.2 <0.3.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  },
+  "dependencies": {
+    "fflate": "^0.8.3"
+  },
+  "optionalDependencies": {
+    "@huggingface/tokenizers": "^0.2.0",
+    "onnxruntime-web": "^1.31.1"
+  },
+  "scripts": {
+    "postinstall": "node scripts/gen-district-geo.mjs --if-missing --best-effort"
+  }
+}

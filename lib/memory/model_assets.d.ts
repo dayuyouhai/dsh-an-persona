@@ -1,0 +1,61 @@
+import { type ModelKind } from './model_paths.js';
+export interface ModelVectorPort {
+    status(): {
+        model: {
+            state: string;
+            reason?: string;
+            dim: number;
+        };
+    };
+    reloadModel?: () => Promise<{
+        state: string;
+        dim: number;
+    }>;
+    rebuild(): Promise<void>;
+}
+export interface FactAuditModelPort {
+    status(): {
+        model: {
+            state: string;
+            reason?: string;
+            model?: string;
+        };
+    };
+    reload(): Promise<{
+        state: string;
+        reason?: string;
+        model?: string;
+    }>;
+}
+export type ModelAssetKind = ModelKind;
+export interface ModelAssetStatus {
+    state: string;
+    reason?: string;
+    model?: string;
+    bytes?: number;
+}
+export interface ModelAssetsPort {
+    status(): {
+        vector: ModelAssetStatus;
+        fact: ModelAssetStatus;
+    };
+    install(kind: ModelAssetKind, bytes: Uint8Array): Promise<{
+        ok: true;
+        status: ModelAssetStatus;
+    } | {
+        ok: false;
+        error: string;
+    }>;
+    installFromDir(kind: ModelAssetKind, dir: string): Promise<{
+        ok: true;
+        status: ModelAssetStatus;
+    } | {
+        ok: false;
+        error: string;
+    }>;
+}
+export declare function createModelAssets(deps: {
+    vectors: ModelVectorPort;
+    factAudit?: FactAuditModelPort;
+    root?: string;
+}): ModelAssetsPort;

@@ -1,0 +1,346 @@
+/* 鲸梦 · DSH 页面里的壳层样式（悬浮窗 + 浮球聊天框）。
+   与设置面板共用 tokens.css 的同一组令牌：这里一个色值都不写，只引用
+   var(--void) / var(--surface-2) / var(--accent) 这类语义名。所以主题一换
+   （根节点改 data-theme），壳层与面板同时换，不需要第二张会漂移的颜色表。
+   星域那套固定深色在 atlas.css 的 `.sky` 里单独声明，与这里无关。
+
+   三条边界：
+   1. 位置与尺寸由 JS 内联给（可拖可缩放、随视口夹取），这里只管外观。
+   2. 两个根层都 click-through，球与窗口自己 opt-in 指针事件——否则整片
+      透明层会挡住 DSH。
+   3. 字号一律 calc(Npx * var(--ui-font-scale))，与面板同步缩放。 */
+
+/* ─────────────────────────  悬浮窗（星图 / 设置）  ───────────────────────── */
+.dsh-atlas-root{position:fixed;inset:0;pointer-events:none;z-index:80}
+.dsh-atlas-window{
+  position:absolute;display:flex;flex-direction:column;
+  min-width:0;min-height:0;overflow:hidden;pointer-events:auto;
+  border:1px solid var(--hairline);border-radius:var(--r-card);
+  background:var(--void);color:var(--text-1);
+  box-shadow:0 24px 64px rgba(0,0,0,.5);
+  /* 星图每帧重绘时，窗口自己的圆角裁剪与阴影不要跟着重新合成。 */
+  isolation:isolate;contain:paint;
+}
+/* 标题栏：拖动面 + 窗口按钮，形状对齐系统窗口的习惯。 */
+.dsh-atlas-bar{
+  flex:0 0 34px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;
+  background:var(--surface-1);border-bottom:1px solid var(--hairline-soft);
+  cursor:move;user-select:none;touch-action:none;
+}
+.dsh-atlas-title{
+  font-size:calc(12px * var(--ui-font-scale));font-weight:600;
+  letter-spacing:.08em;color:var(--text-1);white-space:nowrap;
+}
+.dsh-atlas-hint{
+  flex:1;min-width:0;font-size:calc(11px * var(--ui-font-scale));color:var(--text-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dsh-atlas-error{
+  flex:1;min-width:0;font-size:calc(11px * var(--ui-font-scale));color:var(--danger);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dsh-atlas-actions{display:flex;align-items:center;gap:2px}
+.dsh-atlas-btn{
+  height:24px;padding:0 9px;border:1px solid var(--hairline);border-radius:var(--r-ctrl);
+  background:var(--surface-2);color:var(--text-2);cursor:pointer;
+  font-size:calc(11.5px * var(--ui-font-scale));line-height:1;
+  transition:color .2s var(--ease),background .2s var(--ease),border-color .2s var(--ease);
+}
+.dsh-atlas-btn:hover{color:var(--text-1);background:var(--surface-3)}
+.dsh-atlas-icon{
+  display:grid;place-items:center;width:24px;height:24px;padding:0;
+  border:1px solid transparent;border-radius:var(--r-ctrl);
+  background:transparent;color:var(--text-2);cursor:pointer;
+  font-size:calc(15px * var(--ui-font-scale));line-height:1;
+  transition:color .2s var(--ease),background .2s var(--ease),border-color .2s var(--ease);
+}
+.dsh-atlas-icon:hover{color:var(--text-1);background:var(--surface-2);border-color:var(--hairline-soft)}
+.dsh-atlas-frame{
+  flex:1;min-height:0;width:100%;border:0;display:block;background:var(--void);
+  /* 星图是 60fps 的 SVG 重绘。iframe 不单独成层时，它会带着父层的圆角裁剪
+     与阴影一起重绘，在 Electron 里表现为整窗持续闪烁。提层隔开。 */
+  transform:translateZ(0);will-change:transform;
+}
+/* 缩放热区：贴在窗口内侧 6px，避免被 overflow:hidden 裁掉。 */
+.dsh-atlas-handle{position:absolute;z-index:2}
+
+/* ─────────────────────────  浮球 + 聊天框  ───────────────────────── */
+.dsh-dock-root{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+.dsh-dock-ball{
+  position:fixed;display:flex;align-items:center;justify-content:center;
+  width:52px;height:52px;padding:0;border-radius:50%;
+  border:1px solid var(--hairline);background:var(--surface-1);color:var(--text-2);
+  box-shadow:0 3px 12px rgba(0,0,0,.22);
+  cursor:grab;pointer-events:auto;touch-action:none;user-select:none;z-index:2;
+  transition:color .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease);
+}
+.dsh-dock-ball:hover{
+  color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--hairline));
+  transform:translateY(-1px);
+}
+.dsh-dock-ball[aria-expanded="true"]{
+  color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,var(--hairline));
+}
+.dsh-dock-ball:active{cursor:grabbing;transform:scale(.97)}
+
+/* 未读点：只表示「她主动说了话、你还没看」，不区分条数——数字徽标会让人
+   以为要一条条读完，而这里只是一句留言。 */
+.dsh-dock-unread{
+  position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;
+  background:var(--danger);box-shadow:0 0 0 2px var(--surface-1);pointer-events:none;
+}
+
+/* 气泡堆：浮球旁边一句一个，最新的在最下面（离球最近）。
+   定位在 client.js 的 `dockToastStack`——要跟球的实际位置对齐，CSS 算不出来。 */
+.dsh-dock-toasts{
+  position:fixed;display:flex;flex-direction:column;gap:6px;
+  max-width:min(260px,40vw);z-index:1;pointer-events:auto;
+}
+.dsh-dock-toast{
+  max-width:100%;padding:8px 11px;text-align:left;
+  border:1px solid var(--hairline);border-radius:var(--r-card);
+  background:var(--surface-1);color:var(--text-1);
+  box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer;
+  font-family:inherit;font-size:calc(12px * var(--ui-font-scale));line-height:1.5;
+  /* 高度随内容自适应：不再按三行截断；只留一道 50vh 的上限，极长留言在气泡内滚动。 */
+  max-height:min(50vh,420px);overflow:auto;white-space:pre-wrap;word-break:break-word;
+  animation:dsh-dock-toast-in .22s var(--ease);
+}
+.dsh-dock-toast:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--hairline))}
+@keyframes dsh-dock-toast-in{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .dsh-dock-toast{animation:none}
+}
+
+/* 右键菜单：球旁边的两个出口。定位在 client.js 的 `dockMenuPos`
+   ——要跟球的实际位置对齐，CSS 算不出来。`pointer-events:auto` 是必需的：
+   根层整体 click-through，不 opt-in 的话菜单点不动。 */
+.dsh-dock-menu{
+  position:fixed;display:flex;flex-direction:column;gap:2px;
+  width:118px;padding:3px;z-index:2;pointer-events:auto;
+  max-height:calc(100vh - 24px);overflow:auto;
+  border:1px solid var(--hairline);border-radius:var(--r-card);
+  background:var(--surface-1);box-shadow:0 10px 28px rgba(0,0,0,.34);
+  animation:dsh-dock-toast-in .16s var(--ease);
+}
+.dsh-dock-menu-item{
+  padding:7px 9px;text-align:left;cursor:pointer;
+  border:0;border-radius:calc(var(--r-card) - 4px);background:transparent;
+  color:var(--text-1);font-family:inherit;
+  font-size:calc(12px * var(--ui-font-scale));line-height:1.4;
+  white-space:nowrap;
+}
+.dsh-dock-menu-item:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.dsh-dock-menu-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* 失败原因就地显示：收起了菜单就只剩「点了没反应」，而原因才是能自救的那条线索。 */
+.dsh-dock-menu-note{
+  padding:6px 10px 4px;max-width:200px;
+  color:var(--danger);font-size:calc(11px * var(--ui-font-scale));line-height:1.45;
+  border-top:1px solid var(--hairline);white-space:normal;
+}
+@media (prefers-reduced-motion:reduce){
+  .dsh-dock-menu{animation:none}
+}
+
+.dsh-dock-panel{
+  position:fixed;display:flex;flex-direction:column;gap:8px;padding:12px;
+  border:1px solid var(--hairline);border-radius:var(--r-card);
+  background:var(--void);color:var(--text-1);
+  box-shadow:0 18px 48px rgba(0,0,0,.42);
+  font-size:calc(13px * var(--ui-font-scale));line-height:1.5;
+  pointer-events:auto;z-index:1;isolation:isolate;
+}
+
+/* 标题栏兼作拖动把手：`touch-action:none` 才收得到 pointermove，
+   否则触屏上按下就变成滚动页面，面板纹丝不动。 */
+.dsh-dock-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;
+  cursor:grab;touch-action:none;user-select:none;
+}
+.dsh-dock-head:active{cursor:grabbing}
+/* 按钮区自己接管指针：光标别显示成「可拖动」，否则点关闭像在拖面板。 */
+.dsh-dock-head .dsh-dock-actions{cursor:default}
+.dsh-dock-title{
+  font-size:calc(12px * var(--ui-font-scale));font-weight:600;
+  letter-spacing:.08em;color:var(--text-1);
+}
+.dsh-dock-actions{display:flex;align-items:center;gap:2px}
+
+/* 图标按钮与窗口按钮同观感；选中态只给「当前值」语义的控件（钉住）。 */
+.dsh-dock-icon{
+  display:grid;place-items:center;width:26px;height:26px;padding:0;
+  border:1px solid transparent;border-radius:var(--r-ctrl);
+  background:transparent;color:var(--text-2);cursor:pointer;
+  font-size:calc(15px * var(--ui-font-scale));line-height:1;
+  transition:color .2s var(--ease),background .2s var(--ease),border-color .2s var(--ease);
+}
+.dsh-dock-icon:hover{color:var(--text-1);background:var(--surface-2);border-color:var(--hairline-soft)}
+.dsh-dock-icon[aria-pressed="true"]{
+  color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,transparent);
+  background:color-mix(in srgb,var(--accent) 12%,transparent);
+}
+
+.dsh-dock-log{
+  flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;
+  overflow-y:auto;padding-right:4px;
+  scrollbar-width:thin;scrollbar-color:var(--hairline) transparent;
+}
+.dsh-dock-log::-webkit-scrollbar{width:6px}
+.dsh-dock-log::-webkit-scrollbar-thumb{background:var(--hairline);border-radius:3px}
+.dsh-dock-log::-webkit-scrollbar-track{background:transparent}
+
+.dsh-dock-note{font-size:calc(11px * var(--ui-font-scale));color:var(--text-3);line-height:1.6}
+
+.dsh-dock-msg{display:flex;flex-direction:column;max-width:85%}
+.dsh-dock-msg.me{align-self:flex-end;align-items:flex-end}
+.dsh-dock-msg.her{align-self:flex-start;align-items:flex-start}
+
+/* 时间戳与来源：同一行弱信息，来源只给平台消息，别抢正文。 */
+.dsh-dock-meta{display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap}
+.dsh-dock-msg.me .dsh-dock-meta{justify-content:flex-end}
+.dsh-dock-time{
+  margin-bottom:3px;font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  font-size:calc(10px * var(--ui-font-scale));color:var(--text-3);
+}
+.dsh-dock-meta .dsh-dock-time{margin-bottom:0}
+.dsh-dock-source{
+  padding:1px 6px;border:1px solid var(--hairline-soft);border-radius:999px;
+  font-size:calc(9px * var(--ui-font-scale));line-height:1.4;color:var(--text-3);
+  background:color-mix(in srgb,var(--surface-3) 60%,transparent);
+}
+
+.dsh-dock-bubble{
+  max-width:100%;padding:7px 10px;border:1px solid var(--hairline-soft);
+  white-space:pre-wrap;word-break:break-word;
+}
+/* 他说的话用强调色淡底，她说的话用 surface-2：两面在素纸与深空下都分得开，
+   且都跟着主题走，不写死色值。 */
+.dsh-dock-msg.me .dsh-dock-bubble{
+  border-radius:var(--r-ctrl) var(--r-ctrl) 3px var(--r-ctrl);
+  border-color:color-mix(in srgb,var(--accent) 32%,transparent);
+  background:color-mix(in srgb,var(--accent) 10%,var(--surface-1));
+}
+.dsh-dock-msg.her .dsh-dock-bubble{
+  border-radius:var(--r-ctrl) var(--r-ctrl) var(--r-ctrl) 3px;
+  background:var(--surface-2);
+}
+
+.dsh-dock-merged{
+  margin-top:3px;font-family:var(--font-mono);
+  font-size:calc(10px * var(--ui-font-scale));color:var(--text-3);
+}
+
+.dsh-dock-typing{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:9px 11px;border:1px solid var(--hairline-soft);
+  border-radius:var(--r-ctrl) var(--r-ctrl) var(--r-ctrl) 3px;
+  background:var(--surface-2);
+}
+.dsh-dock-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--text-3);
+  animation:dsh-dock-blink 1.2s infinite ease-in-out;
+}
+@keyframes dsh-dock-blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+.dsh-dock-attachbar{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto}
+.dsh-dock-chip{position:relative;max-width:76px}
+.dsh-dock-thumb{
+  display:block;width:76px;height:56px;object-fit:cover;
+  border:1px solid var(--hairline);border-radius:var(--r-ctrl);
+}
+.dsh-dock-file{
+  display:flex;align-items:center;gap:4px;
+  max-width:126px;padding:6px 8px;border:1px solid var(--hairline);border-radius:var(--r-ctrl);
+  font-size:calc(11px * var(--ui-font-scale));color:var(--text-2);
+}
+.dsh-dock-filename{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsh-dock-chipdel{
+  position:absolute;top:-6px;right:-6px;width:17px;height:17px;padding:0;
+  border:1px solid var(--hairline);border-radius:50%;
+  background:var(--surface-1);color:var(--text-2);cursor:pointer;
+  font-size:calc(11px * var(--ui-font-scale));line-height:1;
+}
+.dsh-dock-chipdel:hover{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 50%,var(--hairline))}
+
+/* 缩略图是按钮：点开看大图。按钮默认外观全去掉，焦点环回到图片上。 */
+.dsh-dock-thumbbtn{display:block;padding:0;border:0;background:none;cursor:zoom-in;line-height:0}
+.dsh-dock-thumbbtn:focus-visible{outline:none}
+.dsh-dock-thumbbtn:focus-visible .dsh-dock-thumb{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 没等到推理的那条：原因一行 + 「重试」。 */
+.dsh-dock-retryrow{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.dsh-dock-retryerr{font-size:calc(11px * var(--ui-font-scale));color:var(--danger);word-break:break-word}
+.dsh-dock-retry{
+  padding:2px 8px;border:1px solid var(--hairline);border-radius:var(--r-ctrl);
+  background:var(--surface-2);color:var(--text-2);cursor:pointer;
+  font-size:calc(11px * var(--ui-font-scale));
+}
+.dsh-dock-retry:hover{color:var(--text-1);border-color:var(--accent)}
+
+/* 大图弹层：铺满视口、自己吃鼠标（根层是 click-through）。 */
+.dsh-dock-viewer{
+  position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;
+  padding:24px;background:rgba(0,0,0,.76);pointer-events:auto;
+}
+.dsh-dock-viewer-box{
+  display:flex;flex-direction:column;max-width:100%;max-height:100%;
+  border:1px solid var(--hairline);border-radius:var(--r-card);background:var(--surface-1);
+}
+.dsh-dock-viewer-head{
+  display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--hairline);
+}
+.dsh-dock-viewer-name{
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:calc(12px * var(--ui-font-scale));color:var(--text-2);
+}
+.dsh-dock-viewer-img{display:block;max-width:100%;max-height:calc(100vh - 96px);object-fit:contain}
+
+/* 附件按钮：与发送按钮同高，避免输入行高低不齐。 */
+.dsh-dock-attach{
+  display:grid;place-items:center;width:34px;height:34px;padding:0;
+  border:1px solid var(--hairline);border-radius:var(--r-ctrl);
+  background:var(--surface-2);color:var(--text-2);cursor:pointer;
+  font-size:calc(14px * var(--ui-font-scale));line-height:1;
+  transition:color .2s var(--ease),background .2s var(--ease),border-color .2s var(--ease);
+}
+.dsh-dock-attach:hover{color:var(--text-1);background:var(--surface-3);border-color:var(--accent)}
+
+/* 输入行：附件按钮 + 输入框 + 发送，三者同高。 */
+.dsh-dock-inputrow{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+
+/* 输入框：与面板 .form-input 同观感（--void 底、hairline 边、focus 变强调色）。 */
+.dsh-dock-input{
+  flex:1;min-width:0;height:34px;padding:0 10px;
+  border:1px solid var(--hairline);border-radius:var(--r-ctrl);
+  background:var(--void);color:var(--text-1);
+  font-size:calc(12px * var(--ui-font-scale));outline:none;
+  transition:border-color .2s var(--ease);
+}
+.dsh-dock-input::placeholder{color:var(--text-3)}
+.dsh-dock-input:focus{border-color:var(--accent)}
+
+.dsh-dock-send{
+  height:34px;padding:0 14px;border:1px solid transparent;
+  border-radius:var(--r-ctrl);background:var(--accent);color:var(--accent-ink);
+  font-size:calc(12px * var(--ui-font-scale));font-weight:600;cursor:pointer;
+  transition:filter .2s var(--ease),transform .2s var(--ease);
+}
+.dsh-dock-send:hover{filter:brightness(1.06)}
+.dsh-dock-send:active{transform:scale(.97)}
+
+/* 缩放热区：贴在面板内侧，overflow 之外会被裁掉。
+   尺寸/位置全由 client.js 的 DOCK_HANDLES 给（要跟命中判定一致），这里只管层级。
+   **不画折角线**：`-s` 与 `-se` 都在右下角，各画一个就是两个直角叠在一起；
+   靠 cursor 提示方向已经够，多一个图形标记只会被当成渲染残渣。 */
+.dsh-dock-grip{position:absolute;z-index:3;touch-action:none}
+.dsh-dock-grip:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+
+.dsh-dock-error{
+  padding:10px;border:1px solid color-mix(in srgb,var(--danger) 45%,var(--hairline));
+  border-radius:var(--r-ctrl);color:var(--danger);
+  font-size:calc(12px * var(--ui-font-scale));
+}

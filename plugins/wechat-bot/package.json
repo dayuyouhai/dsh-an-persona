@@ -1,0 +1,33 @@
+{
+  "name": "dsh-persona-wechat-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "微信 ClawBot（iLink Bot API）通道子插件：长轮询收消息，按 context_token 被动回复。",
+  "dsh": {
+    "persona": {
+      "id": "wechat-bot",
+      "title": "微信 ClawBot",
+      "version": "0.1.0",
+      "description": "腾讯官方 iLink Bot 通道；填入扫码得到的 bot_token 后自动长轮询。",
+      "entry": "index.mjs",
+      "qrLogin": { "kind": "wechat", "label": "微信扫码登录" },
+      "capabilities": ["platform:wx", "action:wechat.send"],
+      "config": {
+        "botToken": "",
+        "ilinkUserId": "",
+        "ilinkBotId": "",
+        "baseUrl": "https://ilinkai.weixin.qq.com",
+        "channelVersion": "2.0.0",
+        "apiTimeoutMs": 15000,
+        "pollTimeoutMs": 35000,
+        "typingTimeoutMs": 10000,
+        "typingRefreshMs": 5000,
+        "pollRetryMs": 3000,
+        "maxReplyChars": 4000,
+        "typing": false,
+        "stripMarkdown": true
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+# dsh-an-persona 组合包补丁
+#
+# 这一行是插件的唯一挂载点。`package.json` 的 `dsh.bundle.patch` 指向本文件，
+# `plugin_manager install_bundle` 把它合并进 profile 的 patch 层。
+#
+# 行 id 与下面插件名一起构成覆盖键：以后要改配置，用同 id 的覆盖行，
+# 不要新增第二行（第二行会被当成另一个插件实例）。
+#
+# config 是整体替换而非深合并：覆盖时要把需要的字段全部重述。
+- insert:
+    - id: dsh-an-persona
+      name: dsh-an-persona
+      config:
+        persona:
+          active: true
+        gating:
+          ambientRate: 0
+        debug:
+          traceLevel: basic
+          ringSize: 200

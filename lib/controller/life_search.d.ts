@@ -1,0 +1,23 @@
+import type { LearnRuntime } from './learn_runtime.js';
+import type { LifeSearchIntent } from '../llm/life_intent.js';
+import type { LifeCaseStore } from '../memory/life_case_store.js';
+export interface LifeSearchDeps {
+    store: Pick<LifeCaseStore, 'claimSearch' | 'claimKeep' | 'noteResult'>;
+    learn?: Pick<LearnRuntime, 'search' | 'learnNow'>;
+    forbidden: () => string[];
+    recentUserTexts: () => string[];
+    now?: () => number;
+    trace?: (line: string) => void;
+}
+export interface LifeSearchRuntime {
+    leakOf(query: string): string | undefined;
+    run(intent: LifeSearchIntent, maxSearchesPerDay: number, maxKeepsPerDay: number): Promise<{
+        ok: true;
+        titles: string[];
+    } | {
+        ok: false;
+        code: string;
+        message?: string;
+    }>;
+}
+export declare function createLifeSearch(deps: LifeSearchDeps): LifeSearchRuntime;

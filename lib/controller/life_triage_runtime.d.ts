@@ -1,0 +1,62 @@
+import type { LifeSettings } from '../config/schema.js';
+import type { FeedInput, PipelineResult } from './pipeline_types.js';
+import type { LifeSearchRuntime } from './life_search.js';
+import type { LifeCaseStore } from '../memory/life_case_store.js';
+import type { LifeState } from '../core/life.js';
+import type { LifeStateView } from '../core/life_state.js';
+import type { LifeStateApplyContext, LifeStateApplyReport, LifeStateRuntime } from './life_state_runtime.js';
+import type { LifePatch } from '../core/life_state.js';
+import type { LifeCase } from '../core/life_triage.js';
+import type { LifeCaseSelection } from './life_case_seeds.js';
+export interface LifeRuntimeDeps {
+    store: LifeCaseStore;
+    settings: () => LifeSettings;
+    feed: (input: FeedInput) => Promise<PipelineResult>;
+    candidates: (state?: LifeState) => LifeCaseSelection;
+    lastTalkAt: () => string | undefined;
+    search?: LifeSearchRuntime;
+    lifeState?: LifeStateRuntime;
+    now?: () => number;
+    onTrace?: (line: string) => void;
+}
+export type LifeGateCode = 'ready' | 'off' | 'no-talk' | 'no-case' | 'talk-gap' | 'think-gap' | 'schedule' | 'circuit' | 'quiet';
+export interface LifeGate {
+    code: LifeGateCode;
+    at?: string;
+}
+export interface LifeStats {
+    enabled: boolean;
+    thinkMinutes: number;
+    quiet: {
+        active: boolean;
+        from: string;
+        to: string;
+        resumeAt?: string;
+    };
+    cases: LifeCase[];
+    summary: ReturnType<LifeCaseStore['stats']>['summary'];
+    trail: ReturnType<LifeCaseStore['trail']>;
+    problems: string[];
+    gate: LifeGate;
+    state?: LifeState;
+    now?: LifeStateView;
+}
+export interface LifeRuntime {
+    due(): boolean;
+    dueAt(): number | undefined;
+    think(): Promise<'ran' | 'skipped'>;
+    noteInterrupt(text: string): void;
+    dryRun(): {
+        scene: string[];
+        note?: string;
+    };
+    shift(text: string): boolean;
+    dropQueue(id: string): boolean;
+    stats(): LifeStats;
+    todayPrompt(limit?: number): string[];
+    stateView(now?: number): LifeStateView;
+    statePrompt(now?: number): string[];
+    stateApply(patches: LifePatch[], context: LifeStateApplyContext): LifeStateApplyReport;
+    stateProblems(): string[];
+}
+export declare function createLifeRuntime(deps: LifeRuntimeDeps): LifeRuntime;

@@ -1,0 +1,24 @@
+export interface LifeSettings {
+    enabled: boolean;
+    thinkMinutes: number;
+    maxSearchesPerDay: number;
+    maxKeepsPerDay: number;
+    quietFrom: string;
+    quietTo: string;
+}
+export declare const LIFE_NUMBER_LIMITS: {
+    readonly thinkMinutes: {
+        readonly min: 10;
+        readonly max: 90;
+    };
+    readonly maxSearchesPerDay: {
+        readonly min: -1;
+        readonly max: 12;
+    };
+    readonly maxKeepsPerDay: {
+        readonly min: 0;
+        readonly max: 5;
+    };
+};
+export declare const LIFE_DEFAULTS: LifeSettings;
+export declare function resolveLifeSettings(raw: unknown): LifeSettings;

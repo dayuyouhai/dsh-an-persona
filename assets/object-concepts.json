@@ -1,0 +1,37 @@
+[
+  {
+    "term": "容错",
+    "object_id": "obj:learn:learn-mwrsrmi2-c470b3f3",
+    "source": "manual:concept",
+    "confidence": 0.95,
+    "evidence": "羽化不是越大越好：金属高频没有容错，denoise 0.3 内、羽化 5px 内"
+  },
+  {
+    "term": "记忆",
+    "object_id": "obj:meta:memory",
+    "source": "manual:concept",
+    "confidence": 0.95,
+    "evidence": "记忆与检索是插件核心能力"
+  },
+  {
+    "term": "检索",
+    "object_id": "obj:meta:memory",
+    "source": "manual:concept",
+    "confidence": 0.95,
+    "evidence": "记忆与检索是插件核心能力"
+  },
+  {
+    "term": "插件",
+    "object_id": "obj:meta:plugin",
+    "source": "manual:concept",
+    "confidence": 0.95,
+    "evidence": "插件形态与边界"
+  },
+  {
+    "term": "成长",
+    "object_id": "obj:meta:growth",
+    "source": "manual:concept",
+    "confidence": 0.9,
+    "evidence": "成长快照"
+  }
+]

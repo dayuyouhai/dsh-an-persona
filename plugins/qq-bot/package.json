@@ -1,0 +1,32 @@
+{
+  "name": "@dsh-persona/qq-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "QQ 官方机器人通道：把群聊/单聊消息喂给 persona.ingress，再把她的回复发回 QQ。",
+  "dsh": {
+    "persona": {
+      "id": "qq-bot",
+      "title": "QQ 机器人",
+      "version": "0.1.0",
+      "description": "QQ 官方 API v2 通道；群聊 @ 与单聊消息入站，回复按 passive msg_id 回发。",
+      "entry": "index.mjs",
+      "qrLogin": { "kind": "qq", "label": "QQ 扫码登录" },
+      "capabilities": ["platform:qq", "action:qq.send"],
+      "config": {
+        "appId": "",
+        "clientSecret": "",
+        "intents": 33554432,
+        "apiBase": "https://api.bot.qq.com",
+        "gatewayUrl": "",
+        "shardIndex": 0,
+        "shardCount": 1,
+        "tokenRefreshAheadMs": 60000,
+        "apiTimeoutMs": 15000,
+        "reconnectMaxDelayMs": 30000,
+        "replyAll": false,
+        "maxReplySegments": 4
+      }
+    }
+  }
+}

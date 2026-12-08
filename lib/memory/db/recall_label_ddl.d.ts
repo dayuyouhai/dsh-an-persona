@@ -1,0 +1,3 @@
+import type { DatabaseSync } from 'node:sqlite';
+export declare const RECALL_LABEL_DDL = "\nCREATE TABLE IF NOT EXISTS recall_labels (\n  id TEXT PRIMARY KEY,\n  query_hash TEXT NOT NULL,\n  query_at TEXT NOT NULL,\n  scope TEXT NOT NULL,\n  picked_key TEXT NOT NULL,\n  verdict TEXT NOT NULL CHECK (verdict IN ('hit', 'none', 'same', 'diff', 'skip')),\n  asked_at TEXT NOT NULL,\n  answered_at TEXT NOT NULL,\n  config_version TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS recall_labels_query ON recall_labels (query_hash, query_at);\nCREATE INDEX IF NOT EXISTS recall_labels_answered ON recall_labels (answered_at);\n";
+export declare function ensureRecallLabelTable(db: DatabaseSync): void;

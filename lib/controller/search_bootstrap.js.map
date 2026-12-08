@@ -1,0 +1,1 @@
+{"version":3,"file":"search_bootstrap.js","sourceRoot":"","sources":["../../src/controller/search_bootstrap.ts"],"names":[],"mappings":"AAIA,MAAM,UAAU,mBAAmB,CAAC,OAAkC,EAAE,OAAO,GAAG,IAAI;IACpF,MAAM,KAAK,GAAG,UAAU,CAAC,GAAG,EAAE;QAC5B,KAAK,OAAO,CAAC,IAAI,EAAE,CAAA;IACrB,CAAC,EAAE,OAAO,CAAC,CACV;IAAC,KAAgC,CAAC,KAAK,EAAE,EAAE,CAAA;AAC9C,CAAC"}
