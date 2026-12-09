@@ -1,6 +1,6 @@
 name: publish
 
-# 只在版本变化时跑：发布仓库每次 release 都会改 package.json。
+# package.json 变化时跑；版本已存在则跳过（描述等元数据改动不发版）。
 # 首次成功运行会验证 npm 的 Trusted Publisher 配置。
 on:
   push:
@@ -25,5 +25,18 @@ jobs:
       # npm 12 才有 npm stage；直接 publish 也用它，避免旧 CLI 的认证差异。
       - name: Upgrade npm
         run: npm install -g npm@latest
+      # package.json 也会因描述等元数据变化而触发；版本已存在时跳过，避免 E403。
+      - name: Check version
+        id: version
+        run: |
+          local=$(node -p "require('./package.json').version")
+          published=$(npm view "dsh-an-persona@$local" version 2>/dev/null | tr -d '[:space:]' || true)
+          echo "local=$local published=$published"
+          if [ "$published" = "$local" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Publish package
+        if: steps.version.outputs.publish == 'true'
         run: npm publish --access public
