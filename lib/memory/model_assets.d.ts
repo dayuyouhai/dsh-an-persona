@@ -5,13 +5,16 @@ export interface ModelVectorPort {
             state: string;
             reason?: string;
             dim: number;
+            model?: string;
         };
     };
     reloadModel?: () => Promise<{
         state: string;
         dim: number;
+        model?: string;
     }>;
     rebuild(): Promise<void>;
+    sync?: () => Promise<void>;
 }
 export interface FactAuditModelPort {
     status(): {

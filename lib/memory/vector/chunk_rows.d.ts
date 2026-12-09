@@ -1,5 +1,11 @@
 import type { DatabaseSync } from 'node:sqlite';
 export declare const CHUNK_INDEX_VERSION = 2;
+export declare function readChunkMetaView(db: DatabaseSync): {
+    model: string;
+    points: number;
+    rows: number;
+    builtAt: string;
+} | undefined;
 export declare function chunkRowsReady(db: DatabaseSync, model: string): boolean;
 export interface ChunkVectorUpsert {
     key: string;

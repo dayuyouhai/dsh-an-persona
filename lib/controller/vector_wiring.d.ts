@@ -1,7 +1,5 @@
 import { type VectorStatus } from '../memory/vector/embedder.js';
-import { type BuildProgress, type VectorSnapshot } from '../memory/vector/index.js';
 import { type VectorIndex, type VectorScope } from '../memory/vector/store.js';
-import type { VectorOutboxStatus } from '../memory/db/vector_outbox.js';
 import type { DbHandle } from '../memory/db/connect.js';
 import type { Ledger } from '../memory/db/ledger.js';
 import { type LookupDeps, type LookupRequest } from '../memory/lookup.js';
@@ -10,17 +8,9 @@ import type { PeopleRuntime } from '../memory/people_runtime.js';
 import type { DebugLog } from '../memory/debug_log.js';
 import type { SearchMode } from '../config/schema.js';
 import { type AutoRecallResult } from './auto_recall.js';
-import type { ObjectIndexView } from '../memory/object_health.js';
 import { type OwnWordReport } from '../memory/own_words.js';
-export interface VectorStatusReport {
-    mode: SearchMode;
-    model: VectorStatus;
-    indexes: VectorSnapshot[];
-    building?: BuildProgress;
-    lastSyncMs?: number;
-    queue?: VectorOutboxStatus;
-    object?: ObjectIndexView;
-}
+import type { RetiredIndexView } from '../memory/vector/generation_meta.js';
+import type { VectorStatusReport } from './vector_status.js';
 export interface VectorWiring {
     mode(): SearchMode;
     index(scope: VectorScope): VectorIndex | undefined;
@@ -28,6 +18,11 @@ export interface VectorWiring {
     sync(): Promise<void>;
     rebuild(): Promise<void>;
     status(): VectorStatusReport;
+    retired(): RetiredIndexView[];
+    deleteRetired(): {
+        generations: number;
+        bytes: number;
+    };
     warmup(): Promise<VectorStatus>;
     reloadModel(): Promise<VectorStatus>;
     dispose(): Promise<void>;

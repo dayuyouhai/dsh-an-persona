@@ -2,6 +2,7 @@ import { type VectorMetaView } from './meta.js';
 import { type AppendBatch } from './append_rows.js';
 import { type ChunkVectorUpsert } from './chunk_rows.js';
 import type { DbHandle } from '../db/connect.js';
+import { type RetiredIndexView } from './generation_meta.js';
 export declare const VECTOR_SCOPES: readonly ["chat", "chunk", "events", "mind", "subjective", "file", "learn", "records"];
 export type VectorScope = (typeof VECTOR_SCOPES)[number];
 export interface VectorIndexMeta {
@@ -61,6 +62,11 @@ export interface VectorStore {
         score: number;
     }>;
     clear(scope: VectorScope): void;
+    retired(): RetiredIndexView[];
+    deleteRetired(): {
+        generations: number;
+        bytes: number;
+    };
 }
 export declare function contentHash(text: string): string;
 export declare function createVectorStore(handle: DbHandle | undefined): VectorStore;

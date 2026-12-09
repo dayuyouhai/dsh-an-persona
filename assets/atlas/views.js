@@ -202,6 +202,15 @@
     return '<span class="' + cls + '">' + esc(label) + '</span>'
   }
 
+  
+  function modelSourceTag(rel) {
+    if (!rel) return ''
+    if (rel.provider === 'api') {
+      return tag('网络 API · 可能收费 · 数据外发', false)
+    }
+    return tag('本地模型 · 免费 · 离线', true)
+  }
+
   function noticeBlock(notices, key) {
     var item = notices && notices[key]
     var cls = 'notice' + (item ? (item.bad ? ' bad' : ' ok') : '')
@@ -1034,7 +1043,7 @@
     var queueNote = pending > 0 ? '，chunk 队列还有 ' + pending + ' 条' : ''
     var deadNote = dead > 0 ? '，死信 ' + dead + ' 条（重建索引可重试）' : ''
     var took = data.lastSyncMs ? '，上次同步 ' + Math.round(data.lastSyncMs / 1000) + ' 秒' : ''
-    return { text: '语义模型就绪（' + (model.dim || 512) + ' 维），已索引 ' + total + ' 条' + queueNote + deadNote + took + '。', total: total, tone: true }
+    return { text: '语义模型就绪（' + (model.dim ? model.dim + ' 维' : '维度未知') + '），已索引 ' + total + ' 条' + queueNote + deadNote + took + '。', total: total, tone: true }
   }
 
   function objectIndexStatus(object) {
@@ -1054,10 +1063,37 @@
     return text
   }
 
+  function retiredIndexHtml(search) {
+    var retired = search && search.retired
+    if (!Array.isArray(retired) || retired.length === 0) return ''
+    var points = 0
+    var bytes = 0
+    var seen = {}
+    var models = []
+    for (var i = 0; i < retired.length; i += 1) {
+      var item = retired[i] || {}
+      points += num(item.points)
+      bytes += num(item.bytes)
+      var key = (item.model || '未知模型') + '/' + num(item.dim)
+      if (!seen[key]) {
+        seen[key] = true
+        models.push((item.model || '未知模型') + ' · ' + num(item.dim) + ' 维')
+      }
+    }
+    if (points === 0) return ''
+    return '<div class="stat-line">' +
+      tag('上一套索引 · ' + points + ' 条 · ' + bytesText(bytes), false) +
+      '<button class="quick-btn" type="button" data-settings-action="delete-retired-index">删除旧索引（释放 ' + bytesText(bytes) + '）</button>' +
+      '</div>' +
+      '<p class="field-hint">上一套：' + esc(models.join('、')) + '。切回旧模型可秒用；删除只释放向量空间，不删模型文件，也不碰正文。删除后无法秒切回，需要重新建索引。</p>'
+  }
+
   function searchHtml(search, notices, assets) {
     var data = searchWithAssets(search, assets) || {}
     var status = searchStatus(data)
     var model = data.model || {}
+    var vectorRel = assets && assets.catalog && assets.catalog.vector
+    var sourceBadge = modelSourceTag(vectorRel)
     var task = modelTaskOf('vector', assets)
     var modelState = model.state === 'ready' ? '已加载' : model.state === 'missing-model' ? '未上传模型' : model.state === 'missing-runtime' ? '缺语义运行时' : model.state === 'error' ? '加载失败' : '已上传，首次检索时加载'
     var vectorInstalled = model.state === 'ready' || model.state === 'idle'
@@ -1073,7 +1109,8 @@
     }).join('')
     return '<h3>检索</h3><p>' + esc(status.text) + '</p>' +
       (objectStatus === '' ? '' : '<p class="field-hint">' + esc(objectStatus) + '</p>') +
-      '<div class="stat-line">' + tag('自动档 · hybrid', true) + tag('已索引 ' + status.total + ' 条') + tag('向量模型：' + modelState) + '</div>' +
+      '<div class="stat-line">' + tag('自动档 · hybrid', true) + tag('已索引 ' + status.total + ' 条') + tag('向量模型：' + modelState) + sourceBadge + '</div>' +
+      retiredIndexHtml(data) +
       '<div class="form-grid nums">' +
       tightField('默认检索次数', '一轮最多查几次记忆，1–10 次，默认 5 次。', numberInput('search:maxRounds', '默认检索次数', rounds, 1, 10, '次', 1)) +
       tightField('证据条数下限', '只夹住上限，不会凭空补条；1–24 条，默认 3 条。', numberInput('search:evidenceMin', '证据条数下限', evidenceMin, 1, 24, '条', 1)) +
@@ -1083,13 +1120,14 @@
       field('对象路由', '默认开启：有唯一对象证据就只答对象成员，没有就回落普通检索；影子只记录不接管。', '<select class="form-input" data-settings-select="object-router" data-original="' + esc(objectRouter) + '">' + routerOptions + '</select>') +
       '<p>字面命中优先（专名、称呼、日期最准），没命中时再用语义补召回。检索方式无需设置。</p>' +
       '<p class="field-hint">插件默认不内置向量模型；可以点「从网络下载」直接装，也可以手动上传 zip。未安装时只用字面检索，不会报错；装好后自动重建索引。</p>' +
+      '<p class="field-hint">本地模型免费、离线，数据不出本机；若接入网络 API，会明确标注「可能收费 · 数据外发」，不会默认替用户开启。</p>' +
       '<div class="form-actions"><label class="quick-btn" for="vectorModelFile">上传 / 替换向量模型（zip）</label>' +
       '<input id="vectorModelFile" type="file" accept=".zip" hidden>' +
       modelDownloadButton('vector', assets) +
       '<button class="quick-btn" type="button" data-settings-action="refresh-general">刷新状态</button></div>' +
       modelTaskBar(task) +
       '<p class="field-hint">' + esc(modelDownloadTip('vector', assets)) + '</p>' +
-      '<p class="field-hint">zip 至少包含 config.json、tokenizer.json、tokenizer_config.json、model_quantized.onnx（512 维 BERT 句向量）。上传即删除并替换 <span class="mono">assets/vector/model</span> 根目录的向量模型文件，<span class="mono">fact_</span> 前缀的事实模型保持不动；替换后自动重建全部向量索引。必须是单文件 ONNX；带 <span class="mono">model.onnx.data</span> 外部权重的包会被拒绝。</p>' +
+      '<p class="field-hint">zip 至少包含 config.json、tokenizer.json、tokenizer_config.json、model_quantized.onnx（当前运行时为 512 维 BERT 句向量）。上传即删除并替换 <span class="mono">assets/vector/model</span> 根目录的向量模型文件，<span class="mono">fact_</span> 前缀的事实模型保持不动；替换后自动重建全部向量索引。必须是单文件 ONNX；带 <span class="mono">model.onnx.data</span> 外部权重的包会被拒绝。</p>' +
       noticeBlock(notices, 'general-search')
   }
 
@@ -1124,7 +1162,7 @@
       rows += '<label class="model-guide-row' + (picked ? '' : ' off') + '">' +
         '<input type="checkbox" data-guide-kind="' + kind + '"' + (has ? ' checked disabled' : (!can ? ' disabled' : (picked ? ' checked' : ''))) + '>' +
         '<span class="model-guide-text">' +
-        '<span class="model-guide-name">' + (kind === 'vector' ? '向量模型 · 必装' : '事实模型 · 可选') + '</span>' +
+        '<span class="model-guide-name">' + (kind === 'vector' ? '向量模型 · 必装' : '事实模型 · 可选') + ' ' + modelSourceTag(rel) + '</span>' +
         '<span class="model-guide-note">' + esc(note) + '</span>' +
         '</span>' +
         '<span class="model-guide-state">' + esc(stateText) + '</span>' +

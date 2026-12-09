@@ -10,6 +10,9 @@ export interface ModelRelease {
     id: string;
     label: string;
     version: string;
+    provider: 'local' | 'api';
+    billing: 'free' | 'metered';
+    privacy: 'local' | 'external';
     installedBytes: number;
     zip: {
         name: string;

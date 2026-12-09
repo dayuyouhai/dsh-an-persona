@@ -1,10 +1,12 @@
 import type { SearchMode } from '../../core/search_mode.js';
+import type { RetiredIndexView } from '../../memory/vector/generation_meta.js';
 export interface SearchStatusSnapshot {
     mode: SearchMode;
     model: {
         state: string;
         reason?: string;
         dim: number;
+        model?: string;
     };
     indexes: Array<{
         scope: string;
@@ -25,6 +27,7 @@ export interface SearchStatusSnapshot {
         dead: number;
     };
     lastSyncMs?: number;
+    retired?: RetiredIndexView[];
 }
 export interface SearchApi {
     status(): SearchStatusSnapshot;
@@ -33,5 +36,11 @@ export interface SearchApi {
     reloadModel?: () => Promise<{
         state: string;
         dim: number;
+        model?: string;
     }>;
+    retired?: () => RetiredIndexView[];
+    deleteRetired?: () => {
+        generations: number;
+        bytes: number;
+    };
 }

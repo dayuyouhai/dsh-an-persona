@@ -1,6 +1,7 @@
 import type { Embedder } from './embedder.js';
+import { VECTOR_MODEL } from './space.js';
 import { type VectorScope, type VectorStore } from './store.js';
-export declare const VECTOR_MODEL = "bge-small-zh-v1.5/q8";
+export { VECTOR_MODEL };
 export declare function embeddingTextOf(text: string): string;
 export declare function embeddingSegmentsOf(text: string): string[];
 export { baseVectorKey } from './score.js';

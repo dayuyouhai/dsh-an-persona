@@ -2895,6 +2895,20 @@
   }
 
   
+  function deleteRetiredIndex() {
+    if (!window.confirm('删除上一套索引？\n\n只释放旧索引占用的向量空间，不删模型文件，也不碰正文。删除后无法秒切回旧模型，需要重新建索引。')) return
+    setNotice('general-search', '正在删除旧索引…')
+    post('/search/retired/delete', {}).then(function (data) {
+      if (!data.ok) throw new Error(errorCode(data))
+      var freed = typeof data.bytes === 'number' ? data.bytes : 0
+      setNotice('general-search', '已删除旧索引，释放 ' + bytesText(freed))
+      loadPersona(true)
+      loadModelAssets()
+    }).catch(function (error) {
+      setNotice('general-search', '删除旧索引失败：' + (error && error.message ? error.message : String(error)), true)
+    })
+  }
+
   function startModelDownload(kind) {
     var key = kind === 'fact' ? 'fact-review' : 'general-search'
     setNotice(key, '已提交下载…')
@@ -4274,6 +4288,7 @@
         })
       }
       else if (action === 'model-download') startModelDownload(value)
+      else if (action === 'delete-retired-index') deleteRetiredIndex()
       else if (action === 'refresh-general') { loadPersona(true); loadVision(true); loadModel(true); loadModelAssets(); loadUpdate(true) }
       else if (action === 'update-open') {
         state.ui.aboutScroll = true
