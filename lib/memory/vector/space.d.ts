@@ -6,3 +6,7 @@ export declare function setVectorSpace(input: {
     model?: string;
 }): void;
 export declare function resetVectorSpace(): void;
+export declare function vectorSpaceOfDir(dir: string): {
+    dim: number;
+    model: string;
+} | undefined;

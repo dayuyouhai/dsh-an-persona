@@ -67,6 +67,10 @@ export interface VectorStore {
         generations: number;
         bytes: number;
     };
+    activateModel(model: string): {
+        scopes: number;
+        points: number;
+    };
 }
 export declare function contentHash(text: string): string;
 export declare function createVectorStore(handle: DbHandle | undefined): VectorStore;

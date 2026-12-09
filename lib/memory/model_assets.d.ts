@@ -15,6 +15,10 @@ export interface ModelVectorPort {
     }>;
     rebuild(): Promise<void>;
     sync?: () => Promise<void>;
+    activateRetired?: (model: string) => Promise<{
+        scopes: number;
+        points: number;
+    }>;
 }
 export interface FactAuditModelPort {
     status(): {
@@ -56,7 +60,19 @@ export interface ModelAssetsPort {
         ok: false;
         error: string;
     }>;
+    activatePrevious?(model: string): Promise<ActivatePreviousResult>;
 }
+export type ActivatePreviousResult = {
+    ok: true;
+    model: string;
+    dim: number;
+    scopes: number;
+    points: number;
+    status: ModelAssetStatus;
+} | {
+    ok: false;
+    error: string;
+};
 export declare function createModelAssets(deps: {
     vectors: ModelVectorPort;
     factAudit?: FactAuditModelPort;

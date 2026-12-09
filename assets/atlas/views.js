@@ -96,7 +96,7 @@
   function modelTaskText(task) {
     if (!task || typeof task.state !== 'string') return ''
     if (task.state === 'queued') return '排队中'
-    if (task.state === 'downloading') return '下载中 ' + modelTaskPct(task) + '%'
+    if (task.state === 'downloading') return '下载中 ' + modelTaskPct(task) + '%' + (task.source ? ' · ' + task.source : '')
     if (task.state === 'verifying') return '校验中'
     if (task.state === 'installing') return '安装中'
     if (task.state === 'ready') return '已安装'
@@ -134,8 +134,11 @@
   
   function modelDownloadButton(kind, assets) {
     var can = modelCanDownload(kind, assets)
+    var rel = modelCatalogOf(kind, assets)
+    var source = modelSourceNames(rel)
     return '<button class="quick-btn" type="button" data-settings-action="model-download" data-value="' + kind + '"' +
-      (can ? '' : ' disabled title="这个模型还没有下载地址"') + '>从网络下载</button>'
+      (can ? '' : ' disabled title="这个模型还没有下载地址"') +
+      (can && source !== '' ? ' title="下载源：' + esc(source) + '；失败自动切换"' : '') + '>从网络下载</button>'
   }
 
   function modelDownloadTip(kind, assets) {
@@ -145,7 +148,9 @@
     }
     var catalog = modelCatalogOf(kind, assets)
     var size = catalog && typeof catalog.installedBytes === 'number' ? '（约 ' + bytesText(catalog.installedBytes) + '）' : ''
-    return '也可以点「从网络下载」' + size + '直接装到模型目录，装好自动生效。'
+    var source = modelSourceNames(catalog)
+    return '也可以点「从网络下载」' + size + '直接装到模型目录，装好自动生效' +
+      (source === '' ? '。' : '；来源：' + source + '，前一个失败会自动切下一个。')
   }
 
   
@@ -203,12 +208,23 @@
   }
 
   
+  function modelSourceNames(rel) {
+    var sources = rel && Array.isArray(rel.sources) ? rel.sources : []
+    var names = []
+    for (var i = 0; i < sources.length; i += 1) {
+      var label = sources[i] && sources[i].label ? String(sources[i].label) : ''
+      if (label !== '' && names.indexOf(label) < 0) names.push(label)
+    }
+    return names.join(' / ')
+  }
+
   function modelSourceTag(rel) {
     if (!rel) return ''
     if (rel.provider === 'api') {
       return tag('网络 API · 可能收费 · 数据外发', false)
     }
-    return tag('本地模型 · 免费 · 离线', true)
+    var source = modelSourceNames(rel)
+    return tag('本地模型 · 免费 · 离线' + (source === '' ? '' : ' · 下载源 ' + source), true)
   }
 
   function noticeBlock(notices, key) {
@@ -1077,15 +1093,19 @@
       var key = (item.model || '未知模型') + '/' + num(item.dim)
       if (!seen[key]) {
         seen[key] = true
-        models.push((item.model || '未知模型') + ' · ' + num(item.dim) + ' 维')
+        models.push({ key: key, model: item.model || '', label: (item.model || '未知模型') + ' · ' + num(item.dim) + ' 维' })
       }
     }
     if (points === 0) return ''
+    var canActivate = models.length === 1 && models[0].model !== ''
+    var activateButton = canActivate
+      ? '<button class="quick-btn" type="button" data-settings-action="activate-retired-index" data-value="' + esc(models[0].model) + '">切回旧模型</button>'
+      : ''
     return '<div class="stat-line">' +
-      tag('上一套索引 · ' + points + ' 条 · ' + bytesText(bytes), false) +
+      tag('上一套索引 · ' + points + ' 条 · ' + bytesText(bytes), false) + activateButton +
       '<button class="quick-btn" type="button" data-settings-action="delete-retired-index">删除旧索引（释放 ' + bytesText(bytes) + '）</button>' +
       '</div>' +
-      '<p class="field-hint">上一套：' + esc(models.join('、')) + '。切回旧模型可秒用；删除只释放向量空间，不删模型文件，也不碰正文。删除后无法秒切回，需要重新建索引。</p>'
+      '<p class="field-hint">上一套：' + esc(models.map(function (item) { return item.label }).join('、')) + '。切回只换模型文件与索引指针，不重算向量；旧模型文件没保留时会明确报错，不会假装切成功。删除只释放向量空间，不删模型文件，也不碰正文；删除后无法秒切回。</p>'
   }
 
   function searchHtml(search, notices, assets) {

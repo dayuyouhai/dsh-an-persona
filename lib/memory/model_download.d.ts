@@ -12,10 +12,11 @@ export interface DownloadTask {
     startedAt: string;
     updatedAt: string;
     reason?: string;
+    source?: string;
 }
 export interface ModelDownloader {
     status(): Partial<Record<ModelKind, DownloadTask>>;
-    start(kind: ModelKind): Promise<{
+    start(kind: ModelKind, source?: string): Promise<{
         ok: true;
         task: DownloadTask;
     } | {

@@ -2895,6 +2895,24 @@
   }
 
   
+  function activateRetiredIndex(model) {
+    if (!model) {
+      setNotice('general-search', '旧模型身份缺失，无法切回', true)
+      return
+    }
+    if (!window.confirm('切回旧模型「' + model + '」？\n\n会换回保留的旧模型文件，并把索引指针切到上一套；不重算向量。若旧模型文件没有保留，会失败并保持当前模型。')) return
+    setNotice('general-search', '正在切回旧模型…')
+    post('/search/retired/activate', { model: model }).then(function (data) {
+      if (!data.ok) throw new Error(data.error && data.error.message ? data.error.message : errorCode(data))
+      setNotice('general-search', '已切回 ' + model + '；检索立即可用，旧索引没有重算')
+      loadPersona(true)
+      loadModelAssets()
+    }).catch(function (error) {
+      setNotice('general-search', '切回旧模型失败：' + (error && error.message ? error.message : String(error)), true)
+    })
+  }
+
+  
   function deleteRetiredIndex() {
     if (!window.confirm('删除上一套索引？\n\n只释放旧索引占用的向量空间，不删模型文件，也不碰正文。删除后无法秒切回旧模型，需要重新建索引。')) return
     setNotice('general-search', '正在删除旧索引…')
@@ -4288,6 +4306,7 @@
         })
       }
       else if (action === 'model-download') startModelDownload(value)
+      else if (action === 'activate-retired-index') activateRetiredIndex(value)
       else if (action === 'delete-retired-index') deleteRetiredIndex()
       else if (action === 'refresh-general') { loadPersona(true); loadVision(true); loadModel(true); loadModelAssets(); loadUpdate(true) }
       else if (action === 'update-open') {

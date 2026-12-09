@@ -23,6 +23,10 @@ export interface VectorWiring {
         generations: number;
         bytes: number;
     };
+    activateRetired(model: string): Promise<{
+        scopes: number;
+        points: number;
+    }>;
     warmup(): Promise<VectorStatus>;
     reloadModel(): Promise<VectorStatus>;
     dispose(): Promise<void>;

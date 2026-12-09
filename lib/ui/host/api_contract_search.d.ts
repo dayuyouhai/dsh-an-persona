@@ -43,4 +43,8 @@ export interface SearchApi {
         generations: number;
         bytes: number;
     };
+    activateRetired?: (model: string) => Promise<{
+        scopes: number;
+        points: number;
+    }>;
 }
