@@ -3,6 +3,10 @@
   "name": "dsh-an-persona",
   "version": "0.1.2",
   "description": "DSH 插件「鲸梦」：人格状态、三层记忆、演变提议与调试面板。",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dayuyouhai/dsh-an-persona"
+  },
   "type": "module",
   "exports": {
     ".": "./lib/index.js",
