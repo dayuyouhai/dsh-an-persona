@@ -76,7 +76,7 @@ npm install --omit=dev
 - 向量小模型 `bge-small-zh-v1.5-vector.zip`（面板里也能下载）：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/dsh-an-persona/bge-small-zh-v1.5-vector.zip>
 - 事件判断模型 `structbert-base-fact.zip`（不下也能跑）：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/dsh-an-persona/structbert-base-fact.zip>
 
-区县边界（`assets/geo/districts/`）已随包内置，安装时不跑脚本、不联网；缺失时自动退回市级定位，不影响主体功能。
+区县边界只内置市级导航（约 55KB）；具体城市的区县边界在首次“定位当前区县”时按需下载并缓存，失败或离线自动退回市级，不影响主体功能。
 
 <img width="2264" height="1189" alt="1" src="https://github.com/user-attachments/assets/75065e75-c131-4c69-80ec-bb9e84910daa" />
 <img width="2262" height="1188" alt="2" src="https://github.com/user-attachments/assets/dcfef05c-aeb4-4fcc-80e6-33ab422f2863" />

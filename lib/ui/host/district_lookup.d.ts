@@ -1,3 +1,10 @@
+type FetchJson = (url: string, init?: {
+    signal?: AbortSignal;
+}) => Promise<{
+    ok: boolean;
+    status?: number;
+    json(): Promise<unknown>;
+}>;
 export interface DistrictHit {
     city: string;
     district: string;
@@ -7,7 +14,11 @@ export interface DistrictHit {
 export interface DistrictLookup {
     locate(lat: number, lon: number, hintCity: string): Promise<DistrictHit | undefined>;
 }
-export declare function createDistrictLookup(options?: {
+export interface DistrictLookupOptions {
     root?: string;
-}): DistrictLookup;
+    cacheRoot?: string;
+    fetchJson?: FetchJson;
+}
+export declare function createDistrictLookup(options?: DistrictLookupOptions): DistrictLookup;
 export declare function locateDistrict(lat: number, lon: number, hintCity: string): Promise<DistrictHit | undefined>;
+export {};
