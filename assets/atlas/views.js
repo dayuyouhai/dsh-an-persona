@@ -227,6 +227,26 @@
     return tag('本地模型 · 免费 · 离线' + (source === '' ? '' : ' · 下载源 ' + source), true)
   }
 
+  
+  function modelSourceSelect(kind, assets, ui) {
+    var rel = modelCatalogOf(kind, assets)
+    var sources = rel && Array.isArray(rel.sources) ? rel.sources : []
+    if (sources.length === 0) return ''
+    var names = modelSourceNames(rel)
+    var picked = ui && ui.modelSources && ui.modelSources[kind] ? String(ui.modelSources[kind]) : ''
+    var known = sources.some(function (source) { return source && source.id === picked })
+    if (!known) picked = ''
+    var options = '<option value=""' + (picked === '' ? ' selected' : '') + '>自动（' + esc(names || '按清单') + '，失败自动切换）</option>'
+    sources.forEach(function (source) {
+      if (!source || !source.id) return
+      var id = String(source.id)
+      var label = String(source.label || source.id)
+      options += '<option value="' + esc(id) + '"' + (picked === id ? ' selected' : '') + '>优先 ' + esc(label) + '（失败仍会切换）</option>'
+    })
+    return field('下载源', '选一个优先来源；失败会按清单继续切下一个，不会因为选错就下不了。',
+      '<select class="form-input" data-settings-select="model-source" data-kind="' + esc(kind) + '">' + options + '</select>')
+  }
+
   function noticeBlock(notices, key) {
     var item = notices && notices[key]
     var cls = 'notice' + (item ? (item.bad ? ' bad' : ' ok') : '')
@@ -632,7 +652,7 @@
     return head + '<article class="calib-card"><div class="calib-kicker">' + kicker + '</div>' + query + body + skip + '</article>'
   }
 
-  function factCheckHtml(model, notices, assets) {
+  function factCheckHtml(model, notices, assets, ui) {
     var data = model || {}
     var fact = data.factCheck || { mode: 'off', threshold: 0.9 }
     var status = data.factCheckStatus || null
@@ -671,6 +691,7 @@
       '<div class="form-actions"><label class="quick-btn" for="factModelFile">上传 / 替换 NLI 模型（zip）</label>' +
       '<input id="factModelFile" type="file" accept=".zip" hidden>' +
       modelDownloadButton('fact', assets) + '</div>' +
+      modelSourceSelect('fact', assets, ui) +
       modelTaskBar(task) +
       '<p class="field-hint">' + esc(modelDownloadTip('fact', assets)) + '</p>' +
       '<p class="field-hint">模型：' + esc(stateText) + (modelName ? '（' + esc(modelName) + '）' : '') + '。</p>' +
@@ -1108,7 +1129,7 @@
       '<p class="field-hint">上一套：' + esc(models.map(function (item) { return item.label }).join('、')) + '。切回只换模型文件与索引指针，不重算向量；旧模型文件没保留时会明确报错，不会假装切成功。删除只释放向量空间，不删模型文件，也不碰正文；删除后无法秒切回。</p>'
   }
 
-  function searchHtml(search, notices, assets) {
+  function searchHtml(search, notices, assets, ui) {
     var data = searchWithAssets(search, assets) || {}
     var status = searchStatus(data)
     var model = data.model || {}
@@ -1145,6 +1166,7 @@
       '<input id="vectorModelFile" type="file" accept=".zip" hidden>' +
       modelDownloadButton('vector', assets) +
       '<button class="quick-btn" type="button" data-settings-action="refresh-general">刷新状态</button></div>' +
+      modelSourceSelect('vector', assets, ui) +
       modelTaskBar(task) +
       '<p class="field-hint">' + esc(modelDownloadTip('vector', assets)) + '</p>' +
       '<p class="field-hint">zip 至少包含 config.json、tokenizer.json、tokenizer_config.json、model_quantized.onnx（当前运行时为 512 维 BERT 句向量）。上传即删除并替换 <span class="mono">assets/vector/model</span> 根目录的向量模型文件，<span class="mono">fact_</span> 前缀的事实模型保持不动；替换后自动重建全部向量索引。必须是单文件 ONNX；带 <span class="mono">model.onnx.data</span> 外部权重的包会被拒绝。</p>' +

@@ -38,6 +38,7 @@
     notices: {},
     ui: {
       aboutScroll: false,
+      modelSources: {},
       profileDraft: null,
       profileDirty: false,
       profileNote: '',
@@ -822,7 +823,7 @@
 
   function renderFactReview() {
     if (!state.model) return
-    setHtml('#factReviewBody', factCheckHtml(state.model, state.notices, state.modelAssets))
+    setHtml('#factReviewBody', factCheckHtml(state.model, state.notices, state.modelAssets, state.ui))
   }
 
 
@@ -836,7 +837,7 @@
     setHtml('#generalLife', lifeHtml(data.life, data.lifeStats, state.notices))
     setHtml('#generalReject', rejectHtml(data.reject, data.rejectStats, state.notices))
     setHtml('#generalWeather', weatherHtml(data.weather, data.weatherStatus, state.notices))
-    setHtml('#generalSearch', searchHtml(data.search, state.notices, state.modelAssets))
+    setHtml('#generalSearch', searchHtml(data.search, state.notices, state.modelAssets, state.ui))
     setHtml('#generalVision', visionHtml(state.vision, state.notices, state.model))
     setHtml('#generalModel', modelHtml(state.model, state.notices))
   }
@@ -2888,8 +2889,10 @@
     }
   }
 
-  function requestDownload(kind) {
-    return post('/model/download', { kind: kind }).then(function (data) {
+  function requestDownload(kind, source) {
+    var body = { kind: kind }
+    if (typeof source === 'string' && source !== '') body.source = source
+    return post('/model/download', body).then(function (data) {
       if (data.ok !== true) throw new Error(data.error && data.error.message ? data.error.message : errorCode(data))
     })
   }
@@ -2929,8 +2932,10 @@
 
   function startModelDownload(kind) {
     var key = kind === 'fact' ? 'fact-review' : 'general-search'
+    var picker = document.querySelector('[data-settings-select="model-source"][data-kind="' + kind + '"]')
+    var source = picker ? picker.value : ''
     setNotice(key, '已提交下载…')
-    requestDownload(kind).then(function () {
+    requestDownload(kind, source).then(function () {
       setNotice(key, '下载中，进度会自动刷新')
       loadModelAssets()
     }).catch(function (error) {
@@ -4544,7 +4549,10 @@
         return
       }
       var selectKey = el.getAttribute('data-settings-select'), lock = null
-      if (selectKey === 'model') {
+      if (selectKey === 'model-source') {
+        var sourceKind = el.getAttribute('data-kind') || ''
+        if (sourceKind !== '') state.ui.modelSources[sourceKind] = el.value
+      } else if (selectKey === 'model') {
         try { lock = el.value === '' ? null : JSON.parse(el.value) } catch (error) { lock = null }
         saveModel({ locked: lock, reasoningEffort: state.model ? state.model.reasoningEffort : '' }, true)
       } else if (selectKey === 'model-effort') saveModel({ locked: state.model ? state.model.locked : null, reasoningEffort: el.value }, false)
