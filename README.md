@@ -32,10 +32,12 @@ dsh plugin add dsh-an-persona
 dsh plugin add dsh-an-persona@latest
 ```
 
-没有 npm 账号、或要从 GitHub 直接装，用 Release 里的 tgz：
+没有 npm 账号、或要从 GitHub 直接装，去 Releases 下载最新的 `dsh-an-persona-<版本>.tgz`：
+
+https://github.com/dayuyouhai/dsh-an-persona/releases
 
 ```powershell
-dsh plugin add https://github.com/dayuyouhai/dsh-an-persona/releases/download/dsh-an-persona/dsh-an-persona-0.1.1.tgz
+dsh plugin add <tgz 链接或本地路径>
 ```
 
 想自己改代码，就把仓库 clone 到本地插件目录（仓库根就是包根）：

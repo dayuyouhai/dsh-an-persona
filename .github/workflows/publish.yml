@@ -22,8 +22,8 @@ jobs:
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
-      # npm 12 才有 npm stage；Node 24 自带的版本不够。
+      # npm 12 才有 npm stage；直接 publish 也用它，避免旧 CLI 的认证差异。
       - name: Upgrade npm
         run: npm install -g npm@latest
-      - name: Stage package
-        run: npm stage publish
+      - name: Publish package
+        run: npm publish --access public
