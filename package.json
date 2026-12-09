@@ -34,8 +34,5 @@
   "optionalDependencies": {
     "@huggingface/tokenizers": "^0.2.0",
     "onnxruntime-web": "^1.31.1"
-  },
-  "scripts": {
-    "postinstall": "node scripts/gen-district-geo.mjs --if-missing --best-effort"
   }
 }
