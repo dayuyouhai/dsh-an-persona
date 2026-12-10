@@ -1106,11 +1106,14 @@
       var size = typeof rel.zipBytes === 'number' ? bytesText(rel.zipBytes) : (typeof rel.installedBytes === 'number' ? bytesText(rel.installedBytes) : '大小未知')
       var dim = typeof rel.dim === 'number' && rel.dim > 0 ? rel.dim + ' 维' : '维度未知'
       var ready = rel.downloadable === true
+      var installed = rel.installed === true
+      var status = rel.active === true ? '当前使用' : installed ? '已安装' : ''
       return '<div class="download-pick-row">' +
         '<span class="download-pick-name">' + esc(rel.label || rel.id) + '</span>' +
-        '<span class="download-pick-meta mono">' + esc(size) + ' · ' + esc(dim) + (rel.quant ? ' · ' + esc(rel.quant) : '') + '</span>' +
+        '<span class="download-pick-meta mono">' + esc(size + ' · ' + dim + (rel.quant ? ' · ' + rel.quant : '') + (status ? ' · ' + status : '')) + '</span>' +
         '<button class="quick-btn" type="button" data-settings-action="model-download-pick" data-kind="' + esc(kind) + '" data-value="' + esc(rel.id) + '"' +
-        (ready ? '' : ' disabled title="这个发布物还没有下载地址"') + '>下载</button>' +
+        (installed ? ' disabled title="已安装，可在上方来源下拉切换"' : (ready ? '' : ' disabled title="这个发布物还没有下载地址"')) + '>' +
+        (installed ? '已安装' : '下载') + '</button>' +
         '</div>'
     }).join('')
     return '<div class="download-pick">' +
@@ -1304,7 +1307,9 @@
         var can = rel.downloadable === true
         var picked = vectorOn && chosen !== null && rel.id === chosen.id
         if (picked) total += typeof rel.installedBytes === 'number' ? rel.installedBytes : 0
-        var rowState = can ? ((vectorTask && vectorTask.releaseId === rel.id ? modelTaskText(vectorTask) : '') || '未安装') : '暂无下载地址'
+        var rowState = rel.installed === true
+          ? '已安装'
+          : (can ? ((vectorTask && vectorTask.releaseId === rel.id ? modelTaskText(vectorTask) : '') || '未安装') : '暂无下载地址')
         rows += '<label class="model-guide-row model-guide-choice' + (picked ? '' : ' off') + '">' +
           '<input type="radio" name="guide-vector" data-guide-release="' + esc(rel.id) + '"' +
           (picked ? ' checked' : '') + (vectorOn && can ? '' : ' disabled') + '>' +
