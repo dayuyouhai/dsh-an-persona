@@ -4,7 +4,7 @@ export interface LastChannelMark {
     at: string;
 }
 export interface LastChannel {
-    mark(scope: string): void;
+    mark(scope: string): boolean;
     read(): LastChannelMark | undefined;
     platformScope(): string | undefined;
 }

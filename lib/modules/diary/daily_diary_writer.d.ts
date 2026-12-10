@@ -19,6 +19,13 @@ export interface DiaryWriterDeps {
     weather?: (date: string) => string | undefined;
     context?: (from: string, to: string) => DayMaterialContext;
     name?: () => string;
+    observations?: () => Array<{
+        text: string;
+    }>;
+    adopt?: (text: string) => {
+        ok: boolean;
+        error?: string;
+    };
     now?: () => Date;
     onProblem?: (message: string) => void;
     onTrace?: (trace: DiaryTrace) => void;

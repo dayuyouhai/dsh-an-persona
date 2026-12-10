@@ -6,6 +6,7 @@ export interface GrowthEntry {
     appliedAt: string;
     refs?: string[];
     source?: 'drift' | 'mind';
+    by?: 'owner' | 'self';
 }
 export declare const MAX_GROWTH = 12;
 export declare function mergeGrowth(list: GrowthEntry[], input: {
@@ -14,6 +15,7 @@ export declare function mergeGrowth(list: GrowthEntry[], input: {
     firstAt?: string;
     refs?: string[];
     source?: 'drift' | 'mind';
+    by?: 'owner' | 'self';
 }, now?: string): GrowthEntry[];
 export declare function growthLine(list: GrowthEntry[], limit?: number): string;
 export interface GrowthSnapshot {
@@ -43,6 +45,7 @@ export interface GrowthRuntime {
         firstAt?: string;
         refs?: string[];
         source?: 'drift' | 'mind';
+        by?: 'owner' | 'self';
     }): {
         ok: true;
     } | {

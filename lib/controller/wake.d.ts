@@ -6,6 +6,8 @@ import type { WakeThought } from './mind_service.js';
 export interface WakeDelivery {
     ok: boolean;
     source?: string;
+    unsent?: string;
+    panelOnly?: boolean;
 }
 export interface WakeHostDeps {
     active: () => boolean;
@@ -43,7 +45,7 @@ export interface WakeHostDeps {
         remindCount?: number;
     }>;
     markReminded: (ids: string[]) => number;
-    append: (role: 'persona', text: string, why?: string, src?: 'wake', source?: string) => void;
+    append: (role: 'persona', text: string, why?: string, src?: 'wake', source?: string, unsent?: string) => void;
     deliver?: (text: string) => Promise<WakeDelivery>;
     onTrace?: (entry: WakeTrace) => void;
     now?: () => number;

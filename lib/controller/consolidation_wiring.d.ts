@@ -56,6 +56,10 @@ export interface ConsolidationWiringDeps {
     observations?: () => Array<{
         text: string;
     }>;
+    applyAdopt?: (text: string) => {
+        ok: boolean;
+        error?: string;
+    };
     knownEvents?: () => Array<{
         id: string;
         title: string;
@@ -70,6 +74,7 @@ export interface ConsolidationWiringDeps {
         id: string;
         why: string;
     }>;
+    growthLimit?: () => number;
     knownTerms?: () => Array<{
         id: string;
         why: string;

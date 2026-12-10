@@ -16,6 +16,8 @@ export declare const LEDGER_KEYS: {
 export interface Ledger {
     read<T>(key: string): T | undefined;
     update<T>(key: string, work: (current: T | undefined) => T): T | undefined;
+    reset<T>(key: string, value: T | undefined): boolean;
+    broken(key: string): boolean;
     problems(): string[];
 }
 export declare function createLedger(handle: DbHandle | undefined): Ledger;

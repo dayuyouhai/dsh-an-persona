@@ -2,7 +2,7 @@ export interface GrowthRef {
     id: string;
     why: string;
 }
-export declare function buildGrowthBlock(list: GrowthRef[]): string;
+export declare function buildGrowthBlock(list: GrowthRef[], limit?: number): string;
 export interface TermRef {
     id: string;
     why: string;

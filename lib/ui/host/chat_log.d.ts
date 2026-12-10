@@ -11,13 +11,14 @@ export interface ChatEntry {
     targets?: string[];
     attachments?: StoredAttachment[];
     why?: string;
+    unsent?: string;
 }
 export interface ChatPage {
     messages: ChatEntry[];
     hasMore: boolean;
 }
 export interface ChatLog {
-    append(role: ChatEntry['role'], text: string, why?: string, attachments?: StoredAttachment[], src?: ChatEntry['src'], source?: string, targets?: string[]): ChatEntry | undefined;
+    append(role: ChatEntry['role'], text: string, why?: string, attachments?: StoredAttachment[], src?: ChatEntry['src'], source?: string, targets?: string[], unsent?: string): ChatEntry | undefined;
     page(options: {
         before?: string;
         after?: string;

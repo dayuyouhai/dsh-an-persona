@@ -17,8 +17,11 @@ export interface ObservationView {
 }
 export interface DriftSettings {
     enabled: boolean;
+    maxGrowth: number;
 }
 export declare const DRIFT_DEFAULTS: DriftSettings;
+export declare const MAX_GROWTH_SETTING = 12;
+export declare function clampMaxGrowth(value: unknown): number;
 export declare function readDriftSettings(settings: SettingsStore): DriftSettings;
 export declare const MAX_OBSERVE = 3;
 export declare const MAX_OBSERVE_TEXT = 24;

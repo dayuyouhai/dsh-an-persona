@@ -535,6 +535,26 @@
   </div>
 </dialog>
 
+<!-- 新版本说明：左下角版本提示点进来（先切关于页）时弹一次，版本号与 Release 正文都在这里。
+     GitHub 取不到正文时只说「没取到」，不拦住下载入口。 -->
+<dialog id="updateNotesDialog" aria-labelledby="updateNotesTitle">
+  <div class="lightbox update-notes">
+    <div class="lightbox-head">
+      <div>
+        <div class="eyebrow">NEW VERSION</div>
+        <h2 id="updateNotesTitle">新版本</h2>
+      </div>
+      <button class="lightbox-close" id="updateNotesClose" aria-label="关闭" title="关闭">×</button>
+    </div>
+    <div class="lightbox-body" id="updateNotesBody"></div>
+    <div class="dlg-actions">
+      <span class="dlg-spacer"></span>
+      <a class="btn btn-primary" id="updateNotesDownload" href="#" target="_blank" rel="noreferrer">前往下载</a>
+      <button type="button" class="btn btn-ghost" id="updateNotesDone">关闭</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- 数据目录选择。插件拿不到 Electron 的原生选目录框，所以由后端列目录、
      这里用原生 <dialog> 逐级浏览；路径也可以直接粘贴。 -->
 <dialog id="dirDialog" aria-labelledby="dirDialogTitle">

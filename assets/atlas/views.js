@@ -1927,6 +1927,7 @@
     var on = data.enabled !== false
     return '<div class="pf-notes-title">人格成长</div>' +
       toggleInput('drift:enabled', '允许' + selfRef() + '继续长出新的一面', on, '关掉后不再长出新的一面；观察态与已经长出来的长期态都保留。') +
+      tightField('最多长到', '长满后再想长，得先自己收回一条；1–12 条，默认 6 条', numberInput('drift:maxGrowth', '长期态上限', num(data.maxGrowth, 6), 1, 12, '条', 1)) +
       noticeBlock(notices, 'persona-drift')
   }
 
@@ -3460,6 +3461,59 @@
       '<span class="update-pill-arrow" aria-hidden="true">↑</span></button>'
   }
 
+  
+  function updateNotesHtml(updateArg, notesArg) {
+    var data = updateArg || {}
+    var local = data.local ? 'v' + data.local : '当前版本'
+    var latest = data.latest ? 'v' + data.latest : '新版本'
+    var html = '<p class="update-notes-line">' + esc(local) + ' → <strong>' + esc(latest) + '</strong></p>'
+    if (data.checkedAt) html += '<p class="field-hint">检测时间：' + esc(fmtDateTime(data.checkedAt)) + '</p>'
+    var notes = notesArg
+    if (notes === undefined || notes === null) {
+      html += '<p class="field-hint">正在读取更新说明…</p>'
+    } else if (notes.error) {
+      html += '<p class="field-hint">没能读到更新说明（' + esc(notesErrorText(notes.error)) + '）。</p>'
+    } else if (!notes.notes) {
+      html += '<p class="field-hint">这个版本没有提供更新说明。</p>'
+    } else {
+      html += '<div class="update-note-body">' + updateNoteLines(notes.notes) + '</div>'
+    }
+    if (notes && notes.url) {
+      html += '<p><a class="about-update-link" href="' + esc(notes.url) + '" target="_blank" rel="noreferrer">在 GitHub 查看完整 Release</a></p>'
+    }
+    return html
+  }
+
+  function notesErrorText(code) {
+    if (code === 'rate-limited') return 'GitHub 限流'
+    if (code === 'timeout') return '请求超时'
+    if (code === 'bad-payload') return '返回内容不是 Release'
+    if (code === 'fetch-unavailable') return '运行环境没有网络'
+    if (code === 'bad-version') return '版本号不对'
+    return 'GitHub 连不上'
+  }
+
+  
+  function updateNoteLines(text) {
+    var lines = String(text).split('\n')
+    var html = ''
+    for (var i = 0; i < lines.length; i += 1) {
+      var line = lines[i].replace(/\s+$/, '')
+      if (line.trim() === '') { html += '<div class="update-note-gap"></div>'; continue }
+      var head = line.match(/^#{1,6}\s+(.*)$/)
+      if (head) { html += '<h4 class="update-note-h">' + esc(head[1]) + '</h4>'; continue }
+      var item = line.match(/^\s*[-*]\s+(.*)$/)
+      if (item) { html += '<div class="update-note-li">' + esc(plainInline(item[1])) + '</div>'; continue }
+      html += '<div>' + esc(plainInline(line)) + '</div>'
+    }
+    return html
+  }
+
+  
+  function plainInline(value) {
+    return String(value).replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]*)`/g, '$1')
+  }
+
   function aboutHtml(config, doctor, updateArg) {
     var data = config || {}
     var update = updateArg || {}
@@ -3476,6 +3530,7 @@
             ? ' <a class="about-update-link" href="' + esc(update.url) + '" target="_blank" rel="noreferrer">新版本 v' +
               esc(update.latest) + ' 可用 · 前往下载</a>'
             : ' <span class="about-update-link">新版本 v' + esc(update.latest) + ' 可用</span>'
+          versionCell += ' <button class="quick-btn" type="button" data-settings-action="update-notes">查看更新内容</button>'
           versionCell += ' <button class="quick-btn" type="button" data-settings-action="update-dismiss">忽略此版本</button>'
           if (update.error) versionCell += ' <span class="field-hint">本次检查失败，显示的是缓存结果</span>'
         }
@@ -3607,6 +3662,7 @@
     mindDebugHtml: mindDebugHtml,
     aboutHtml: aboutHtml,
     updatePillHtml: updatePillHtml,
+    updateNotesHtml: updateNotesHtml,
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api

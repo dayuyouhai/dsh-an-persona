@@ -64,6 +64,7 @@ export interface ConsolidationRunnerDeps {
         id: string;
         why: string;
     }>;
+    growthLimit?: () => number;
     knownTerms?: () => Array<{
         id: string;
         why: string;

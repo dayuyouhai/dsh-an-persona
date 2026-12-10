@@ -27,6 +27,7 @@
     doctor: null,
     config: null,
     update: null,
+    updateNotes: null,
     vision: null, model: null,
     
     
@@ -207,7 +208,7 @@
   var filesHtml = V.filesHtml, filePreviewHtml = V.filePreviewHtml, learnHtml = V.learnHtml
   var debugHeaderHtml = V.debugHeaderHtml, doctorHtml = V.doctorHtml, debugLogHtml = V.debugLogHtml
   var mindDebugHtml = V.mindDebugHtml, aboutHtml = V.aboutHtml
-  var updatePillHtml = V.updatePillHtml
+  var updatePillHtml = V.updatePillHtml, updateNotesHtml = V.updateNotesHtml
 
 
   function traceSummary(record) {
@@ -2434,8 +2435,56 @@
     })
   }
 
-  function loadAbout(force) {
-    if (state.config && state.doctor && !force) {
+  
+  function openUpdateNotes() {
+    var update = state.update || {}
+    if (!update.latest) return
+    state.updateNotes = null
+    renderUpdateNotes()
+    var dialog = $('#updateNotesDialog')
+    if (dialog && typeof dialog.showModal === 'function' && dialog.open !== true) dialog.showModal()
+    get('/update/notes?version=' + encodeURIComponent(update.latest)).then(function (data) {
+      if (state.update && state.update.latest !== update.latest) return
+      state.updateNotes = data && data.ok === true ? data : { error: errorCode(data) }
+      renderUpdateNotes()
+    }).catch(function (error) {
+      state.updateNotes = { error: error && error.message ? error.message : String(error) }
+      renderUpdateNotes()
+    })
+  }
+
+  function renderUpdateNotes() {
+    var update = state.update || {}
+    var title = $('#updateNotesTitle')
+    if (title) title.textContent = update.latest ? '新版本 v' + update.latest : '新版本'
+    setHtml('#updateNotesBody', updateNotesHtml(update, state.updateNotes))
+    var link = $('#updateNotesDownload')
+    if (!link) return
+    if (update.url) {
+      link.setAttribute('href', update.url)
+      link.style.display = ''
+    } else {
+      link.style.display = 'none'
+    }
+  }
+
+  function closeUpdateNotes() {
+    var dialog = $('#updateNotesDialog')
+    if (dialog && typeof dialog.close === 'function' && dialog.open !== false) dialog.close()
+    state.updateNotes = null
+  }
+
+  function bindUpdateNotes() {
+    var dialog = $('#updateNotesDialog')
+    if (!dialog) return
+    var close = $('#updateNotesClose')
+    if (close) close.addEventListener('click', closeUpdateNotes)
+    var done = $('#updateNotesDone')
+    if (done) done.addEventListener('click', closeUpdateNotes)
+    dialog.addEventListener('close', function () { state.updateNotes = null })
+  }
+
+  function loadAbout(force) {    if (state.config && state.doctor && !force) {
       renderAbout()
       return Promise.resolve()
     }
@@ -4552,7 +4601,9 @@
       else if (action === 'update-open') {
         state.ui.aboutScroll = true
         activate('about', true)
+        openUpdateNotes()
       }
+      else if (action === 'update-notes') openUpdateNotes()
       else if (action === 'update-check') loadUpdate(true)
       else if (action === 'update-dismiss' || action === 'update-restore') {
         var updateVersion = action === 'update-restore' ? '' : (state.update && state.update.latest ? state.update.latest : '')
@@ -4587,7 +4638,7 @@
         })
       } else if (action === 'observation-keep') {
         post('/persona/observation/keep', { text: value }).then(function (data) {
-          if (data.ok !== true) throw new Error(errorCode(data))
+          if (data.ok !== true) throw new Error(errorMessage(data))
           setNotice('persona-observation', '已保留：这一面变成长期性格。')
           loadPersona(true)
         }).catch(function (error) {
@@ -4868,6 +4919,7 @@
     bindPluginDialog()
     bindPersonDialog()
     bindModelGuide()
+    bindUpdateNotes()
     loadTraceTipSize()
     var selected = $('.nav-item[aria-selected="true"]')
     var tab = selected && selected.dataset ? selected.dataset.tab : 'stars'

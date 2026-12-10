@@ -13,6 +13,13 @@ export interface UpdateApi {
     status(): UpdateSnapshot;
     check(force?: boolean): Promise<UpdateSnapshot>;
     dismiss(version: string): UpdateSnapshot;
+    getNotes(version: string): Promise<UpdateNotes>;
+}
+export interface UpdateNotes {
+    version: string;
+    notes: string | null;
+    url: string | null;
+    error?: string;
 }
 export interface ParsedVersion {
     parts: [number, number, number];

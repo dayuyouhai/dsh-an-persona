@@ -23,6 +23,7 @@ export interface SubpluginRuntimeDeps {
     chatLog: ChatLog;
     chatOf: (scope: string) => ChatLog;
     accounts: AccountRegistry;
+    isOwnerScope?: (scope: string) => boolean;
     actions: ActionRegistry;
     ledger: Ledger;
     debug?: DebugLog;

@@ -46,6 +46,14 @@ button{cursor:pointer;background:none;border:0}
 .about-update-link{color:var(--accent);text-decoration:none;font-weight:500}
 .about-update-link:hover{text-decoration:underline}
 .about-version-flash th,.about-version-flash td{background:color-mix(in srgb,var(--accent) 12%,transparent);transition:background .4s var(--ease)}
+/* 新版本弹窗：版本号一行、正文按行读；正文最大高度自己滚，弹窗不撑破屏幕。 */
+.update-notes{width:min(640px,92vw)}
+.update-notes-line{margin:0 0 6px;font-size:calc(13px * var(--ui-font-scale));color:var(--text-1)}
+.update-note-body{max-height:min(48vh,420px);overflow:auto;margin:10px 0 4px;padding:12px 14px;border:1px solid var(--hairline);border-radius:12px;background:var(--surface-2);font-size:calc(12px * var(--ui-font-scale));line-height:1.6;color:var(--text-2)}
+.update-note-h{margin:10px 0 4px;font-size:calc(12px * var(--ui-font-scale));font-weight:600;color:var(--text-1)}
+.update-note-li{position:relative;padding-left:14px}
+.update-note-li::before{content:"•";position:absolute;left:2px;color:var(--text-3)}
+.update-note-gap{height:6px}
 .workspace{display:flex;flex-direction:column;min-width:0;min-height:0}
 .topbar{flex:0 0 72px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px;background:var(--surface-1);border-bottom:1px solid var(--hairline-soft)}
 .top-tools{display:flex;align-items:center;gap:8px;flex-shrink:0}

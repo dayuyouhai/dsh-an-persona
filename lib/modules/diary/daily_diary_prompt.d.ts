@@ -24,6 +24,9 @@ export interface DiaryMaterial {
     newPeople?: string[];
     moments?: string[];
     life?: string[];
+    observations?: Array<{
+        text: string;
+    }>;
 }
 export declare function buildDailyDiaryPrompt(material: DiaryMaterial, name?: string, mode?: 'draft' | 'final'): {
     system: string;

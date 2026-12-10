@@ -11,5 +11,12 @@ export interface DiaryWiring {
     weather: WeatherService;
     beforeWrite: () => Promise<void>;
     name: () => string;
+    observations?: () => Array<{
+        text: string;
+    }>;
+    adopt?: (text: string) => {
+        ok: boolean;
+        error?: string;
+    };
 }
 export declare function wireDiary(ctx: WiringContext, extra: DiaryWiring): DiaryModuleDeps;

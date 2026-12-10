@@ -44,7 +44,7 @@ export interface ObservationRuntime {
         why: string;
     }, basedOn?: string[]): string | undefined;
     observing(): ObservationView[];
-    keep(text: string): {
+    keep(text: string, by?: 'owner' | 'self'): {
         ok: true;
     } | {
         ok: false;

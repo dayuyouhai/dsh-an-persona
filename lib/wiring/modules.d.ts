@@ -62,6 +62,13 @@ export interface LateModuleDeps {
     mind: MindService;
     weather: WeatherService;
     beforeWrite: () => Promise<void>;
+    observations?: () => Array<{
+        text: string;
+    }>;
+    adopt?: (text: string) => {
+        ok: boolean;
+        error?: string;
+    };
 }
 export interface LateModules {
     diary: DiaryModule;

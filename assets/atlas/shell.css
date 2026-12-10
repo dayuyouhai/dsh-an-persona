@@ -212,6 +212,14 @@
   font-size:calc(9px * var(--ui-font-scale));line-height:1.4;color:var(--text-3);
   background:color-mix(in srgb,var(--surface-3) 60%,transparent);
 }
+/* 主动消息没能送到平台：和来源同一行，但必须是「异常」色，不能混进灰字里当注释。 */
+.dsh-dock-unsent{
+  max-width:100%;padding:1px 6px;border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--danger) 45%,var(--hairline));
+  font-size:calc(9px * var(--ui-font-scale));line-height:1.4;color:var(--danger);
+  background:color-mix(in srgb,var(--danger) 10%,transparent);
+  white-space:normal;word-break:break-word;text-align:left;
+}
 
 .dsh-dock-bubble{
   max-width:100%;padding:7px 10px;border:1px solid var(--hairline-soft);

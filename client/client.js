@@ -639,6 +639,7 @@ window.__ModuleLoader__.load({
         at: typeof message.at === 'string' ? message.at : undefined,
         source: typeof message.source === 'string' && message.source !== '' ? message.source : undefined,
         targets: Array.isArray(message.targets) && message.targets.length > 0 ? message.targets.slice(0, 8) : undefined,
+        unsent: typeof message.unsent === 'string' && message.unsent !== '' ? message.unsent : undefined,
       }
     }
 
@@ -1458,16 +1459,19 @@ window.__ModuleLoader__.load({
                     const isUser = message.role === 'user'
                     const timeText = formatDockTime(message.at)
                     const sourceName = dockSourceName(isUser ? message.source : (message.targets ?? message.source))
+                    const unsentText = !isUser && typeof message.unsent === 'string' && message.unsent !== '' ? message.unsent : undefined
                     return h('div', {
                       key: message.id === undefined ? `local-${index}` : message.id,
                       className: `dsh-dock-msg ${isUser ? 'me' : 'her'}`,
                     },
-                      timeText || sourceName
+                      timeText || sourceName || unsentText
                         ? h('div', { className: 'dsh-dock-meta' },
                             timeText ? h('span', { className: 'dsh-dock-time' }, timeText) : null,
                             sourceName
                               ? h('span', { className: 'dsh-dock-source' }, `${isUser ? '来自' : '发往'} ${sourceName}`)
                               : null,
+                            
+                            unsentText ? h('span', { className: 'dsh-dock-unsent' }, `未发出 · ${unsentText}`) : null,
                           )
                         : null,
                       h('div', { className: 'dsh-dock-bubble' },

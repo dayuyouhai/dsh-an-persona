@@ -67,6 +67,9 @@ export declare function extractCloses(text: string, known?: Array<{
 export declare function extractGrowCloses(text: string, known?: Array<{
     id: string;
 }>): string[] | undefined;
+export declare function extractAdopts(text: string, known?: Array<{
+    id: string;
+}>): string[] | undefined;
 export declare function extractTermCloses(text: string, known?: Array<{
     id: string;
 }>): string[] | undefined;

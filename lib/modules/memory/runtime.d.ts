@@ -52,12 +52,17 @@ export interface MemoryRuntimeDeps {
     observations: () => Array<{
         text: string;
     }>;
+    applyAdopt?: (text: string) => {
+        ok: boolean;
+        error?: string;
+    };
     growth: {
         read(): Array<{
             text: string;
             why: string;
         }>;
     };
+    growthLimit?: () => number;
     tic?: {
         db?: RecordsDb;
         enabled: () => boolean;

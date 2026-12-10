@@ -43,6 +43,7 @@ export interface ConsolidationDeps {
         id: string;
         why: string;
     }>;
+    growthLimit?: () => number;
     knownTerms?: () => Array<{
         id: string;
         why: string;
@@ -102,6 +103,7 @@ export interface ConsolidationResult {
     }>;
     closes?: string[];
     ungrow?: string[];
+    adopt?: string[];
     unterm?: string[];
     selfUnterm?: string[];
     observe?: {
