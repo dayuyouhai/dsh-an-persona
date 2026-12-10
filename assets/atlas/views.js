@@ -676,7 +676,7 @@
       modelTaskBar(task) +
       '<p class="field-hint">' + esc(modelDownloadTip('fact', assets)) + '</p>' +
       '<p class="field-hint">模型：' + esc(stateText) + (modelName ? '（' + esc(modelName) + '）' : '') + '。</p>' +
-      '<p class="field-hint">zip 至少包含 config.json、tokenizer.json、model.onnx（三分类 NLI）。上传即删除并替换 <span class="mono">assets/vector/model</span> 下 <span class="mono">fact_</span> 前缀的整套文件（<span class="mono">fact_config.json</span>、<span class="mono">fact_tokenizer.json</span>、<span class="mono">fact_model.onnx</span>），向量模型文件不动；校验失败保留旧模型。必须是单文件 ONNX；带 <span class="mono">model.onnx.data</span> 外部权重的包会被拒绝。</p>' +
+      '<p class="field-hint">zip 至少包含 config.json、tokenizer.json、model.onnx（三分类 NLI）。上传即删除并替换包外 <span class="mono">~/.dsh/persona-models/vector/model</span> 下 <span class="mono">fact_</span> 前缀的整套文件（<span class="mono">fact_config.json</span>、<span class="mono">fact_tokenizer.json</span>、<span class="mono">fact_model.onnx</span>），向量模型文件不动；校验失败保留旧模型。必须是单文件 ONNX；带 <span class="mono">model.onnx.data</span> 外部权重的包会被拒绝。</p>' +
       '<p class="field-hint">当前：' + esc(status ? status.target : '未接线') + '。' + esc(counts) + (status && status.lastAt ? '；上次复核 ' + esc(fmtTime(status.lastAt)) : '') + '。</p>' +
       recentHtml + runBtn +
       noticeBlock(notices, 'fact-review')
@@ -1361,8 +1361,8 @@
       if (!factCan) configured = false
     }
     if (missing === 0) configured = false
-    var head = '<p>插件不把模型打进安装包，省掉每次升级重下几百 MB。模型装在 <span class="mono">' +
-      esc(assets.root || 'assets/vector/model') + '</span>，跟着插件目录走；重装插件会清掉，重新下载或上传即可。</p>'
+    var head = '<p>插件不把模型打进安装包，省掉每次升级重下几百 MB。模型装在插件目录外 <span class="mono">' +
+      esc(assets.root || '~/.dsh/persona-models/vector/model') + '</span>，升级/重装插件不会碰；下载或上传一次即可长期使用。</p>'
     if (!configured) {
       head += '<p class="field-hint">选中的模型里还有没接上下载地址的：那个请到「检索」「事实复核」手动上传 zip，或等发布版填好。</p>'
     }

@@ -69,7 +69,7 @@ npm install --omit=dev
 
 ## 运行时资产
 
-`assets/vector/model/` 里的向量模型是**可选的运行时资产**，不随仓库分发。没有它插件照常对话，只是语义召回降级。需要时把 zip 解出的四个文件（`.onnx` 与 `-config.json` / `-tokenizer.json` / `-tokenizer_config.json`）放进该目录；三个维度可以同时放，文件名各自带前缀，互不覆盖。
+`~/.dsh/persona-models/vector/model/` 里的向量模型是**可选的运行时资产**，放在插件目录外，不随仓库分发，插件升级/重装不会删除。没有它插件照常对话，只是语义召回降级。需要时把 zip 解出的四个文件（`.onnx` 与 `-config.json` / `-tokenizer.json` / `-tokenizer_config.json`）放进该目录；三个维度可以同时放，文件名各自带前缀，互不覆盖。事实复核的 NLI 模型也放同一目录，用 `fact_` 前缀分文件。
 
 下载地址：
 - 向量小模型（512 维，24 MB）`bge-small-zh-v1.5-vector.zip`（面板里也能下载）：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/dsh-an-persona/bge-small-zh-v1.5-vector.zip>
