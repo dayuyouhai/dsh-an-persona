@@ -1,11 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
 export declare const CHUNK_INDEX_VERSION = 2;
-export declare function readChunkMetaView(db: DatabaseSync): {
-    model: string;
-    points: number;
-    rows: number;
-    builtAt: string;
-} | undefined;
 export declare function chunkRowsReady(db: DatabaseSync, model: string): boolean;
 export interface ChunkVectorUpsert {
     key: string;
@@ -18,11 +12,12 @@ export interface ChunkRowsWriteResult {
 }
 export declare function writeChunkRows(db: DatabaseSync, meta: {
     model: string;
+    dim: number;
     builtAt: string;
     keys: string[];
     hashes: string[];
 }, vectors: Float32Array): ChunkRowsWriteResult;
-export declare function applyChunkRows(db: DatabaseSync, model: string, upserts: ChunkVectorUpsert[], deletes: string[], builtAt: string): {
+export declare function applyChunkRows(db: DatabaseSync, model: string, dim: number, upserts: ChunkVectorUpsert[], deletes: string[], builtAt: string): {
     upserted: number;
     deleted: number;
 };
@@ -32,7 +27,7 @@ export interface ChunkSyncView {
     hashes: string[];
     vectorInto: (key: string, target: Float32Array, offset: number) => boolean;
 }
-export declare function readChunkSyncView(db: DatabaseSync, version: number, dim: number): ChunkSyncView | undefined;
+export declare function readChunkSyncView(db: DatabaseSync, version: number): ChunkSyncView | undefined;
 export declare function searchChunkRows(db: DatabaseSync, vector: Float32Array, labels: Uint8Array, limit: number): Array<{
     key: string;
     score: number;

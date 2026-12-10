@@ -1,18 +1,19 @@
 
 import { createHash } from 'node:crypto'
 
-const RECORD_WHERE = `
-  kind in ('learn','diary','day','growth_snapshot')
-  or body like '%名字定下%'
-  or body like '%小名%'
-  or body like '%忘掉可能不是故障%'
-  or body like '%凌晨三点半的插件%'
-`
+const REV_KINDS = ['learn', 'diary', 'day', 'growth_snapshot', '#object-keyword']
 
 export function sourceFingerprint(db) {
   const hash = createHash('sha256')
-  const records = db.prepare(`select id,kind,at,body from records where ${RECORD_WHERE} order by id`).all()
-  for (const row of records) add(hash, 'record', row.id, row.kind, row.at, row.body)
+  const marks = REV_KINDS.map(() => '?').join(',')
+  let revs = []
+  try {
+    revs = db.prepare(`select kind,rev from records_rev where kind in (${marks}) order by kind`).all(...REV_KINDS)
+  } catch {
+    
+    revs = []
+  }
+  for (const row of revs) add(hash, 'rev', row.kind, row.rev)
   const artifacts = db.prepare('select artifact_id,type,first_at,text from artifacts order by artifact_id').all()
   for (const row of artifacts) add(hash, 'artifact', row.artifact_id, row.type, row.first_at, row.text)
   for (const row of db.prepare('select name,role from persons order by name').all()) add(hash, 'person', row.name, row.role)

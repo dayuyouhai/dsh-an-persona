@@ -31,6 +31,10 @@
     
     
     modelAssets: null,
+    
+    vectorSources: null,
+    apiSources: null,
+    dshModels: null,
     dataDir: null,
     dataDirProbe: null,
     factAudit: null,
@@ -38,7 +42,6 @@
     notices: {},
     ui: {
       aboutScroll: false,
-      modelSources: {},
       profileDraft: null,
       profileDirty: false,
       profileNote: '',
@@ -126,6 +129,8 @@
       dirPath: '',
       
       guideKinds: null,
+      
+      guideVectorRelease: null,
       guideChecked: false,
     },
   }
@@ -823,7 +828,7 @@
 
   function renderFactReview() {
     if (!state.model) return
-    setHtml('#factReviewBody', factCheckHtml(state.model, state.notices, state.modelAssets, state.ui))
+    setHtml('#factReviewBody', factCheckHtml(state.model, state.notices, state.modelAssets))
   }
 
 
@@ -837,7 +842,7 @@
     setHtml('#generalLife', lifeHtml(data.life, data.lifeStats, state.notices))
     setHtml('#generalReject', rejectHtml(data.reject, data.rejectStats, state.notices))
     setHtml('#generalWeather', weatherHtml(data.weather, data.weatherStatus, state.notices))
-    setHtml('#generalSearch', searchHtml(data.search, state.notices, state.modelAssets, state.ui))
+    setHtml('#generalSearch', searchHtml(data.search, state.notices, state.modelAssets, state.vectorSources, state.apiSources, state.ui, state.dshModels))
     setHtml('#generalVision', visionHtml(state.vision, state.notices, state.model))
     setHtml('#generalModel', modelHtml(state.model, state.notices))
   }
@@ -2827,7 +2832,8 @@
         setNotice(noticeKey, 'NLI 模型已替换并重载')
         renderFactReview()
       } else {
-        setNotice(noticeKey, '向量模型已替换，正在后台重建索引')
+        var vectorName = data.label || (data.releaseId === 'custom' ? '自定义模型' : (data.releaseId || '向量模型'))
+        setNotice(noticeKey, '向量模型已装好并切换：' + vectorName)
         renderGeneral()
       }
       
@@ -2857,15 +2863,187 @@
       renderModelGuide()
       maybeOpenModelGuide()
       syncDownloadPoll()
+      loadVectorSources()
+      loadApiSources()
     }).catch(function () {})
+  }
+
+  
+  function loadVectorSources() {
+    return get('/model/sources').then(function (data) {
+      state.vectorSources = data.ok === true
+        ? { active: data.active || null, sources: Array.isArray(data.sources) ? data.sources : [] }
+        : state.vectorSources
+      renderGeneral()
+    }).catch(function () {})
+  }
+
+  function loadApiSources() {
+    return get('/model/api-sources').then(function (data) {
+      state.apiSources = data.ok === true && Array.isArray(data.sources) ? data.sources : state.apiSources
+      state.dshModels = data.ok === true && Array.isArray(data.models) ? data.models : state.dshModels
+      renderGeneral()
+    }).catch(function () {})
+  }
+
+  
+  function selectVectorSource(sourceId) {
+    if (!sourceId) return
+    setNotice('general-search', '切换来源中…')
+    post('/model/select', { sourceId: sourceId }).then(function (data) {
+      if (data.ok !== true) throw data
+      var rebuilt = data.rebuilt === true ? '，索引已排入后台重建' : ''
+      setNotice('general-search', data.switched === false ? '已经是这个来源。' : '已切换' + rebuilt)
+      loadVectorSources()
+      loadModelAssets()
+      loadPersona(true)
+    }).catch(function (failure) {
+      var error = failure && failure.error ? failure.error : null
+      var code = error && error.code ? error.code : ''
+      var retry = function (patch) {
+        post('/model/select', Object.assign({ sourceId: sourceId }, patch)).then(function (data) {
+          if (data.ok !== true) throw data
+          setNotice('general-search', '已切换' + (data.rebuilt === true ? '，索引已排入后台重建' : ''))
+          loadVectorSources()
+          loadModelAssets()
+          loadPersona(true)
+        }).catch(function (again) {
+          var e2 = again && again.error ? again.error : null
+          setNotice('general-search', '切换没成：' + (e2 && e2.message ? e2.message : String(again)), true)
+        })
+      }
+      if (code === 'confirm-external') {
+        if (window.confirm('这个 API 来源在本机没有历史索引：切过去会换语义空间并全量重建索引。继续？')) retry({ confirmExternal: true })
+        else setNotice('general-search', '已取消切换。')
+        return
+      }
+      if (code === 'index-rebuild-required') {
+        if (window.confirm('切换后现有索引与新来源不匹配，需要全量重建（旧索引先保留）。继续？')) retry({ confirmRebuild: true })
+        else setNotice('general-search', '已取消切换。')
+        return
+      }
+      setNotice('general-search', '切换没成：' + (error && error.message ? error.message : String(failure)), true)
+    })
+  }
+
+  function pruneOldIndexes() {
+    setNotice('general-search', '清理中…')
+    post('/model/prune-old-indexes', {}).then(function (data) {
+      if (data.ok !== true) throw new Error(errorCode(data))
+      setNotice('general-search', '旧代索引已删除，磁盘已释放。')
+      loadPersona(true)
+    }).catch(function (error) {
+      setNotice('general-search', '清理失败：' + (error && error.message ? error.message : String(error)), true)
+    })
+  }
+
+  
+  function snapshotApiDraft() {
+    var model = $('#generalSearch [data-settings-input="api-model"]')
+    var base = $('#generalSearch [data-settings-input="api-base-url"]')
+    var ref = $('#generalSearch [data-settings-input="api-key-env"]')
+    state.ui.apiDraft = {
+      model: model ? String(model.value || '') : '',
+      baseUrl: base ? String(base.value || '') : '',
+      keyRef: ref ? String(ref.value || '') : '',
+    }
+  }
+
+  
+  function readApiForm() {
+    var baseUrl = $('#generalSearch [data-settings-input="api-base-url"]')
+    var model = $('#generalSearch [data-settings-input="api-model"]')
+    var ref = $('#generalSearch [data-settings-input="api-key-env"]')
+    var modelRaw = model ? String(model.value || '').trim() : ''
+    var modelText = modelRaw.indexOf('|') >= 0 ? modelRaw.slice(modelRaw.indexOf('|') + 1) : modelRaw
+    var picked = model && model.selectedOptions && model.selectedOptions[0] ? model.selectedOptions[0] : null
+    var baseText = baseUrl ? String(baseUrl.value || '').trim() : ''
+    var refText = ref ? String(ref.value || '').trim() : ''
+    if (modelText === '') {
+      setNotice('general-search', '先选模型。', true)
+      return null
+    }
+    if (baseText === '') {
+      setNotice('general-search', '这个 provider 在 DSH 里没有接口地址：先在 DSH 的模型配置里补上 baseURL，再回来保存。', true)
+      return null
+    }
+    var nameText = picked ? String(picked.getAttribute('data-name') || '').trim() : ''
+    if (nameText === '') nameText = modelText
+    var out = { name: nameText, baseUrl: baseText, model: modelText }
+    if (refText !== '') out.apiKeyEnv = refText
+    return out
+  }
+
+  
+  function fillApiModelBase(input) {
+    var base = $('#generalSearch [data-settings-input="api-base-url"]')
+    var ref = $('#generalSearch [data-settings-input="api-key-env"]')
+    if (base) base.value = input.getAttribute('data-base') || ''
+    if (ref) ref.value = input.getAttribute('data-key-ref') || ''
+  }
+
+  function saveApiSource() {
+    snapshotApiDraft()
+    var body = readApiForm()
+    if (!body) { renderGeneral(); return }
+    setNotice('general-search', '保存并探活中…')
+    post('/model/api-sources', body).then(function (data) {
+      if (data.ok !== true) throw new Error(data.error && data.error.message ? data.error.message : errorCode(data))
+      var row = data.source || {}
+      var reason = String(row.probeReason || '')
+      if (row.probeState === 'ok') {
+        state.ui.apiDraft = null
+        setNotice('general-search', '探活通过，' + row.dim + ' 维。')
+      } else if (/HTTP (401|403)/u.test(reason)) {
+        
+        setNotice('general-search', '已保存，但端点要鉴权（' + reason + '）：DSH 里这个 provider 的密钥没解析出来（' + (row.keyRef || '没有 apiKeyEnv') + '），补好凭据再点重探。', true)
+      } else {
+        setNotice('general-search', '已保存，但探活未通过：' + (reason || '未知原因'), true)
+      }
+      loadApiSources()
+      loadVectorSources()
+    }).catch(function (error) {
+      setNotice('general-search', '没保存成：' + (error && error.message ? error.message : String(error)), true)
+      renderGeneral()
+    })
+  }
+
+  function probeApiSource(slug) {
+    if (!slug) return
+    setNotice('general-search', '重探中…')
+    post('/model/api-sources/probe', { slug: slug }).then(function (data) {
+      if (data.ok !== true) throw new Error(errorCode(data))
+      var row = data.source || {}
+      setNotice('general-search', row.probeState === 'ok'
+        ? '探活通过，' + row.dim + ' 维。'
+        : '探活未通过：' + (row.probeReason || '未知原因'), row.probeState !== 'ok')
+      loadApiSources()
+      loadVectorSources()
+    }).catch(function (error) {
+      setNotice('general-search', '重探失败：' + (error && error.message ? error.message : String(error)), true)
+    })
+  }
+
+  function deleteApiSource(slug) {
+    if (!slug) return
+    if (!window.confirm('删除这个 API 来源？正在用它时检索会降级到字面。')) return
+    post('/model/api-sources/delete', { slug: slug }).then(function (data) {
+      if (data.ok !== true) throw new Error(errorCode(data))
+      setNotice('general-search', '已删除。')
+      loadApiSources()
+      loadVectorSources()
+    }).catch(function (error) {
+      setNotice('general-search', '没删成：' + (error && error.message ? error.message : String(error)), true)
+    })
   }
 
   function hasActiveDownload() {
     var assets = state.modelAssets
     if (!assets || !assets.downloads) return false
     var live = ['queued', 'downloading', 'verifying', 'installing']
-    for (var kind in assets.downloads) {
-      if (live.indexOf(assets.downloads[kind].state) >= 0) return true
+    for (var key in assets.downloads) {
+      var task = assets.downloads[key]
+      if (task && live.indexOf(task.state) >= 0) return true
     }
     return false
   }
@@ -2889,67 +3067,84 @@
     }
   }
 
-  function requestDownload(kind, source) {
+  
+  function catalogEntryOf(kind, assets) {
+    var catalog = assets && assets.catalog ? assets.catalog : {}
+    var rel = catalog[kind]
+    if (kind === 'vector' && Array.isArray(rel)) {
+      for (var i = 0; i < rel.length; i += 1) {
+        if (rel[i] && rel[i].downloadable === true) return rel[i]
+      }
+      return rel[0] || null
+    }
+    return rel || null
+  }
+
+  function requestDownload(kind, releaseId) {
     var body = { kind: kind }
-    if (typeof source === 'string' && source !== '') body.source = source
+    if (kind === 'vector') {
+      var id = typeof releaseId === 'string' && releaseId !== '' ? releaseId : (catalogEntryOf(kind, state.modelAssets) || {}).id
+      if (id) body.releaseId = id
+    }
     return post('/model/download', body).then(function (data) {
       if (data.ok !== true) throw new Error(data.error && data.error.message ? data.error.message : errorCode(data))
     })
   }
 
   
-  function activateRetiredIndex(model) {
-    if (!model) {
-      setNotice('general-search', '旧模型身份缺失，无法切回', true)
+  function startModelDownload(kind) {
+    var key = kind === 'fact' ? 'fact-review' : 'general-search'
+    if (kind === 'vector') {
+      if (!state.ui.downloadOpen) state.ui.downloadOpen = {}
+      state.ui.downloadOpen.vector = !state.ui.downloadOpen.vector
+      renderGeneral()
       return
     }
-    if (!window.confirm('切回旧模型「' + model + '」？\n\n会换回保留的旧模型文件，并把索引指针切到上一套；不重算向量。若旧模型文件没有保留，会失败并保持当前模型。')) return
-    setNotice('general-search', '正在切回旧模型…')
-    post('/search/retired/activate', { model: model }).then(function (data) {
-      if (!data.ok) throw new Error(data.error && data.error.message ? data.error.message : errorCode(data))
-      setNotice('general-search', '已切回 ' + model + '；检索立即可用，旧索引没有重算')
-      loadPersona(true)
-      loadModelAssets()
-    }).catch(function (error) {
-      setNotice('general-search', '切回旧模型失败：' + (error && error.message ? error.message : String(error)), true)
-    })
+    var rel = catalogEntryOf('fact', state.modelAssets)
+    if (!rel) { setNotice(key, '清单里没有这个模型的发布物。', true); return }
+    if (!window.confirm('下载「' + (rel.label || rel.id) + '」？约 ' + bytesTextOf(rel.zipBytes || rel.installedBytes) + '，装好自动生效。')) return
+    startDownloadTask(kind, rel.id, key)
   }
 
   
-  function deleteRetiredIndex() {
-    if (!window.confirm('删除上一套索引？\n\n只释放旧索引占用的向量空间，不删模型文件，也不碰正文。删除后无法秒切回旧模型，需要重新建索引。')) return
-    setNotice('general-search', '正在删除旧索引…')
-    post('/search/retired/delete', {}).then(function (data) {
-      if (!data.ok) throw new Error(errorCode(data))
-      var freed = typeof data.bytes === 'number' ? data.bytes : 0
-      setNotice('general-search', '已删除旧索引，释放 ' + bytesText(freed))
-      loadPersona(true)
-      loadModelAssets()
-    }).catch(function (error) {
-      setNotice('general-search', '删除旧索引失败：' + (error && error.message ? error.message : String(error)), true)
-    })
+  function pickModelDownload(kind, releaseId) {
+    var assets = state.modelAssets || {}
+    var rows = kind === 'vector' && Array.isArray(assets.catalog && assets.catalog.vector) ? assets.catalog.vector : []
+    var rel = null
+    for (var i = 0; i < rows.length; i += 1) if (rows[i] && rows[i].id === releaseId) rel = rows[i]
+    if (!rel) rel = catalogEntryOf(kind, assets)
+    if (!rel) return
+    if (!window.confirm('下载「' + (rel.label || rel.id) + '」？约 ' + bytesTextOf(rel.zipBytes || rel.installedBytes) +
+      (typeof rel.dim === 'number' && rel.dim > 0 ? '，' + rel.dim + ' 维' : '') + '；装好自动生效。')) return
+    startDownloadTask(kind, rel.id, 'general-search')
   }
 
-  function startModelDownload(kind) {
-    var key = kind === 'fact' ? 'fact-review' : 'general-search'
-    var picker = document.querySelector('[data-settings-select="model-source"][data-kind="' + kind + '"]')
-    var source = picker ? picker.value : ''
+  function startDownloadTask(kind, releaseId, key) {
     setNotice(key, '已提交下载…')
-    requestDownload(kind, source).then(function () {
+    requestDownload(kind, releaseId).then(function () {
       setNotice(key, '下载中，进度会自动刷新')
+      if (state.ui.downloadOpen) state.ui.downloadOpen[kind] = false
       loadModelAssets()
     }).catch(function (error) {
       setNotice(key, '下载没起来：' + (error && error.message ? error.message : String(error)), true)
     })
   }
 
+  function bytesTextOf(value) {
+    if (typeof value !== 'number' || value <= 0) return '大小未知'
+    if (value >= 1024 * 1024 * 1024) return (value / (1024 * 1024 * 1024)).toFixed(2) + ' GB'
+    if (value >= 1024 * 1024) return (value / (1024 * 1024)).toFixed(1) + ' MB'
+    return Math.max(1, Math.round(value / 1024)) + ' KB'
+  }
+
   function defaultGuideKinds() {
     var assets = state.modelAssets || {}
     var factState = assets.installed && assets.installed.fact ? assets.installed.fact.state : ''
     var factOn = !!(state.model && state.model.factCheck && state.model.factCheck.mode === 'local')
-    var catalog = assets.catalog || {}
-    var vectorCan = catalog.vector && catalog.vector.downloadable === true
-    var factCan = catalog.fact && catalog.fact.downloadable === true
+    var vectorRel = V.guideVectorChoice(assets, state.ui)
+    var vectorCan = vectorRel !== null && vectorRel.downloadable === true
+    var factRel = catalogEntryOf('fact', assets)
+    var factCan = factRel !== null && factRel.downloadable === true
     
     
     return { vector: vectorCan, fact: factCan && factState === 'missing-model' && factOn }
@@ -2959,6 +3154,10 @@
     var dialog = $('#modelGuideDialog')
     if (!dialog) return
     if (!state.ui.guideKinds) state.ui.guideKinds = defaultGuideKinds()
+    if (!state.ui.guideVectorRelease) {
+      var pickedVector = V.guideVectorChoice(state.modelAssets, state.ui)
+      state.ui.guideVectorRelease = pickedVector ? pickedVector.id : null
+    }
     renderModelGuide()
     if (dialog.open !== true) dialog.showModal()
   }
@@ -2990,7 +3189,9 @@
     if (kinds.fact === true) wanted.push('fact')
     var can = !!assets && wanted.length > 0
     for (var i = 0; i < wanted.length; i += 1) {
-      var rel = assets && assets.catalog && assets.catalog[wanted[i]] ? assets.catalog[wanted[i]] : null
+      var rel = wanted[i] === 'vector'
+        ? V.guideVectorChoice(assets, state.ui)
+        : catalogEntryOf(wanted[i], assets)
       if (!rel || rel.downloadable !== true) can = false
     }
     btn.disabled = !can || hasActiveDownload()
@@ -3012,8 +3213,15 @@
     var notice = $('#modelGuideNotice')
     if (notice) { notice.className = 'notice'; notice.textContent = '' }
     var chain = Promise.resolve()
+    var vectorRel = V.guideVectorChoice(state.modelAssets, state.ui)
     wanted.forEach(function (kind) {
-      chain = chain.then(function () { return requestDownload(kind) })
+      chain = chain.then(function () {
+        if (kind === 'vector') {
+          if (!vectorRel || vectorRel.downloadable !== true) throw new Error('选中的向量模型没有下载地址')
+          return requestDownload('vector', vectorRel.id)
+        }
+        return requestDownload('fact')
+      })
     })
     chain.then(function () {
       
@@ -4055,6 +4263,22 @@
         input.value = ''
         return
       }
+      if (input.getAttribute('data-settings-source-select') === 'vector') {
+        selectVectorSource(input.value)
+        return
+      }
+      if (input.getAttribute('data-api-model-pick') === '1') {
+        fillApiModelBase(input)
+        return
+      }
+      var guideRelease = input.getAttribute('data-guide-release')
+      if (guideRelease && input.checked === true) {
+        state.ui.guideVectorRelease = guideRelease
+        if (!state.ui.guideKinds) state.ui.guideKinds = defaultGuideKinds()
+        state.ui.guideKinds.vector = true
+        renderModelGuide()
+        return
+      }
       var guideKind = input.getAttribute('data-guide-kind')
       if (guideKind === 'vector' || guideKind === 'fact') {
         if (!state.ui.guideKinds) state.ui.guideKinds = defaultGuideKinds()
@@ -4086,7 +4310,15 @@
       
       
       var group = el.getAttribute('data-file-group')
-      if (!group) return
+      if (!group) {
+        var detailsKey = el.getAttribute('data-settings-details')
+        if (detailsKey) {
+          if (!state.ui.detailsOpen) state.ui.detailsOpen = {}
+          if (el.open === true) state.ui.detailsOpen[detailsKey] = true
+          else delete state.ui.detailsOpen[detailsKey]
+        }
+        return
+      }
       if (el.open === true) state.ui.filesOpen[group] = true
       else delete state.ui.filesOpen[group]
     }, true)
@@ -4166,6 +4398,10 @@
       var action = button.getAttribute('data-settings-action')
       var value = button.getAttribute('data-value') || ''
       if (action === 'factcheck-run') runFactCheck()
+      else if (action === 'model-source-prune') pruneOldIndexes()
+      else if (action === 'model-api-save') saveApiSource()
+      else if (action === 'model-api-probe') probeApiSource(value)
+      else if (action === 'model-api-delete') deleteApiSource(value)
       else if (action === 'fact-audit-run') runFactAudit()
       else if (action === 'fact-audit-refresh') loadFactAudit(true)
       else if (action === 'fact-audit-filter') setFactFilter(value)
@@ -4311,8 +4547,7 @@
         })
       }
       else if (action === 'model-download') startModelDownload(value)
-      else if (action === 'activate-retired-index') activateRetiredIndex(value)
-      else if (action === 'delete-retired-index') deleteRetiredIndex()
+      else if (action === 'model-download-pick') pickModelDownload(button.getAttribute('data-kind') || 'vector', value)
       else if (action === 'refresh-general') { loadPersona(true); loadVision(true); loadModel(true); loadModelAssets(); loadUpdate(true) }
       else if (action === 'update-open') {
         state.ui.aboutScroll = true
@@ -4549,10 +4784,7 @@
         return
       }
       var selectKey = el.getAttribute('data-settings-select'), lock = null
-      if (selectKey === 'model-source') {
-        var sourceKind = el.getAttribute('data-kind') || ''
-        if (sourceKind !== '') state.ui.modelSources[sourceKind] = el.value
-      } else if (selectKey === 'model') {
+      if (selectKey === 'model') {
         try { lock = el.value === '' ? null : JSON.parse(el.value) } catch (error) { lock = null }
         saveModel({ locked: lock, reasoningEffort: state.model ? state.model.reasoningEffort : '' }, true)
       } else if (selectKey === 'model-effort') saveModel({ locked: state.model ? state.model.locked : null, reasoningEffort: el.value }, false)
@@ -4683,7 +4915,10 @@
         if (state.modelAssets && state.modelAssets.guide) state.modelAssets.guide.dismissed = true
       }).catch(function () {})
     })
-    dialog.addEventListener('close', function () { state.ui.guideKinds = null })
+    dialog.addEventListener('close', function () {
+      state.ui.guideKinds = null
+      state.ui.guideVectorRelease = null
+    })
   }
 
   

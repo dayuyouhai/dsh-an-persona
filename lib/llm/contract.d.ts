@@ -118,6 +118,7 @@ export interface ReasonInput {
     memories: MemoryHit[];
     turnNotes?: string[];
     history?: HistoryTurn[];
+    lastUserAt?: string;
     now?: number;
 }
 export declare const LIMITS: {

@@ -36,8 +36,9 @@ export interface ChatLog {
     byId(id: string): ChatEntry | undefined;
     byKeys(keys: string[]): ChatEntry[];
     hasUserAfter(at: string): boolean;
+    lastUserAt(before?: string): string | undefined;
     firstAt(): string | undefined;
-    bytes(): number;
+    hasContent(): boolean;
     sinceRid(rid: number, limit?: number): Array<{
         rid: number;
         entry: ChatEntry;

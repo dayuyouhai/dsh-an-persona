@@ -23,6 +23,7 @@ import type { SelfStats } from '../../memory/self_stats.js';
 export interface Storage {
     records?: RecordsDb;
     handle?: DbHandle;
+    indexHandle?: DbHandle;
     statements?: StatementStore;
     dbBrowse?: DbBrowseApi;
     accounts: PersonAccountStore;

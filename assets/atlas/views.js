@@ -96,7 +96,7 @@
   function modelTaskText(task) {
     if (!task || typeof task.state !== 'string') return ''
     if (task.state === 'queued') return '排队中'
-    if (task.state === 'downloading') return '下载中 ' + modelTaskPct(task) + '%' + (task.source ? ' · ' + task.source : '')
+    if (task.state === 'downloading') return '下载中 ' + modelTaskPct(task) + '%'
     if (task.state === 'verifying') return '校验中'
     if (task.state === 'installing') return '安装中'
     if (task.state === 'ready') return '已安装'
@@ -118,7 +118,15 @@
   }
 
   function modelTaskOf(kind, assets) {
-    return assets && assets.downloads && assets.downloads[kind] ? assets.downloads[kind] : null
+    var downloads = assets && assets.downloads ? assets.downloads : null
+    if (!downloads) return null
+    
+    var direct = downloads[kind]
+    if (direct) return direct
+    for (var key in downloads) {
+      if (downloads[key] && downloads[key].kind === kind) return downloads[key]
+    }
+    return null
   }
 
   function modelCatalogOf(kind, assets) {
@@ -126,19 +134,35 @@
   }
 
   
+  function modelPrimaryVector(assets) {
+    var catalog = modelCatalogOf('vector', assets)
+    if (Array.isArray(catalog)) {
+      for (var i = 0; i < catalog.length; i += 1) {
+        if (catalog[i] && catalog[i].recommended === true) return catalog[i]
+      }
+      for (var j = 0; j < catalog.length; j += 1) {
+        if (catalog[j] && catalog[j].downloadable === true) return catalog[j]
+      }
+      return catalog[0] || null
+    }
+    return null
+  }
+
+  function modelKindEntry(kind, assets) {
+    return kind === 'vector' ? modelPrimaryVector(assets) : modelCatalogOf(kind, assets)
+  }
+
+  
   function modelCanDownload(kind, assets) {
-    var rel = modelCatalogOf(kind, assets)
+    var rel = modelKindEntry(kind, assets)
     return rel !== null && rel.downloadable === true
   }
 
   
   function modelDownloadButton(kind, assets) {
     var can = modelCanDownload(kind, assets)
-    var rel = modelCatalogOf(kind, assets)
-    var source = modelSourceNames(rel)
     return '<button class="quick-btn" type="button" data-settings-action="model-download" data-value="' + kind + '"' +
-      (can ? '' : ' disabled title="这个模型还没有下载地址"') +
-      (can && source !== '' ? ' title="下载源：' + esc(source) + '；失败自动切换"' : '') + '>从网络下载</button>'
+      (can ? '' : ' disabled title="这个模型还没有下载地址"') + '>从网络下载</button>'
   }
 
   function modelDownloadTip(kind, assets) {
@@ -146,11 +170,9 @@
     if (!modelCanDownload(kind, assets)) {
       return '这个模型还没有下载地址：发布版填好后这里会出现「从网络下载」；现在只能手动上传 zip。'
     }
-    var catalog = modelCatalogOf(kind, assets)
+    var catalog = modelKindEntry(kind, assets)
     var size = catalog && typeof catalog.installedBytes === 'number' ? '（约 ' + bytesText(catalog.installedBytes) + '）' : ''
-    var source = modelSourceNames(catalog)
-    return '也可以点「从网络下载」' + size + '直接装到模型目录，装好自动生效' +
-      (source === '' ? '。' : '；来源：' + source + '，前一个失败会自动切下一个。')
+    return '也可以点「从网络下载」' + size + '直接装到模型目录，装好自动生效。'
   }
 
   
@@ -205,46 +227,6 @@
   function tag(label, tone) {
     var cls = 'tag' + (tone === true ? ' ok' : tone === false ? ' bad' : '')
     return '<span class="' + cls + '">' + esc(label) + '</span>'
-  }
-
-  
-  function modelSourceNames(rel) {
-    var sources = rel && Array.isArray(rel.sources) ? rel.sources : []
-    var names = []
-    for (var i = 0; i < sources.length; i += 1) {
-      var label = sources[i] && sources[i].label ? String(sources[i].label) : ''
-      if (label !== '' && names.indexOf(label) < 0) names.push(label)
-    }
-    return names.join(' / ')
-  }
-
-  function modelSourceTag(rel) {
-    if (!rel) return ''
-    if (rel.provider === 'api') {
-      return tag('网络 API · 可能收费 · 数据外发', false)
-    }
-    var source = modelSourceNames(rel)
-    return tag('本地模型 · 免费 · 离线' + (source === '' ? '' : ' · 下载源 ' + source), true)
-  }
-
-  
-  function modelSourceSelect(kind, assets, ui) {
-    var rel = modelCatalogOf(kind, assets)
-    var sources = rel && Array.isArray(rel.sources) ? rel.sources : []
-    if (sources.length === 0) return ''
-    var names = modelSourceNames(rel)
-    var picked = ui && ui.modelSources && ui.modelSources[kind] ? String(ui.modelSources[kind]) : ''
-    var known = sources.some(function (source) { return source && source.id === picked })
-    if (!known) picked = ''
-    var options = '<option value=""' + (picked === '' ? ' selected' : '') + '>自动（' + esc(names || '按清单') + '，失败自动切换）</option>'
-    sources.forEach(function (source) {
-      if (!source || !source.id) return
-      var id = String(source.id)
-      var label = String(source.label || source.id)
-      options += '<option value="' + esc(id) + '"' + (picked === id ? ' selected' : '') + '>优先 ' + esc(label) + '（失败仍会切换）</option>'
-    })
-    return field('下载源', '选一个优先来源；失败会按清单继续切下一个，不会因为选错就下不了。',
-      '<select class="form-input" data-settings-select="model-source" data-kind="' + esc(kind) + '">' + options + '</select>')
   }
 
   function noticeBlock(notices, key) {
@@ -652,7 +634,7 @@
     return head + '<article class="calib-card"><div class="calib-kicker">' + kicker + '</div>' + query + body + skip + '</article>'
   }
 
-  function factCheckHtml(model, notices, assets, ui) {
+  function factCheckHtml(model, notices, assets) {
     var data = model || {}
     var fact = data.factCheck || { mode: 'off', threshold: 0.9 }
     var status = data.factCheckStatus || null
@@ -691,7 +673,6 @@
       '<div class="form-actions"><label class="quick-btn" for="factModelFile">上传 / 替换 NLI 模型（zip）</label>' +
       '<input id="factModelFile" type="file" accept=".zip" hidden>' +
       modelDownloadButton('fact', assets) + '</div>' +
-      modelSourceSelect('fact', assets, ui) +
       modelTaskBar(task) +
       '<p class="field-hint">' + esc(modelDownloadTip('fact', assets)) + '</p>' +
       '<p class="field-hint">模型：' + esc(stateText) + (modelName ? '（' + esc(modelName) + '）' : '') + '。</p>' +
@@ -1063,7 +1044,7 @@
       return { text: '语义运行时未安装，检索自动只用字面。装上 onnxruntime-web 与 @huggingface/tokenizers 后重启即可。', total: total, tone: false }
     }
     if (model.state === 'missing-model') {
-      return { text: '语义模型文件缺失：assets/vector/model 下应有 model_quantized.onnx；检索自动只用字面。', total: total, tone: false }
+      return { text: '语义模型不可用：' + (model.reason || '模型文件缺失') + '；检索自动只用字面。', total: total, tone: false }
     }
     if (model.state === 'error') {
       return { text: '语义模型加载失败（' + (model.reason || '未知错误') + '），检索自动只用字面。', total: total, tone: false }
@@ -1080,7 +1061,7 @@
     var queueNote = pending > 0 ? '，chunk 队列还有 ' + pending + ' 条' : ''
     var deadNote = dead > 0 ? '，死信 ' + dead + ' 条（重建索引可重试）' : ''
     var took = data.lastSyncMs ? '，上次同步 ' + Math.round(data.lastSyncMs / 1000) + ' 秒' : ''
-    return { text: '语义模型就绪（' + (model.dim ? model.dim + ' 维' : '维度未知') + '），已索引 ' + total + ' 条' + queueNote + deadNote + took + '。', total: total, tone: true }
+    return { text: '语义模型就绪（' + (model.dim || 512) + ' 维），已索引 ' + total + ' 条' + queueNote + deadNote + took + '。', total: total, tone: true }
   }
 
   function objectIndexStatus(object) {
@@ -1100,41 +1081,121 @@
     return text
   }
 
-  function retiredIndexHtml(search) {
-    var retired = search && search.retired
-    if (!Array.isArray(retired) || retired.length === 0) return ''
-    var points = 0
-    var bytes = 0
-    var seen = {}
-    var models = []
-    for (var i = 0; i < retired.length; i += 1) {
-      var item = retired[i] || {}
-      points += num(item.points)
-      bytes += num(item.bytes)
-      var key = (item.model || '未知模型') + '/' + num(item.dim)
-      if (!seen[key]) {
-        seen[key] = true
-        models.push({ key: key, model: item.model || '', label: (item.model || '未知模型') + ' · ' + num(item.dim) + ' 维' })
-      }
-    }
-    if (points === 0) return ''
-    var canActivate = models.length === 1 && models[0].model !== ''
-    var activateButton = canActivate
-      ? '<button class="quick-btn" type="button" data-settings-action="activate-retired-index" data-value="' + esc(models[0].model) + '">切回旧模型</button>'
-      : ''
-    return '<div class="stat-line">' +
-      tag('上一套索引 · ' + points + ' 条 · ' + bytesText(bytes), false) + activateButton +
-      '<button class="quick-btn" type="button" data-settings-action="delete-retired-index">删除旧索引（释放 ' + bytesText(bytes) + '）</button>' +
-      '</div>' +
-      '<p class="field-hint">上一套：' + esc(models.map(function (item) { return item.label }).join('、')) + '。切回只换模型文件与索引指针，不重算向量；旧模型文件没保留时会明确报错，不会假装切成功。删除只释放向量空间，不删模型文件，也不碰正文；删除后无法秒切回。</p>'
+  
+  var VECTOR_MIN_DIM = 512
+
+  
+  function vectorReleaseRows(assets) {
+    var catalog = assets && assets.catalog ? assets.catalog.vector : null
+    if (Array.isArray(catalog)) return catalog
+    return catalog ? [catalog] : []
   }
 
-  function searchHtml(search, notices, assets, ui) {
+  
+  function downloadPickerHtml(kind, assets, ui) {
+    var open = !!(ui && ui.downloadOpen && ui.downloadOpen[kind] === true)
+    if (!open) return ''
+    var rows = kind === 'vector'
+      ? vectorReleaseRows(assets).filter(function (rel) { return typeof rel.dim === 'number' && rel.dim >= VECTOR_MIN_DIM })
+      : (assets && assets.catalog && assets.catalog.fact ? [assets.catalog.fact] : [])
+    if (rows.length === 0) {
+      var empty = kind === 'vector' ? '清单里没有 ≥' + VECTOR_MIN_DIM + ' 维的可下载发布物。' : '清单里没有可下载的发布物。'
+      return '<div class="download-pick"><p class="field-hint">' + empty + '</p></div>'
+    }
+    var body = rows.map(function (rel) {
+      var size = typeof rel.zipBytes === 'number' ? bytesText(rel.zipBytes) : (typeof rel.installedBytes === 'number' ? bytesText(rel.installedBytes) : '大小未知')
+      var dim = typeof rel.dim === 'number' && rel.dim > 0 ? rel.dim + ' 维' : '维度未知'
+      var ready = rel.downloadable === true
+      return '<div class="download-pick-row">' +
+        '<span class="download-pick-name">' + esc(rel.label || rel.id) + '</span>' +
+        '<span class="download-pick-meta mono">' + esc(size) + ' · ' + esc(dim) + (rel.quant ? ' · ' + esc(rel.quant) : '') + '</span>' +
+        '<button class="quick-btn" type="button" data-settings-action="model-download-pick" data-kind="' + esc(kind) + '" data-value="' + esc(rel.id) + '"' +
+        (ready ? '' : ' disabled title="这个发布物还没有下载地址"') + '>下载</button>' +
+        '</div>'
+    }).join('')
+    return '<div class="download-pick">' +
+      '<p class="field-hint">选择要装的模型；下载前会再确认一次。</p>' + body + '</div>'
+  }
+
+  
+  function vectorSourceHtml(sources, apiSources, ui, dshModels) {
+    var sourceData = sources || null
+    var active = sourceData && sourceData.active ? sourceData.active : { sourceId: '', provider: '', dim: 0 }
+    var rows = sourceData && Array.isArray(sourceData.sources) ? sourceData.sources : []
+    var activeId = typeof active.sourceId === 'string' ? active.sourceId : ''
+    var options = rows.map(function (row) {
+      var dim = typeof row.dim === 'number' && row.dim > 0 ? ' · ' + row.dim + ' 维' : ''
+      var mark = row.available === true ? '' : '（不可用' + (row.reason ? '：' + row.reason : '') + '）'
+      return '<option value="' + esc(row.sourceId) + '"' + (row.sourceId === activeId ? ' selected' : '') + '>' +
+        esc(row.label) + dim + esc(mark) + '</option>'
+    }).join('')
+    if (options === '' && activeId !== '') {
+      options = '<option value="' + esc(activeId) + '" selected>' + esc(activeId) + '</option>'
+    }
+    var activeText = activeId === ''
+      ? '来源读取中…'
+      : (active.provider === 'api' ? 'API · ' : '本地 · ') + esc(active.sourceId) + (typeof active.dim === 'number' && active.dim > 0 ? '（' + active.dim + ' 维）' : '')
+    var apiRows = Array.isArray(apiSources) ? apiSources : []
+    var apiList = apiRows.length === 0
+      ? '<p class="field-hint">还没有服务器 API 来源。接 OpenAI 兼容 /embeddings 即可；换来源等于换语义空间，索引会重建。</p>'
+      : '<div class="api-source-list">' + apiRows.map(function (row) {
+          var state = row.probeState === 'ok' ? '探活通过 · ' + row.dim + ' 维' : '未通过' + (row.probeReason ? '：' + row.probeReason : '')
+          return '<div class="api-source-row">' +
+            '<span class="api-source-name">' + esc(row.name) + '</span>' +
+            '<span class="api-source-meta mono">' + esc(row.baseUrl) + ' / ' + esc(row.model) + (row.keyRef ? ' · 密钥跟随 DSH' : (row.hasKey === true ? ' · 已配密钥' : ' · 未配密钥')) + '</span>' +
+            '<span class="api-source-state">' + esc(state) + '</span>' +
+            '<span class="api-source-actions">' +
+            '<button type="button" class="quick-btn" data-settings-action="model-api-probe" data-value="' + esc(row.slug) + '">重探</button>' +
+            '<button type="button" class="quick-btn" data-settings-action="model-api-delete" data-value="' + esc(row.slug) + '">删除</button>' +
+            '</span>' +
+            '</div>'
+        }).join('') + '</div>'
+    var models = Array.isArray(dshModels) ? dshModels : []
+    var draft = ui && ui.apiDraft && typeof ui.apiDraft === 'object' ? ui.apiDraft : {}
+    var pickedValue = typeof draft.model === 'string' ? draft.model : ''
+    
+    var modelField = models.length === 0
+      ? '<input class="form-input" type="text" data-settings-input="api-model" placeholder="模型名，如 bge-m3" value="' + esc(pickedValue) + '" autocomplete="off">'
+      : '<select class="form-input" data-settings-input="api-model" data-api-model-pick="1">' +
+          '<option value="">从 DSH 列表选模型…</option>' +
+          models.map(function (row) {
+            var name = row.name && row.name !== row.model ? row.name : row.model
+            var value = row.provider + '|' + row.model
+            return '<option value="' + esc(value) + '"' + (value === pickedValue ? ' selected' : '') +
+              ' data-base="' + esc(row.baseUrl || '') + '"' +
+              ' data-key-ref="' + esc(row.apiKeyEnv || '') + '"' +
+              ' data-name="' + esc(row.providerName ? row.providerName + ' · ' + name : name) + '">' +
+              esc((row.providerName ? row.providerName + ' · ' : '') + name) + '</option>'
+          }).join('') +
+          '</select>'
+    var apiOpen = ui && ui.detailsOpen && ui.detailsOpen['vector-api'] === true
+    
+    
+    var draftBase = typeof draft.baseUrl === 'string' ? draft.baseUrl : ''
+    var draftKeyRef = typeof draft.keyRef === 'string' ? draft.keyRef : ''
+    return '<div class="source-block">' +
+      '<div class="source-line">' +
+      '<select class="form-input source-select" data-settings-source-select="vector"' + (options === '' ? ' disabled' : '') + '>' + options + '</select>' +
+      '<button class="quick-btn" type="button" data-settings-action="model-source-prune"' + (activeId === '' ? ' disabled' : '') + '>删除旧索引</button>' +
+      '</div>' +
+      '<p class="field-hint">当前：' + esc(activeText) + '。切换来源后索引在后台自动对齐；旧索引会保留一代，确认没问题再点「删除旧索引」释放。</p>' +
+      '<div class="form-grid api-form">' +
+      modelField +
+      '<input type="hidden" data-settings-input="api-base-url" value="' + esc(draftBase) + '">' +
+      '<input type="hidden" data-settings-input="api-key-env" value="' + esc(draftKeyRef) + '">' +
+      '<button class="quick-btn" type="button" data-settings-action="model-api-save">保存并探活</button>' +
+      '</div>' +
+      '<details class="source-details" data-settings-details="vector-api"' + (apiOpen ? ' open' : '') + '>' +
+      '<summary>已保存的服务器 API 来源（' + apiRows.length + '）</summary>' +
+      apiList +
+      '</details>' +
+      '</div>'
+  }
+
+  function searchHtml(search, notices, assets, sources, apiSources, ui, dshModels) {
     var data = searchWithAssets(search, assets) || {}
     var status = searchStatus(data)
     var model = data.model || {}
-    var vectorRel = assets && assets.catalog && assets.catalog.vector
-    var sourceBadge = modelSourceTag(vectorRel)
     var task = modelTaskOf('vector', assets)
     var modelState = model.state === 'ready' ? '已加载' : model.state === 'missing-model' ? '未上传模型' : model.state === 'missing-runtime' ? '缺语义运行时' : model.state === 'error' ? '加载失败' : '已上传，首次检索时加载'
     var vectorInstalled = model.state === 'ready' || model.state === 'idle'
@@ -1150,27 +1211,59 @@
     }).join('')
     return '<h3>检索</h3><p>' + esc(status.text) + '</p>' +
       (objectStatus === '' ? '' : '<p class="field-hint">' + esc(objectStatus) + '</p>') +
-      '<div class="stat-line">' + tag('自动档 · hybrid', true) + tag('已索引 ' + status.total + ' 条') + tag('向量模型：' + modelState) + sourceBadge + '</div>' +
-      retiredIndexHtml(data) +
+      '<div class="stat-line">' + tag('自动档 · hybrid', true) + tag('已索引 ' + status.total + ' 条') + tag('向量模型：' + modelState) + '</div>' +
       '<div class="form-grid nums">' +
       tightField('默认检索次数', '一轮最多查几次记忆，1–10 次，默认 5 次。', numberInput('search:maxRounds', '默认检索次数', rounds, 1, 10, '次', 1)) +
       tightField('证据条数下限', '只夹住上限，不会凭空补条；1–24 条，默认 3 条。', numberInput('search:evidenceMin', '证据条数下限', evidenceMin, 1, 24, '条', 1)) +
       tightField('证据条数上限', '进 prompt 的证据最多几条，1–24 条，默认 5 条；上限不会低于下限。', numberInput('search:evidenceMax', '证据条数上限', evidenceMax, 1, 24, '条', 1)) +
       '</div>' +
-      '<p class="field-hint">次数 1–10；证据 1–24 条，上限不会低于下限。</p>' +
       field('对象路由', '默认开启：有唯一对象证据就只答对象成员，没有就回落普通检索；影子只记录不接管。', '<select class="form-input" data-settings-select="object-router" data-original="' + esc(objectRouter) + '">' + routerOptions + '</select>') +
-      '<p>字面命中优先（专名、称呼、日期最准），没命中时再用语义补召回。检索方式无需设置。</p>' +
-      '<p class="field-hint">插件默认不内置向量模型；可以点「从网络下载」直接装，也可以手动上传 zip。未安装时只用字面检索，不会报错；装好后自动重建索引。</p>' +
-      '<p class="field-hint">本地模型免费、离线，数据不出本机；若接入网络 API，会明确标注「可能收费 · 数据外发」，不会默认替用户开启。</p>' +
-      '<div class="form-actions"><label class="quick-btn" for="vectorModelFile">上传 / 替换向量模型（zip）</label>' +
+      '<h4>向量模型</h4>' +
+      vectorSourceHtml(sources, apiSources, ui, dshModels) +
+      '<div class="form-actions"><label class="quick-btn" for="vectorModelFile">上传模型（zip）</label>' +
       '<input id="vectorModelFile" type="file" accept=".zip" hidden>' +
       modelDownloadButton('vector', assets) +
       '<button class="quick-btn" type="button" data-settings-action="refresh-general">刷新状态</button></div>' +
-      modelSourceSelect('vector', assets, ui) +
+      downloadPickerHtml('vector', assets, ui) +
       modelTaskBar(task) +
-      '<p class="field-hint">' + esc(modelDownloadTip('vector', assets)) + '</p>' +
-      '<p class="field-hint">zip 至少包含 config.json、tokenizer.json、tokenizer_config.json、model_quantized.onnx（当前运行时为 512 维 BERT 句向量）。上传即删除并替换 <span class="mono">assets/vector/model</span> 根目录的向量模型文件，<span class="mono">fact_</span> 前缀的事实模型保持不动；替换后自动重建全部向量索引。必须是单文件 ONNX；带 <span class="mono">model.onnx.data</span> 外部权重的包会被拒绝。</p>' +
       noticeBlock(notices, 'general-search')
+  }
+
+  
+  function vectorChoicesOf(assets) {
+    var catalog = modelCatalogOf('vector', assets)
+    if (!Array.isArray(catalog)) return []
+    var out = []
+    for (var i = 0; i < catalog.length; i += 1) {
+      var rel = catalog[i]
+      if (!rel) continue
+      if (typeof rel.dim === 'number' && rel.dim < VECTOR_MIN_DIM) continue
+      out.push(rel)
+    }
+    return out
+  }
+
+  
+  function guideVectorChoice(assets, ui) {
+    var choices = vectorChoicesOf(assets)
+    var wanted = ui && typeof ui.guideVectorRelease === 'string' ? ui.guideVectorRelease : ''
+    var i
+    if (wanted !== '') {
+      for (i = 0; i < choices.length; i += 1) if (choices[i].id === wanted) return choices[i]
+    }
+    for (i = 0; i < choices.length; i += 1) if (choices[i].recommended === true) return choices[i]
+    for (i = 0; i < choices.length; i += 1) if (choices[i].downloadable === true) return choices[i]
+    return choices[0] || null
+  }
+
+  
+  function vectorChoiceText(rel) {
+    var parts = []
+    if (typeof rel.dim === 'number') parts.push(rel.dim + ' 维')
+    if (typeof rel.zipBytes === 'number') parts.push('下载 ' + bytesText(rel.zipBytes))
+    if (typeof rel.installedBytes === 'number') parts.push('装后 ' + bytesText(rel.installedBytes))
+    if (typeof rel.note === 'string' && rel.note !== '') parts.push(rel.note)
+    return parts.join(' · ')
   }
 
   
@@ -1182,45 +1275,85 @@
     var factOn = !!(model && model.factCheck && model.factCheck.mode === 'local')
     var rows = ''
     var total = 0
-    var list = ['vector', 'fact']
-    for (var i = 0; i < list.length; i += 1) {
-      var kind = list[i]
-      var rel = catalog[kind] || {}
-      var state = installed[kind] || {}
-      var task = modelTaskOf(kind, assets)
-      var has = state.state === 'ready' || state.state === 'idle'
-      var can = modelCanDownload(kind, assets)
-      var picked = has ? true : (kinds[kind] === true && can)
-      var note = kind === 'vector'
-        ? '语义检索要用；约 ' + bytesText(rel.installedBytes || 0) + '。不装也能聊，只是检索只靠字面命中。'
-        : '事实复核要用；约 ' + bytesText(rel.installedBytes || 0) + '。可选，不装不影响聊天。'
-      if (kind === 'fact' && factOn && !has) {
-        note = '本地复核已开启，缺这个模型复核跑不起来；约 ' + bytesText(rel.installedBytes || 0) + '。'
-      }
-      if (!has && !can) note += ' 这个模型还没有下载地址，只能手动上传 zip。'
-      var stateText = has ? '已安装' : (!can ? '暂无下载地址' : (modelTaskText(task) || '未安装'))
-      if (!has && task && task.state === 'ready') stateText = '已安装'
-      if (picked && !has) total += typeof rel.installedBytes === 'number' ? rel.installedBytes : 0
-      rows += '<label class="model-guide-row' + (picked ? '' : ' off') + '">' +
-        '<input type="checkbox" data-guide-kind="' + kind + '"' + (has ? ' checked disabled' : (!can ? ' disabled' : (picked ? ' checked' : ''))) + '>' +
+
+    var vectorState = installed.vector || {}
+    var vectorHas = vectorState.state === 'ready' || vectorState.state === 'idle'
+    var vectorOn = kinds.vector === true
+    var choices = vectorChoicesOf(assets)
+    var chosen = guideVectorChoice(assets, ui)
+    var vectorTask = modelTaskOf('vector', assets)
+    if (vectorHas) {
+      rows += '<label class="model-guide-row">' +
+        '<input type="checkbox" data-guide-kind="vector" checked disabled>' +
         '<span class="model-guide-text">' +
-        '<span class="model-guide-name">' + (kind === 'vector' ? '向量模型 · 必装' : '事实模型 · 可选') + ' ' + modelSourceTag(rel) + '</span>' +
-        '<span class="model-guide-note">' + esc(note) + '</span>' +
+        '<span class="model-guide-name">向量模型 · 已安装</span>' +
+        '<span class="model-guide-note">' + esc((vectorState.model ? vectorState.model + ' · ' : '') +
+          '约 ' + bytesText(vectorState.bytes || 0) + '。') + '</span>' +
         '</span>' +
-        '<span class="model-guide-state">' + esc(stateText) + '</span>' +
-        '</label>' +
-        (has ? '' : modelTaskBar(task))
+        '<span class="model-guide-state">已安装</span>' +
+        '</label>'
+    } else {
+      rows += '<div class="model-guide-group">' +
+        '<label class="model-guide-group-head">' +
+        '<input type="checkbox" data-guide-kind="vector"' + (vectorOn ? ' checked' : '') + '> ' +
+        '向量模型 · 必装（三选一）</label>' +
+        '<span class="model-guide-group-hint">C-MTEB 是检索均分，越高越准；建库时长按本机 4.9 万条实测。</span>' +
+        '</div>'
+      for (var i = 0; i < choices.length; i += 1) {
+        var rel = choices[i]
+        var can = rel.downloadable === true
+        var picked = vectorOn && chosen !== null && rel.id === chosen.id
+        if (picked) total += typeof rel.installedBytes === 'number' ? rel.installedBytes : 0
+        var rowState = can ? ((vectorTask && vectorTask.releaseId === rel.id ? modelTaskText(vectorTask) : '') || '未安装') : '暂无下载地址'
+        rows += '<label class="model-guide-row model-guide-choice' + (picked ? '' : ' off') + '">' +
+          '<input type="radio" name="guide-vector" data-guide-release="' + esc(rel.id) + '"' +
+          (picked ? ' checked' : '') + (vectorOn && can ? '' : ' disabled') + '>' +
+          '<span class="model-guide-text">' +
+          '<span class="model-guide-name">' + esc(rel.label || rel.id) + (rel.recommended === true ? ' · 推荐' : '') + '</span>' +
+          '<span class="model-guide-note">' + esc(vectorChoiceText(rel)) + '</span>' +
+          '</span>' +
+          '<span class="model-guide-state">' + esc(rowState) + '</span>' +
+          '</label>'
+      }
+      if (vectorOn && vectorTask && chosen !== null && (vectorTask.releaseId === undefined || vectorTask.releaseId === chosen.id)) {
+        rows += modelTaskBar(vectorTask)
+      }
     }
+
+    var factRel = catalog.fact || {}
+    var factState = installed.fact || {}
+    var factTask = modelTaskOf('fact', assets)
+    var factHas = factState.state === 'ready' || factState.state === 'idle'
+    var factCan = modelCanDownload('fact', assets)
+    var factPicked = factHas ? true : (kinds.fact === true && factCan)
+    var factNote = '事实复核要用；约 ' + bytesText(factRel.installedBytes || 0) + '。可选，不装不影响聊天。'
+    if (factOn && !factHas) {
+      factNote = '本地复核已开启，缺这个模型复核跑不起来；约 ' + bytesText(factRel.installedBytes || 0) + '。'
+    }
+    if (!factHas && !factCan) factNote += ' 这个模型还没有下载地址，只能手动上传 zip。'
+    var factStateText = factHas ? '已安装' : (!factCan ? '暂无下载地址' : (modelTaskText(factTask) || '未安装'))
+    if (!factHas && factTask && factTask.state === 'ready') factStateText = '已安装'
+    if (factPicked && !factHas) total += typeof factRel.installedBytes === 'number' ? factRel.installedBytes : 0
+    rows += '<label class="model-guide-row' + (factPicked ? '' : ' off') + '">' +
+      '<input type="checkbox" data-guide-kind="fact"' + (factHas ? ' checked disabled' : (!factCan ? ' disabled' : (factPicked ? ' checked' : ''))) + '>' +
+      '<span class="model-guide-text">' +
+      '<span class="model-guide-name">事实模型 · 可选</span>' +
+      '<span class="model-guide-note">' + esc(factNote) + '</span>' +
+      '</span>' +
+      '<span class="model-guide-state">' + esc(factStateText) + '</span>' +
+      '</label>' +
+      (factHas ? '' : modelTaskBar(factTask))
+
     
     var configured = true
     var missing = 0
-    for (var j = 0; j < list.length; j += 1) {
-      var pickKind = list[j]
-      var pickState = installed[pickKind] || {}
-      var pickHas = pickState.state === 'ready' || pickState.state === 'idle'
-      if (pickHas || kinds[pickKind] !== true) continue
+    if (!vectorHas && vectorOn) {
       missing += 1
-      if (!modelCanDownload(pickKind, assets)) configured = false
+      if (chosen === null || chosen.downloadable !== true) configured = false
+    }
+    if (!factHas && kinds.fact === true) {
+      missing += 1
+      if (!factCan) configured = false
     }
     if (missing === 0) configured = false
     var head = '<p>插件不把模型打进安装包，省掉每次升级重下几百 MB。模型装在 <span class="mono">' +
@@ -3428,9 +3561,12 @@
     dataDirHtml: dataDirHtml,
     searchStatus: searchStatus,
     searchHtml: searchHtml,
+    vectorSourceHtml: vectorSourceHtml,
+    downloadPickerHtml: downloadPickerHtml,
     modelStateWithTask: modelStateWithTask,
     searchWithAssets: searchWithAssets,
     modelGuideHtml: modelGuideHtml,
+    guideVectorChoice: guideVectorChoice,
     profileHtml: profileHtml,
     multiLimit: multiLimit,
     dispositionHtml: dispositionHtml,

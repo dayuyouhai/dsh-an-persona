@@ -23,7 +23,4 @@ export interface DrainResult {
 export declare function ensureIndexOutbox(db: DatabaseSync): void;
 export declare function enqueueOutbox(db: DatabaseSync, event: OutboxEvent): void;
 export declare function outboxStatus(db: DatabaseSync): OutboxStatus;
-export declare function drainOutbox(handle: DbHandle, limit?: number): DrainResult;
-export declare function drainAfterWrite(handle: DbHandle, limit?: number): void;
-export declare function removeRecord(handle: DbHandle, kind: string, id: string): boolean;
-export declare function removeRecordsNotIn(handle: DbHandle, kind: string, ids: string[]): number;
+export declare function drainOutbox(handle: DbHandle, limit?: number, layersHandle?: DbHandle): DrainResult;

@@ -147,6 +147,7 @@ export interface PipelineDeps {
     dayDigest?: () => string[];
     todayTimeline?: (before?: string) => string[];
     history?: () => HistoryTurn[];
+    lastUserAt?: (before?: string) => string | undefined;
     fsmConfig?: FsmConfig;
     now?: () => number;
 }

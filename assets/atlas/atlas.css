@@ -672,6 +672,31 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .settings.open{transform:translateX(0);box-shadow:-16px 0 40px rgba(0,0,0,.32)}
 .settings-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
 .model-search-sep{border:0;border-top:1px solid var(--hairline-soft);margin:16px 0 12px}
+/* 向量来源块：来源下拉 + 删旧索引 + API 管理折叠 */
+.source-block{margin:10px 0 4px;display:flex;flex-direction:column;gap:8px}
+.source-line{display:flex;gap:8px;align-items:stretch}
+.source-line .source-select{flex:1;min-width:0}
+.source-details{border:1px solid var(--hairline-soft);border-radius:10px;padding:8px 10px;background:var(--surface-1)}
+.source-details summary{cursor:pointer;font-size:calc(11px * var(--ui-font-scale));font-weight:600;color:var(--text-2);user-select:none}
+.source-details[open] summary{margin-bottom:8px}
+.source-details .api-form{margin-top:8px}
+.api-source-list{display:flex;flex-direction:column;gap:6px;margin:6px 0 2px}
+.api-source-row{display:flex;flex-direction:column;gap:3px;padding:6px 8px;border:1px solid var(--hairline-soft);border-radius:8px;background:var(--surface-2)}
+.api-source-row .api-source-name{font-size:calc(11px * var(--ui-font-scale));font-weight:600}
+.api-source-row .api-source-meta{font-size:calc(9px * var(--ui-font-scale));color:var(--text-3);word-break:break-all}
+.api-source-row .api-source-state{font-size:calc(10px * var(--ui-font-scale));color:var(--text-2)}
+.api-source-actions{display:flex;gap:6px;margin-top:2px}
+/* 服务器 API 表单：常态只有「模型 + 保存并探活」两格；地址/密钥按需追加，换行不溢。 */
+.form-grid.api-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.form-grid.api-form .form-input{flex:1 1 150px;min-width:0}
+.form-grid.api-form .quick-btn{flex:0 0 auto;white-space:nowrap}
+/* 下载候选层：一行一个发布物（名称 / 大小 · 维数 / 下载）。 */
+.download-pick{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;padding:8px 10px;border:1px solid var(--hairline-soft);border-radius:10px;background:var(--surface-1)}
+.download-pick .field-hint{margin:0}
+.download-pick-row{display:flex;align-items:center;gap:10px}
+.download-pick-name{flex:1;min-width:0;font-size:calc(11px * var(--ui-font-scale));font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.download-pick-meta{flex:0 0 auto;font-size:calc(9px * var(--ui-font-scale));color:var(--text-3)}
+.download-pick-row .quick-btn{flex:0 0 auto}
 .box-sep{border:0;border-top:1px dashed var(--hairline-soft);margin:18px 0 12px}
 .actions{display:flex;gap:10px;flex:0 0 auto;margin-top:12px;padding-top:12px;border-top:1px solid var(--hairline-soft);background:var(--surface-2)}
 .btn{height:38px;border-radius:var(--r-ctrl);font-size:calc(12px * var(--ui-font-scale));font-weight:500;transition:transform .2s var(--ease),filter .2s var(--ease),background .2s var(--ease)}
@@ -1304,6 +1329,11 @@ dialog#modelGuideDialog{width:min(660px,94vw);max-height:92vh;padding:0;border:1
 dialog#modelGuideDialog::backdrop{background:rgba(4,7,14,.78);backdrop-filter:blur(4px)}
 .model-guide .lightbox-body{display:block;padding:2px 1px;max-height:58vh;overflow:auto}
 .model-guide-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.model-guide-group{display:flex;flex-direction:column;gap:3px;margin:2px 0 4px}
+.model-guide-group-head{display:flex;align-items:center;gap:8px;font-size:calc(12px * var(--ui-font-scale));font-weight:600;cursor:pointer}
+.model-guide-group-head input{accent-color:var(--accent)}
+.model-guide-group-hint{padding-left:22px;font-size:calc(10px * var(--ui-font-scale));line-height:1.5;color:var(--text-3)}
+.model-guide-choice{padding-left:24px}
 .model-guide-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--hairline-soft);border-radius:10px;background:var(--surface-1);cursor:pointer;transition:border-color .2s var(--ease)}
 .model-guide-row:hover{border-color:var(--accent)}
 .model-guide-row.off{opacity:.55}

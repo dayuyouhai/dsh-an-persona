@@ -27,6 +27,7 @@ export interface LaneChat {
         why?: string;
         src?: 'wake';
     }>;
+    lastUserAt?(before?: string): string | undefined;
 }
 export interface LaneHostDeps {
     chatLog: LaneChat;

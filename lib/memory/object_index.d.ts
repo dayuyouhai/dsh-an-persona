@@ -71,6 +71,7 @@ export declare class ObjectIndex {
     readonly path: string;
     private db;
     private loadedMtime;
+    private loadedDataMtime;
     private objects;
     private aliases;
     private byAlias;
@@ -90,6 +91,7 @@ export declare class ObjectIndex {
     prevObjects(text: string): Set<string>;
     orderCandidates(ids: Iterable<string>): string[];
     candidateOf(objectId: string, reason: string, query?: string): ObjectCandidate | undefined;
+    private open;
     private ensure;
     close(): void;
 }

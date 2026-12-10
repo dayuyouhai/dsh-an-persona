@@ -1,12 +1,10 @@
 import type { SearchMode } from '../../core/search_mode.js';
-import type { RetiredIndexView } from '../../memory/vector/generation_meta.js';
 export interface SearchStatusSnapshot {
     mode: SearchMode;
     model: {
         state: string;
         reason?: string;
         dim: number;
-        model?: string;
     };
     indexes: Array<{
         scope: string;
@@ -27,7 +25,19 @@ export interface SearchStatusSnapshot {
         dead: number;
     };
     lastSyncMs?: number;
-    retired?: RetiredIndexView[];
+    source?: {
+        sourceId: string;
+        runtimeKey: string;
+        provider: 'local' | 'api';
+        dim: number;
+    };
+}
+export interface VectorSourceRow {
+    sourceId: string;
+    label: string;
+    dim: number;
+    available: boolean;
+    reason?: string;
 }
 export interface SearchApi {
     status(): SearchStatusSnapshot;
@@ -36,15 +46,19 @@ export interface SearchApi {
     reloadModel?: () => Promise<{
         state: string;
         dim: number;
-        model?: string;
     }>;
-    retired?: () => RetiredIndexView[];
-    deleteRetired?: () => {
-        generations: number;
-        bytes: number;
-    };
-    activateRetired?: (model: string) => Promise<{
-        scopes: number;
-        points: number;
+    selectSource?: (sourceId: string, opts: {
+        confirmRebuild?: boolean;
+        confirmExternal?: boolean;
+    }) => Promise<{
+        ok: true;
+        switched: boolean;
+        rebuilt: boolean;
+    } | {
+        ok: false;
+        error: string;
     }>;
+    activeSourceId?: () => string;
+    listSources?: () => VectorSourceRow[];
+    pruneOldIndexes?: () => void;
 }

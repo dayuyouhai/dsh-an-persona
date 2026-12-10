@@ -8,6 +8,8 @@ export interface ModelCatalogGroup {
     id: string;
     name: string;
     models: ModelCatalogModel[];
+    baseUrl?: string;
+    apiKeyEnv?: string;
 }
 export interface ModelCatalogReasoningEffort {
     id: string;

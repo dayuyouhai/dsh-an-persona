@@ -1,14 +1,13 @@
 import { PACKAGE_ROOT } from '../../core/paths.js';
 export { PACKAGE_ROOT };
 export { modelDir, modelFile } from '../model_paths.js';
-export { VECTOR_DIM, VECTOR_MODEL } from './space.js';
+export declare const VECTOR_DIM = 512;
 export declare const WASM_THREADS = 1;
 export type VectorState = 'idle' | 'ready' | 'missing-runtime' | 'missing-model' | 'error';
 export interface VectorStatus {
     state: VectorState;
     reason?: string;
     dim: number;
-    model?: string;
 }
 export interface OrtTensor {
     data: Float32Array;
@@ -64,4 +63,4 @@ export type RuntimeProbe = {
     reason: string;
 };
 export declare function probeRuntime(input: RuntimeProbeInput): RuntimeProbe;
-export declare function statusOf(internal: VectorState, reason: string | undefined, probe: RuntimeProbe): VectorStatus;
+export declare function statusOf(internal: VectorState, reason: string | undefined, probe: RuntimeProbe, dim?: number): VectorStatus;

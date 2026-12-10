@@ -28,6 +28,7 @@ export interface ChunkStore extends ChunkSource {
     count(): number;
 }
 export declare function ensureChunkTable(db: DatabaseSync): void;
+export declare function syncChunkFtsMap(db: DatabaseSync): boolean;
 export declare function writeChunkFts(db: DatabaseSync, chunkId: string, text: string): void;
 export declare function deleteChunkFts(db: DatabaseSync, chunkId: string): void;
 export declare function deleteEpisodeFts(db: DatabaseSync, conversationId: string): void;

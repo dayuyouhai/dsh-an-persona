@@ -66,7 +66,6 @@ export declare function personaSettingsSnapshot(deps: PersonaApiDeps): {
             state: string;
             reason?: string;
             dim: number;
-            model?: string;
         };
         indexes: Array<{
             scope: string;
@@ -87,7 +86,12 @@ export declare function personaSettingsSnapshot(deps: PersonaApiDeps): {
             dead: number;
         };
         lastSyncMs?: number;
-        retired?: import("../../memory/vector/generation_meta.js").RetiredIndexView[];
+        source?: {
+            sourceId: string;
+            runtimeKey: string;
+            provider: "local" | "api";
+            dim: number;
+        };
     };
     backup: {
         settings: {
@@ -141,7 +145,6 @@ export declare function searchView(deps: PersonaApiDeps): {
         state: string;
         reason?: string;
         dim: number;
-        model?: string;
     };
     indexes: Array<{
         scope: string;
@@ -162,7 +165,12 @@ export declare function searchView(deps: PersonaApiDeps): {
         dead: number;
     };
     lastSyncMs?: number;
-    retired?: import("../../memory/vector/generation_meta.js").RetiredIndexView[];
+    source?: {
+        sourceId: string;
+        runtimeKey: string;
+        provider: "local" | "api";
+        dim: number;
+    };
 };
 export declare function searchSnapshot(deps: PersonaApiDeps): {
     search: {
@@ -175,7 +183,6 @@ export declare function searchSnapshot(deps: PersonaApiDeps): {
             state: string;
             reason?: string;
             dim: number;
-            model?: string;
         };
         indexes: Array<{
             scope: string;
@@ -196,6 +203,11 @@ export declare function searchSnapshot(deps: PersonaApiDeps): {
             dead: number;
         };
         lastSyncMs?: number;
-        retired?: import("../../memory/vector/generation_meta.js").RetiredIndexView[];
+        source?: {
+            sourceId: string;
+            runtimeKey: string;
+            provider: "local" | "api";
+            dim: number;
+        };
     };
 };

@@ -54,10 +54,13 @@ export interface RecordsDb {
         bytes: number;
     };
     outbox(): OutboxStatus;
+    drainPending(): void;
     close(): void;
     reopen(): boolean;
 }
 export interface RecordsDbOptions {
     personOf?: (scope: string) => string;
+    deferDrain?: boolean;
+    layers?: DbHandle;
 }
 export declare function createRecordsDb(initial: DbHandle, options?: RecordsDbOptions): RecordsDb;

@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildAnchors } from './object-index-anchors.mjs'
 import { sourceFingerprint } from './object-index-source.mjs'
+import { mergeTables } from './object_tables.mjs'
 
 const args = parseArgs(process.argv.slice(2))
 
@@ -400,8 +401,9 @@ function buildIndex({ source, out, status, concepts }) {
     
     const integrity = checkIndex(tmp)
     if (!integrity.ok) throw new Error(`index check failed: ${JSON.stringify(integrity)}`)
-    if (existsSync(out)) rmSync(out, { force: true })
-    renameSync(tmp, out)
+    
+    if (existsSync(out)) mergeTables(tmp, out)
+    else renameSync(tmp, out)
     const result = {
       out,
       bytes: statSync(out).size,
@@ -421,7 +423,6 @@ function buildIndex({ source, out, status, concepts }) {
     throw error
   }
 }
-
 function checkIndex(path) {
   const db = new DatabaseSync(path)
   try {

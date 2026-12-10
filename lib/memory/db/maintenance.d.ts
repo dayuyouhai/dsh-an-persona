@@ -19,6 +19,7 @@ export interface DbMaintenance {
 }
 export declare function createDbMaintenance(options: {
     handle?: DbHandle;
+    indexHandle?: DbHandle;
     ledger: Ledger;
     idleMs?: () => number | undefined;
 }): DbMaintenance;

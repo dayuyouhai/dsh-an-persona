@@ -69,11 +69,12 @@ npm install --omit=dev
 
 ## 运行时资产
 
-`assets/vector/model/` 里的向量模型是**可选的运行时资产**，不随仓库分发。没有它插件照常对话，只是语义召回降级。需要时把 `model_quantized.onnx` 等文件放进该目录。
+`assets/vector/model/` 里的向量模型是**可选的运行时资产**，不随仓库分发。没有它插件照常对话，只是语义召回降级。需要时把 zip 解出的四个文件（`.onnx` 与 `-config.json` / `-tokenizer.json` / `-tokenizer_config.json`）放进该目录；三个维度可以同时放，文件名各自带前缀，互不覆盖。
 
 下载地址：
-
-- 向量小模型 `bge-small-zh-v1.5-vector.zip`（面板里也能下载）：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/dsh-an-persona/bge-small-zh-v1.5-vector.zip>
+- 向量小模型（512 维，24 MB）`bge-small-zh-v1.5-vector.zip`（面板里也能下载）：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/dsh-an-persona/bge-small-zh-v1.5-vector.zip>
+- 向量大模型（1024 维，246 MB，检索更准但慢约 12 倍）`bge-large-zh-v1.5-vector.zip`：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/dsh-an-persona/bge-large-zh-v1.5-vector.zip>
+- 向量推荐模型（1792 维，361 MB zip，装后约 395 MB；C-MTEB 67.84，比 1024 更准、比 512 慢约 5 倍）`stella-base-zh-v3-1792d-vector.zip`：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/dsh-an-persona/stella-base-zh-v3-1792d-vector.zip>
 - 事件判断模型 `structbert-base-fact.zip`（不下也能跑）：<https://github.com/dayuyouhai/dsh-an-persona/releases/download/dsh-an-persona/structbert-base-fact.zip>
 
 区县边界只内置市级导航（约 55KB）；具体城市的区县边界在首次“定位当前区县”时按需下载并缓存，失败或离线自动退回市级，不影响主体功能。

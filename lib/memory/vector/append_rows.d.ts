@@ -9,4 +9,4 @@ export declare function appendAnchor(db: DatabaseSync, scope: string, model: str
     generation: number;
     points: number;
 } | undefined;
-export declare function appendRows(db: DatabaseSync, scope: string, generation: number, startIdx: number, batch: AppendBatch): Set<number>;
+export declare function appendRows(db: DatabaseSync, scope: string, generation: number, startIdx: number, batch: AppendBatch, dim: number): Set<number>;

@@ -3,7 +3,7 @@ export declare function dayRelation(at: number, now: number): DayRelation;
 export declare function nowLine(at: number, weather?: string): string;
 export declare function agoLabel(at: string | undefined, now: number): string;
 export declare function elapsedPhrase(at: string | undefined, now: number): string;
-export declare function gapOpening(lastAt: string | undefined, now: number): {
+export declare function gapOpening(lastUserAt: string | undefined, now: number, lastTalkAt?: string, lastTalkIsWake?: boolean): {
     head: string;
     resume: boolean;
 };
