@@ -1581,12 +1581,15 @@
         if (chosen.indexOf(entry.id) >= 0) chosenFamilies[entry.family] = true
       })
     }
+    
+    var styleRecipes = axis === 'personality' ? ((catalog && catalog.styleRecipes) || []) : []
     var chips = picked.length > 0
       ? picked.map(function (entry) {
         return '<span class="pf-chip">' + esc(entry.label || entry.id) + '</span>'
       }).join('')
       : '<span class="pf-empty">未选</span>'
     var popHead = axis === 'traits' ? '八根轴各选一档'
+      : axis === 'personality' ? '第一反应单选；风格套用会一起填表达层'
       : multi ? (limit > 0 ? '可多选 · 最多 ' + limit + ' 条' : '可多选') : '选一个'
     var footCount = axis === 'traits' ? '已选 ' + picked.length + '/8 根轴'
       : multi ? '已选 ' + picked.length + (limit > 0 ? '/' + limit : '') + ' 条' : (picked.length > 0 ? '已选 ' + esc(picked[0].label) : '还没选')
@@ -1605,6 +1608,17 @@
         html += '<p class="pf-loading">目录读取中…</p>'
       } else {
         html += '<div class="pf-opts">'
+        if (styleRecipes.length > 0) {
+          html += '<div class="pf-opts-title">风格套用<span>只填表达层，不改角色 / 关系 / 底线 / 雷点</span></div>' +
+            styleRecipes.map(function (recipe) {
+              return '<button class="pf-opt" type="button" role="option" aria-selected="false"' +
+                ' data-settings-action="style-apply" data-value="' + esc(recipe.id) + '">' +
+                '<span class="pf-mark" aria-hidden="true">↳</span>' +
+                '<span class="pf-opt-label">' + esc(recipe.label || recipe.id) + '</span>' +
+                '<span class="pf-opt-hint">' + esc(recipe.summary || '') + '</span></button>'
+            }).join('') +
+            '<div class="pf-opts-title">第一反应</div>'
+        }
         orderedGroups(catalog, axis, rows).forEach(function (groupKey) {
           var meta = groupMeta(catalog, axis, groupKey)
           if (groupKey !== '') {
@@ -1705,36 +1719,6 @@
           }).join('') + '</ul></details>'
       }).join('') +
       '</div>'
-  }
-
-  
-  function styleCardHtml(catalog, ui) {
-    var recipes = (catalog && catalog.styleRecipes) || []
-    var open = (ui && ui.profilePicker) === 'style'
-    var html = '<div class="pf' + (open ? ' open' : '') + '">' +
-      '<button class="pf-head" type="button" data-settings-action="pick-open" data-axis="style"' +
-      ' aria-expanded="' + (open ? 'true' : 'false') + '">' +
-      '<span class="pf-name">风格</span>' +
-      '<span class="pf-chosen"><span class="pf-chip">' + recipes.length + ' 种</span></span>' +
-      '<span class="pf-caret" aria-hidden="true">▾</span>' +
-      '</button>'
-    if (open) {
-      html += '<div class="pf-pop pf-style-pop">' +
-        '<div class="pf-pop-head"><span>套用表达层，不改角色 / 关系 / 底线 / 雷点</span></div>' +
-        (recipes.length === 0
-          ? '<p class="pf-loading">目录读取中…</p>'
-          : '<div class="pf-opts">' + recipes.map(function (recipe) {
-            return '<button class="pf-opt" type="button" role="option" aria-selected="false"' +
-              ' data-settings-action="style-apply" data-value="' + esc(recipe.id) + '">' +
-              '<span class="pf-mark" aria-hidden="true">↳</span>' +
-              '<span class="pf-opt-label">' + esc(recipe.label || recipe.id) + '</span>' +
-              '<span class="pf-opt-hint">' + esc(recipe.summary || '') + '</span></button>'
-          }).join('') + '</div>') +
-        '<div class="pf-pop-foot"><button class="pf-done" type="button" data-settings-action="pick-close">选好了</button>' +
-        '<span class="pf-count">套用后还能逐项改</span></div></div>'
-    }
-    html += '</div>'
-    return html
   }
 
   
@@ -1848,7 +1832,6 @@
       '</div>' +
       '<div class="pf-rail-block">' + driftSettingsHtml(drift, notices) + '</div>' +
       '<div class="pf-rail-block">' + dispositionHtml(persona) + '</div>' +
-      '<div class="pf-rail-block">' + styleCardHtml(catalog, ui) + '</div>' +
       '<div class="pf-rail-block">' + replyCardHtml(reply, ui) + '</div>' +
       '</aside>' +
       '</div>' +
