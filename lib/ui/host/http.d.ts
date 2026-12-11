@@ -1,6 +1,7 @@
-import type { HttpRequestLike, HttpResponseLike } from '../../core/types.js';
+import type { HostAdmit, HttpRequestLike, HttpResponseLike } from '../../core/types.js';
 export declare const API_PREFIX = "/api/dsh-an-persona";
 export declare function isSameOrigin(req: HttpRequestLike): boolean;
+export declare function isAdmitted(req: HttpRequestLike, hostAdmit?: HostAdmit): boolean;
 export declare function sendJson(res: HttpResponseLike, status: number, body: unknown): void;
 export declare function readLimit(url: URL, fallback: number): number;
 export declare function readJsonBody(req: HttpRequestLike, maxBytes?: number): Promise<unknown>;

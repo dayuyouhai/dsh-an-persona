@@ -48,6 +48,7 @@ export interface HttpRequestLike {
     url?: string;
     headers: Record<string, string | string[] | undefined>;
 }
+export type HostAdmit = (req: HttpRequestLike) => boolean;
 export interface HttpResponseLike {
     statusCode: number;
     setHeader(name: string, value: string): void;

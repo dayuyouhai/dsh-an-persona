@@ -1,9 +1,10 @@
 import { toStoredAttachment, type PromptAttachment, type StoredAttachment } from '../../core/attachment.js';
 export { toStoredAttachment };
 import type { FileStore } from '../../memory/attachment_files.js';
-import type { HttpRequestLike, HttpResponseLike } from '../../core/types.js';
+import type { HostAdmit, HttpRequestLike, HttpResponseLike } from '../../core/types.js';
 export interface FileRouteDeps {
     files: FileStore;
+    hostAdmit?: HostAdmit;
     openPath: (path: string) => boolean;
     describe?: (bytes: Uint8Array, mime: string, name: string) => Promise<string | undefined>;
 }

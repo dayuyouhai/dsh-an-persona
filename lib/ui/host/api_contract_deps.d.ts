@@ -43,6 +43,7 @@ import type { ConsolidationView, FeedSummary, MemoryView, WakeStatsView } from '
 import type { SearchApi } from './api_contract_search.js';
 import type { SubpluginsApi } from './api_contract_subplugins.js';
 import type { UpdateApi } from '../../core/update_contract.js';
+import type { HostAdmit } from '../../core/types.js';
 export type { UpdateApi, UpdateSnapshot, UpdateState } from '../../core/update_contract.js';
 export type PersonaApiDeps = import('../../kernel/contracts/http.js').KernelHttpDeps & {
     version: string;
@@ -52,6 +53,7 @@ export type PersonaApiDeps = import('../../kernel/contracts/http.js').KernelHttp
     schemaLoaded: boolean;
     tracer: Tracer;
     store: JsonlStore;
+    hostAdmit?: HostAdmit;
     dataDirSettings: DataDirSettings;
     update?: UpdateApi;
     backup: {
