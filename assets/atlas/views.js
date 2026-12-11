@@ -20,6 +20,8 @@
   
   var PRONOUNS = { male: '他', female: '她', none: 'Ta' }
   var refs = { self: 'Ta', owner: 'Ta' }
+  
+  var DOMESTIC_MODEL_URL = 'https://www.ilanzou.com/s/WqPyoIshh'
 
   function pronounOf(gender) {
     return PRONOUNS[gender] || 'Ta'
@@ -1362,7 +1364,11 @@
     }
     if (missing === 0) configured = false
     var head = '<p>插件不把模型打进安装包，省掉每次升级重下几百 MB。模型装在插件目录外 <span class="mono">' +
-      esc(assets.root || '~/.dsh/persona-models/vector/model') + '</span>，升级/重装插件不会碰；下载或上传一次即可长期使用。</p>'
+      esc(assets.root || '~/.dsh/persona-models/vector/model') + '</span>，升级/重装插件不会碰；下载或上传一次即可长期使用。</p>' +
+      '<p class="field-hint"><strong>推荐 1792 维</strong>：召回最高；换模型会重建向量索引，建库很慢，建议一次选定。</p>' +
+      '<p class="field-hint">国内模型手动下载链接：<a class="about-update-link" href="' + esc(DOMESTIC_MODEL_URL) +
+      '" target="_blank" rel="noreferrer">蓝奏云模型包</a>。点击需要下载的相关模型，即可得到下载链接，无需登录；下载后回到这里上传 zip。</p>' +
+      '<p class="field-hint">关于页也有下载链接，也可到「关于」页复制。</p>'
     if (!configured) {
       head += '<p class="field-hint">选中的模型里还有没接上下载地址的：那个请到「检索」「事实复核」手动上传 zip，或等发布版填好。</p>'
     }
@@ -3668,6 +3674,12 @@
           '<li><span>抖音</span><a href="https://v.douyin.com/O5rZePsP-dQ" target="_blank" rel="noreferrer">v.douyin.com/O5rZePsP-dQ</a></li>' +
         '</ul>' +
         '<p class="field-hint">只回复安装与故障，不保证及时。</p>' +
+      '</div>' +
+      '<div class="about-community">' +
+        '<h3>国内模型手动下载</h3>' +
+        '<p><strong>推荐 1792 维</strong>：召回最高；换模型会重建向量索引，建库很慢，建议一次选定。</p>' +
+        '<p>国内模型手动下载链接：<a class="about-update-link" href="' + esc(DOMESTIC_MODEL_URL) +
+          '" target="_blank" rel="noreferrer">www.ilanzou.com/s/WqPyoIshh</a>。点击需要下载的相关模型，即可得到下载链接，无需登录。</p>' +
       '</div>' +
       '<p class="field-hint">外观与主题、字号由右上角的星图设置抽屉管理；星图动效与缩放由画布工具控制。它们只影响这份 HTML 的外观，不写插件配置。</p>'
   }
