@@ -1407,6 +1407,13 @@ function bind(){
   const zoomOut=$('#zoomOut');if(zoomOut)zoomOut.addEventListener('click',()=>applyZoom(state.zoom/ZOOM_STEP));
   const zoomReset=$('#zoomReset');if(zoomReset)zoomReset.addEventListener('click',resetView);
   $$('.nav-item').forEach((b)=>b.addEventListener('click',()=>{switchTab(b.dataset.tab);emitTab(b.dataset.tab);}));
+  
+  
+  document.addEventListener('atlas:switch-tab',(event)=>{
+    const tab=event&&event.detail&&event.detail.tab;
+    if(!tab||!TAB_META[tab])return;
+    switchTab(tab);
+  });
 }
 
 

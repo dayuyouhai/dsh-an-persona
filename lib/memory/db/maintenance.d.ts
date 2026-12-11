@@ -2,8 +2,10 @@ import type { DbHandle } from './connect.js';
 import { type Ledger } from './ledger.js';
 import { type CompactNeed } from './compact.js';
 export interface MaintenanceReport {
+    v: number;
     at: string;
     problems: string[];
+    notes?: string[];
     records: number;
     indexed: number;
     vectors: number;
@@ -14,6 +16,7 @@ export interface MaintenanceReport {
 export interface DbMaintenance {
     due(now?: number): boolean;
     run(now?: number): MaintenanceReport | undefined;
+    refresh(): MaintenanceReport | undefined;
     compact(): CompactNeed;
     last(): MaintenanceReport | undefined;
 }

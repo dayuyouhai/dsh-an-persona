@@ -2457,8 +2457,25 @@
   function renderUpdateNotes() {
     var update = state.update || {}
     var title = $('#updateNotesTitle')
-    if (title) title.textContent = update.latest ? '新版本 v' + update.latest : '新版本'
+    if (title) title.textContent = update.latest ? 'v' + update.latest : '新版本'
+    var sub = $('#updateNotesSub')
+    if (sub) {
+      var bits = []
+      if (update.local) bits.push('本机 v' + update.local)
+      if (update.checkedAt) bits.push('检测于 ' + fmtDateTime(update.checkedAt))
+      sub.textContent = bits.length ? bits.join(' · ') : '来自 GitHub Release'
+    }
     setHtml('#updateNotesBody', updateNotesHtml(update, state.updateNotes))
+    var source = $('#updateNotesSource')
+    if (source) {
+      var notesUrl = state.updateNotes && state.updateNotes.url
+      if (notesUrl) {
+        source.setAttribute('href', notesUrl)
+        source.style.display = ''
+      } else {
+        source.style.display = 'none'
+      }
+    }
     var link = $('#updateNotesDownload')
     if (!link) return
     if (update.url) {
@@ -2519,6 +2536,7 @@
     
     if (tab !== 'people' && state.ui.personWho !== '') closePerson()
     var reload = refresh === true
+    var pending = null
     if (tab === 'general' || tab === 'persona') loadPersona(reload)
     else if (tab === 'life') loadLife(reload)
     if (tab === 'general') { loadVision(reload); loadModel(reload); loadDataDir(reload); if (state.modelAssets) loadModelAssets() }
@@ -2532,11 +2550,12 @@
     else if (tab === 'debug') {
       loadDebug(reload)
       startDebugTimer()
-    } else if (tab === 'about') loadAbout(reload)
+    } else if (tab === 'about') pending = loadAbout(reload)
     if (tab !== 'debug') {
       stopDebugTimer()
       hideTraceTip()
     }
+    return pending
   }
 
   
@@ -2977,13 +2996,20 @@
   }
 
   function pruneOldIndexes() {
-    setNotice('general-search', '清理中…')
+    setNotice('general-search', '正在删除旧代索引…')
     post('/model/prune-old-indexes', {}).then(function (data) {
-      if (data.ok !== true) throw new Error(errorCode(data))
-      setNotice('general-search', '旧代索引已删除，磁盘已释放。')
+      
+      if (data.ok !== true) throw new Error(errorMessage(data))
+      var scopes = Array.isArray(data.scopes) ? data.scopes : []
+      var skipped = scopes.filter(function (row) { return row && row.skipped })
+        .map(function (row) { return row.scope + '：' + row.skipped })
+      var removed = typeof data.removed === 'number' ? data.removed : 0
+      var text = removed > 0 ? '已删除旧代索引 ' + removed + ' 行。' : '没有可删的旧代索引。'
+      if (skipped.length > 0) text += ' 跳过：' + skipped.join('；')
+      setNotice('general-search', text)
       loadPersona(true)
     }).catch(function (error) {
-      setNotice('general-search', '清理失败：' + (error && error.message ? error.message : String(error)), true)
+      setNotice('general-search', '清理没完成：' + (error && error.message ? error.message : String(error)), true)
     })
   }
 
@@ -4666,8 +4692,14 @@
       else if (action === 'refresh-general') { loadPersona(true); loadVision(true); loadModel(true); loadModelAssets(); loadUpdate(true) }
       else if (action === 'update-open') {
         state.ui.aboutScroll = true
-        activate('about', true)
-        openUpdateNotes()
+        
+        if (typeof document.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+          document.dispatchEvent(new CustomEvent('atlas:switch-tab', { detail: { tab: 'about' } }))
+        }
+        var aboutReady = activate('about', true)
+        var revealNotes = function () { openUpdateNotes() }
+        if (aboutReady && typeof aboutReady.then === 'function') aboutReady.then(revealNotes, revealNotes)
+        else revealNotes()
       }
       else if (action === 'update-notes') openUpdateNotes()
       else if (action === 'update-check') loadUpdate(true)

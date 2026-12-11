@@ -537,17 +537,20 @@
 
 <!-- 新版本说明：左下角版本提示点进来（先切关于页）时弹一次，版本号与 Release 正文都在这里。
      GitHub 取不到正文时只说「没取到」，不拦住下载入口。 -->
-<dialog id="updateNotesDialog" aria-labelledby="updateNotesTitle">
+<dialog id="updateNotesDialog" aria-labelledby="updateNotesTitle" aria-describedby="updateNotesSub">
   <div class="lightbox update-notes">
-    <div class="lightbox-head">
-      <div>
+    <header class="update-notes-head">
+      <span class="update-notes-mark" aria-hidden="true">↑</span>
+      <div class="update-notes-title">
         <div class="eyebrow">NEW VERSION</div>
         <h2 id="updateNotesTitle">新版本</h2>
+        <p class="update-notes-sub" id="updateNotesSub"></p>
       </div>
       <button class="lightbox-close" id="updateNotesClose" aria-label="关闭" title="关闭">×</button>
-    </div>
+    </header>
     <div class="lightbox-body" id="updateNotesBody"></div>
-    <div class="dlg-actions">
+    <div class="dlg-actions update-notes-actions">
+      <a class="update-notes-source" id="updateNotesSource" href="#" target="_blank" rel="noreferrer" style="display:none">在 GitHub 查看完整 Release <span aria-hidden="true">↗</span></a>
       <span class="dlg-spacer"></span>
       <a class="btn btn-primary" id="updateNotesDownload" href="#" target="_blank" rel="noreferrer">前往下载</a>
       <button type="button" class="btn btn-ghost" id="updateNotesDone">关闭</button>

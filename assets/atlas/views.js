@@ -1054,6 +1054,9 @@
     if (model.state === 'idle') {
       return { text: '运行时齐备、语义模型未加载：首次检索时自动加载（约 1 秒），此前字面检索照常工作。', total: total, tone: true }
     }
+    if (data.pruning === true) {
+      return { text: '正在分批删除旧代索引…', total: total, tone: true }
+    }
     if (data.building) {
       return { text: '后台建索引中：' + data.building.scope + ' ' + data.building.done + '/' + data.building.total, total: total, tone: true }
     }
@@ -1063,7 +1066,8 @@
     var queueNote = pending > 0 ? '，chunk 队列还有 ' + pending + ' 条' : ''
     var deadNote = dead > 0 ? '，死信 ' + dead + ' 条（重建索引可重试）' : ''
     var took = data.lastSyncMs ? '，上次同步 ' + Math.round(data.lastSyncMs / 1000) + ' 秒' : ''
-    return { text: '语义模型就绪（' + (model.dim || 512) + ' 维），已索引 ' + total + ' 条' + queueNote + deadNote + took + '。', total: total, tone: true }
+    var pruneNote = data.pruneError ? '；上次删旧代没完成：' + data.pruneError : ''
+    return { text: '语义模型就绪（' + (model.dim || 512) + ' 维），已索引 ' + total + ' 条' + queueNote + deadNote + took + pruneNote + '。', total: total, tone: true }
   }
 
   function objectIndexStatus(object) {
@@ -1183,7 +1187,7 @@
       '<select class="form-input source-select" data-settings-source-select="vector"' + (options === '' ? ' disabled' : '') + '>' + options + '</select>' +
       '<button class="quick-btn" type="button" data-settings-action="model-source-prune"' + (activeId === '' ? ' disabled' : '') + '>删除旧索引</button>' +
       '</div>' +
-      '<p class="field-hint">当前：' + esc(activeText) + '。切换来源后索引在后台自动对齐；旧索引会保留一代，确认没问题再点「删除旧索引」释放。</p>' +
+      '<p class="field-hint">当前：' + esc(activeText) + '。切换来源后索引在后台自动对齐；旧索引会保留一代（切回旧来源还能续用），多代并存不是故障。确认新来源没问题再点「删除旧索引」；正在重建时不能删。</p>' +
       '<div class="form-grid api-form">' +
       modelField +
       '<input type="hidden" data-settings-input="api-base-url" value="' + esc(draftBase) + '">' +
@@ -3542,21 +3546,21 @@
     var data = updateArg || {}
     var local = data.local ? 'v' + data.local : '当前版本'
     var latest = data.latest ? 'v' + data.latest : '新版本'
-    var html = '<p class="update-notes-line">' + esc(local) + ' → <strong>' + esc(latest) + '</strong></p>'
-    if (data.checkedAt) html += '<p class="field-hint">检测时间：' + esc(fmtDateTime(data.checkedAt)) + '</p>'
+    var html = '<p class="update-notes-line">' + esc(local) + ' <span aria-hidden="true">→</span> <strong>' + esc(latest) + '</strong></p>'
+    html += '<div class="update-notes-section"><div class="update-notes-section-head"><span>更新内容</span><em>RELEASE NOTES</em></div>'
     var notes = notesArg
     if (notes === undefined || notes === null) {
-      html += '<p class="field-hint">正在读取更新说明…</p>'
+      html += '<div class="update-note-skeleton" aria-hidden="true"><i></i><i></i><i></i></div>' +
+        '<p class="update-notes-loading">正在读取更新说明…</p>'
     } else if (notes.error) {
-      html += '<p class="field-hint">没能读到更新说明（' + esc(notesErrorText(notes.error)) + '）。</p>'
+      html += '<div class="update-notes-state is-error"><strong>没能读到更新说明</strong><span>' +
+        esc(notesErrorText(notes.error)) + '；可以先去 GitHub 查看完整 Release。</span></div>'
     } else if (!notes.notes) {
-      html += '<p class="field-hint">这个版本没有提供更新说明。</p>'
+      html += '<div class="update-notes-state"><strong>这个版本没有提供更新说明</strong><span>可以直接前往下载。</span></div>'
     } else {
       html += '<div class="update-note-body">' + updateNoteLines(notes.notes) + '</div>'
     }
-    if (notes && notes.url) {
-      html += '<p><a class="about-update-link" href="' + esc(notes.url) + '" target="_blank" rel="noreferrer">在 GitHub 查看完整 Release</a></p>'
-    }
+    html += '</div>'
     return html
   }
 

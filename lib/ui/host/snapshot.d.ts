@@ -79,6 +79,8 @@ export declare function personaSettingsSnapshot(deps: PersonaApiDeps): {
             total: number;
             reused: number;
         };
+        pruning?: boolean;
+        pruneError?: string;
         queue?: {
             pending: number;
             lastSeq: number;
@@ -159,6 +161,8 @@ export declare function searchView(deps: PersonaApiDeps): {
         total: number;
         reused: number;
     };
+    pruning?: boolean;
+    pruneError?: string;
     queue?: {
         pending: number;
         lastSeq: number;
@@ -197,6 +201,8 @@ export declare function searchSnapshot(deps: PersonaApiDeps): {
             total: number;
             reused: number;
         };
+        pruning?: boolean;
+        pruneError?: string;
         queue?: {
             pending: number;
             lastSeq: number;

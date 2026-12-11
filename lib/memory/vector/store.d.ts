@@ -27,6 +27,20 @@ export interface VectorBatch {
     codes: Int8Array;
     scales: Float32Array;
 }
+export interface PruneOutcome {
+    removed: number;
+    skipped?: string;
+    error?: string;
+}
+export interface PruneScopeReport extends PruneOutcome {
+    scope: string;
+}
+export interface PruneReport {
+    ok: boolean;
+    removed: number;
+    scopes: PruneScopeReport[];
+    error?: string;
+}
 export interface VectorStore {
     read(scope: VectorScope): VectorIndex | undefined;
     readForSync?(scope: VectorScope): {
@@ -63,8 +77,8 @@ export interface VectorStore {
     }>;
     clear(scope: VectorScope): void;
     reattach?(scope: VectorScope, model: string, dim: number): boolean;
-    pruneOld?(scope: VectorScope, keepModel?: string): boolean;
-    pruneOldBatched?(scope: VectorScope, keepModel: string | undefined, yieldTo: () => Promise<void>): Promise<boolean>;
+    pruneOld?(scope: VectorScope, keepModel?: string): PruneOutcome;
+    pruneOldBatched?(scope: VectorScope, keepModel: string | undefined, yieldTo: () => Promise<void>): Promise<PruneOutcome>;
     pruneOldAll?(): void;
 }
 export declare function contentHash(text: string): string;

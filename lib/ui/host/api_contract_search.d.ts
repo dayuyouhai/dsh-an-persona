@@ -1,4 +1,5 @@
 import type { SearchMode } from '../../core/search_mode.js';
+import type { PruneReport } from '../../memory/vector/store.js';
 export interface SearchStatusSnapshot {
     mode: SearchMode;
     model: {
@@ -18,6 +19,8 @@ export interface SearchStatusSnapshot {
         total: number;
         reused: number;
     };
+    pruning?: boolean;
+    pruneError?: string;
     queue?: {
         pending: number;
         lastSeq: number;
@@ -60,5 +63,5 @@ export interface SearchApi {
     }>;
     activeSourceId?: () => string;
     listSources?: () => VectorSourceRow[];
-    pruneOldIndexes?: () => void;
+    pruneOldIndexes?: () => Promise<PruneReport>;
 }

@@ -1,7 +1,7 @@
 {
   "license": "SEE LICENSE IN LICENSE",
   "name": "dsh-an-persona",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "DSH 插件「鲸梦」：陪伴人格、本地长记忆、人格演变、QQ和微信连通。",
   "repository": {
     "type": "git",
@@ -16,7 +16,7 @@
   },
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.0-rc.2 <0.3.0-0"
+    "dsh": ">=0.2.0-rc.2 <=0.2.2-rc.5"
   },
   "dsh": {
     "bundle": {

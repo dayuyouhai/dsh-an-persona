@@ -252,6 +252,7 @@ export type PersonaApiDeps = import('../../kernel/contracts/http.js').KernelHttp
     dbMaintenance?: () => {
         due: boolean;
         last?: MaintenanceReport;
+        refresh?: () => MaintenanceReport | undefined;
     };
     ingress?: () => {
         provided: boolean;
