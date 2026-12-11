@@ -6,6 +6,7 @@ export interface IngressFeedInput {
     scope: string;
     text: string;
     mentions?: boolean;
+    admitted?: true;
     attachments?: PromptAttachment[];
     media?: IncomingMedia[];
     onSegment?: (text: string, index: number) => void;

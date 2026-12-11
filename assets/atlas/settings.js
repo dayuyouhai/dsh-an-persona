@@ -870,6 +870,7 @@
       state.notices,
       state.persona && state.persona.drift,
       data,
+      state.persona && state.persona.reply,
     ))
   }
 
@@ -3747,12 +3748,66 @@
     renderProfile()
   }
 
+  function particleList(value) {
+    if (Array.isArray(value)) return value.slice()
+    return typeof value === 'string' && value !== '' ? [value] : []
+  }
+
+  function applyStyleRecipe(id) {
+    if (!state.ui.profileDraft) return
+    var recipes = (state.ui.profileCatalog && state.ui.profileCatalog.styleRecipes) || []
+    var recipe = null
+    for (var index = 0; index < recipes.length; index += 1) {
+      if (recipes[index].id === id) recipe = recipes[index]
+    }
+    if (!recipe) return
+    var selections = cloneSelections(state.ui.profileDraft.selections)
+    var patch = recipe.selections || {}
+    Object.keys(patch).forEach(function (key) {
+      if (key !== 'typing') {
+        selections[key] = patch[key]
+        return
+      }
+      var typing = Object.assign({}, selections.typing || {}, patch.typing || {})
+      typing.particle = particleList(patch.typing && patch.typing.particle)
+      selections.typing = typing
+    })
+    state.ui.profileDraft.selections = selections
+    state.ui.profileDirty = true
+    state.ui.profilePicker = ''
+    setNotice('persona-profile', '已套用「' + (recipe.label || recipe.id) + '」的表达层，点「保存档案」生效')
+    renderProfile()
+  }
+
+  function saveReplySettings(patch) {
+    var current = (state.persona && state.persona.reply) || {}
+    var unchanged = Object.keys(patch).every(function (key) { return current[key] === patch[key] })
+    if (unchanged) return
+    post('/reply', patch).then(function (data) {
+      if (data.ok !== true) throw new Error(errorCode(data))
+      if (state.persona) state.persona.reply = data.reply
+      setNotice('persona-profile', data.reply && data.reply.mode === 'mood' ? '已切到看心情：硬例外仍会回' : '已切回每条都回')
+      renderProfile()
+    }).catch(function (error) {
+      setNotice('persona-profile', '回消息设置没存上：' + (error && error.message ? error.message : String(error)), true)
+    })
+  }
+
   function setTyping(key, id) {
     if (!state.ui.profileDraft) return
     if (!state.ui.profileDraft.selections) state.ui.profileDraft.selections = {}
     var selections = state.ui.profileDraft.selections
     var typing = Object.assign({}, selections.typing || {})
-    typing[key] = typing[key] === id ? null : id
+    if (key === 'particle') {
+      var list = particleList(typing.particle)
+      var has = list.indexOf(id) >= 0
+      if (has) list = list.filter(function (item) { return item !== id })
+      else if (id === 't.particle.none') list = ['t.particle.none']
+      else list = list.filter(function (item) { return item !== 't.particle.none' }).concat(id)
+      typing.particle = list
+    } else {
+      typing[key] = typing[key] === id ? null : id
+    }
     selections.typing = typing
     state.ui.profileDirty = true
     setNotice('persona-profile', '打字习惯已改，点「保存档案」生效')
@@ -3774,7 +3829,7 @@
     if (!state.ui.profileDraft) return
     if (!state.ui.profileDraft.selections) state.ui.profileDraft.selections = {}
     if (axis === 'typing') {
-      state.ui.profileDraft.selections.typing = { emoji: null, particle: null, punct: null, message: null, action: null }
+      state.ui.profileDraft.selections.typing = { emoji: null, particle: [], punct: null, message: null, action: null }
     } else if (axis === 'relation' || axis === 'stance') {
       state.ui.profileDraft.selections.relation = null
       state.ui.profileDraft.selections.stance = null
@@ -3795,7 +3850,9 @@
     return Object.assign({}, source, {
       traits: Array.isArray(source.traits) ? source.traits.slice() : [],
       quirks: Array.isArray(source.quirks) ? source.quirks.slice() : [],
-      typing: Object.assign({ emoji: null, particle: null, punct: null, message: null, action: null }, source.typing || {}),
+      typing: Object.assign({ emoji: null, particle: [], punct: null, message: null, action: null }, source.typing || {}, {
+        particle: particleList(source.typing && source.typing.particle),
+      }),
     })
   }
 
@@ -4511,6 +4568,15 @@
         setSelection(axis, value, multi)
       } else if (action === 'pick-typing') {
         setTyping(button.getAttribute('data-key') || '', value)
+      } else if (action === 'style-apply') {
+        applyStyleRecipe(value)
+      } else if (action === 'reply-mode') {
+        saveReplySettings({ mode: value })
+      } else if (action === 'reply-owner') {
+        var replyNow = state.persona && state.persona.reply
+        saveReplySettings({ ownerMood: !(replyNow && replyNow.ownerMood) })
+      } else if (action === 'reply-max') {
+        saveReplySettings({ maxConsecutiveIgnores: Number(value) })
       } else if (action === 'clear-axis') {
         var clear = button.getAttribute('data-axis') || ''
         clearAxis(clear, clear === 'traits' || clear === 'quirks')

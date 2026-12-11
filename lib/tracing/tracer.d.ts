@@ -12,6 +12,11 @@ export interface FsmTrace {
     to: string;
     rule: string;
 }
+export interface ReplyTrace {
+    action: 'reply' | 'skip';
+    score: number;
+    reason: string;
+}
 export interface LlmTrace {
     ms: number;
     attempts: number;
@@ -76,6 +81,7 @@ export interface TraceRecord {
     proposalId?: string;
     gating?: GatingTrace;
     fsm?: FsmTrace;
+    reply?: ReplyTrace;
     llm?: LlmTrace;
     guards?: GuardTrace[];
     action?: ActionTrace;

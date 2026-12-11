@@ -16,4 +16,5 @@ export declare function createAccountRegistry(db: RecordsDb | undefined, options
         who: string;
         why: string;
     }): boolean;
+    isOwnerLinked(who: string): boolean;
 };

@@ -24,6 +24,7 @@ import type { LearnRuntime } from './learn_runtime.js';
 import type { TriageIntent } from '../core/life_triage.js';
 import type { LifePatch } from '../core/life_state.js';
 import type { LifeStateApplyContext } from './life_state_runtime.js';
+import type { ReplyDecision } from '../behavior/reply_mood.js';
 export interface WakeEntryRef {
     id: string;
     kind: string;
@@ -69,6 +70,7 @@ export interface PipelineResult {
     mindWritten?: boolean;
     mindText?: string;
     messages?: number;
+    reply?: ReplyDecision;
 }
 export declare const DEFAULT_LOOKUP_ROUNDS = 3;
 export declare const STOP_HINTS: {
@@ -148,6 +150,11 @@ export interface PipelineDeps {
     todayTimeline?: (before?: string) => string[];
     history?: () => HistoryTurn[];
     lastUserAt?: (before?: string) => string | undefined;
+    replyMood?: (input: {
+        text: string;
+        scope: string;
+        mentions: boolean;
+    }) => ReplyDecision;
     fsmConfig?: FsmConfig;
     now?: () => number;
 }

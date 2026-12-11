@@ -1,6 +1,6 @@
 export declare const SETTINGS_FILE = "persona-settings.json";
 export declare const SETTINGS_VERSION = 1;
-export declare const SETTINGS_SECTIONS: readonly ["context", "wake", "life", "diary", "backup", "debug", "drift", "tic", "look", "vision", "model", "subplugins", "learn", "weather", "reject", "search", "recall", "panel", "control", "modules"];
+export declare const SETTINGS_SECTIONS: readonly ["context", "wake", "life", "diary", "backup", "debug", "drift", "tic", "look", "vision", "model", "subplugins", "learn", "weather", "reject", "reply", "search", "recall", "panel", "control", "modules"];
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 export interface SettingsStore {
     readonly path: string;

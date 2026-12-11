@@ -38,6 +38,7 @@ import type { DataDirSettings } from './data_dir_settings.js';
 import type { LifeSettingsStore } from './life_settings.js';
 import type { RejectSettingsStore } from './reject_settings.js';
 import type { RejectStatsStore } from './reject_stats.js';
+import type { ReplySettingsStore } from './reply_settings.js';
 import type { ConsolidationView, FeedSummary, MemoryView, WakeStatsView } from './api_contract_views.js';
 import type { SearchApi } from './api_contract_search.js';
 import type { SubpluginsApi } from './api_contract_subplugins.js';
@@ -123,6 +124,7 @@ export type PersonaApiDeps = import('../../kernel/contracts/http.js').KernelHttp
     wakeSettings: WakeSettingsStore;
     rejectSettings: RejectSettingsStore;
     rejectStats: RejectStatsStore;
+    replySettings: ReplySettingsStore;
     lifeSettings?: LifeSettingsStore;
     life?: import('./life_api.js').LifePanelApi;
     diarySettings: DiarySettingsStore;

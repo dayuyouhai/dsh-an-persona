@@ -9,6 +9,8 @@ const DEFAULT_INTENTS = 1 << 25
 const MAX_INTENTS = (1 << 26) - 1
 const MAX_CONTENT = 4000
 const MAX_SEEN = 200
+
+const MAX_ALLOW = 200
 const GATEWAY_PATH = '/gateway/bot'
 const TOKEN_PATH = '/app/getAppAccessToken'
 
@@ -18,6 +20,26 @@ function record(value) {
 
 function textOf(value) {
   return typeof value === 'string' ? value.trim() : ''
+}
+
+
+function listOf(value, max = MAX_ALLOW) {
+  const items = Array.isArray(value)
+    ? value
+    : typeof value === 'string'
+      ? value.split(/[\s,;，；]+/)
+      : []
+  const out = []
+  const seen = new Set()
+  for (const item of items) {
+    if (typeof item !== 'string') continue
+    const text = item.trim()
+    if (text === '' || seen.has(text)) continue
+    seen.add(text)
+    out.push(text)
+    if (out.length >= max) break
+  }
+  return out
 }
 
 function intOf(value, fallback, min, max) {
@@ -47,6 +69,9 @@ export function normalizeConfig(raw) {
     reconnectMaxDelayMs: intOf(source.reconnectMaxDelayMs, 30000, 1000, 300000),
     replyAll: source.replyAll === true,
     maxReplySegments: intOf(source.maxReplySegments, 4, 1, 4),
+    
+    allowedUsers: listOf(source.allowedUsers),
+    allowedGroups: listOf(source.allowedGroups),
   }
 }
 
@@ -109,6 +134,7 @@ export function createQQBot(options = {}) {
   const socketFactory = options.socketFactory ?? ((url) => new WebSocket(url))
   const now = options.now ?? Date.now
   const observe = typeof options.observe === 'function' ? options.observe : () => {}
+  const isOwnerLinked = typeof options.isOwnerLinked === 'function' ? options.isOwnerLinked : () => false
 
   let token = ''
   let tokenExpiresAt = 0
@@ -355,6 +381,8 @@ export function createQQBot(options = {}) {
         scope,
         text,
         mentions: true,
+        
+        admitted: true,
         onSegment: sendLive,
         ...(media.length === 0 ? {} : { media }),
       })
@@ -410,6 +438,8 @@ export function createQQBot(options = {}) {
       ? (textOf(author.user_openid) || textOf(author.openid))
       : ''
     if (c2cUser !== '') {
+      
+      
       try {
         observe({ who: scopeOfUser(c2cUser), label: textOf(author.username) })
       } catch (error) {
@@ -423,6 +453,17 @@ export function createQQBot(options = {}) {
     if (groupTarget && group === '') return false
     if (!groupTarget && type !== 'C2C_MESSAGE_CREATE') return false
     if (type === 'C2C_MESSAGE_CREATE' && c2cUser === '') return false
+    
+    
+    if (groupTarget) {
+      if (!config.allowedGroups.includes(group)) {
+        log(`denied-group:${group}`)
+        return false
+      }
+    } else if (!config.allowedUsers.includes(c2cUser) && !isOwnerLinked(scopeOfUser(c2cUser))) {
+      log(`denied-user:${c2cUser}`)
+      return false
+    }
     
     const downloaded = await downloadQQMedia(data, { fetchImpl, timeoutMs: config.apiTimeoutMs })
     if (content === '' && downloaded.attempted === 0 && downloaded.media.length === 0 && !expression) return false
@@ -489,6 +530,7 @@ export default function qqBotPlugin(ctx, input) {
       observe: (account) => {
         if (typeof persona.accounts?.observe === 'function') persona.accounts.observe(account)
       },
+      isOwnerLinked: (who) => typeof persona.accounts?.isOwnerLinked === 'function' && persona.accounts.isOwnerLinked(who),
     })
     bot.start()
     return bot

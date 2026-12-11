@@ -93,12 +93,14 @@ export interface AccountRegistry {
         who: string;
         why: string;
     }): boolean;
+    isOwnerLinked(who: string): boolean;
 }
 export interface SubpluginAccountsApi {
     observe(input: {
         who: string;
         label?: string;
     }): void;
+    isOwnerLinked(who: string): boolean;
 }
 export interface SubpluginRuntime {
     id: string;

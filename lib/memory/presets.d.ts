@@ -2,7 +2,7 @@ import { type Gender } from '../core/gender.js';
 export type PersonaGender = Gender;
 export interface PersonaTyping {
     emoji: string | null;
-    particle: string | null;
+    particle: string[];
     punct: string | null;
     message: string | null;
     action: string | null;

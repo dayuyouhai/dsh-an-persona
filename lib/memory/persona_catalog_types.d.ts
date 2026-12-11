@@ -76,6 +76,26 @@ export interface TypingEntry {
     example: string;
     antiPattern: string;
 }
+export interface StyleRecipe {
+    id: string;
+    label: string;
+    summary: string;
+    note: string;
+    suggestedReply?: 'always' | 'mood';
+    selections: {
+        personality?: string | null;
+        voice?: string | null;
+        accent?: string | null;
+        stance?: string | null;
+        typing?: {
+            emoji?: string | null;
+            particle?: string[];
+            punct?: string | null;
+            message?: string | null;
+            action?: string | null;
+        };
+    };
+}
 export interface ExpressionFace {
     id: string;
     kind: 'kaomoji' | 'emoji';
@@ -240,6 +260,7 @@ export interface PersonaCatalog {
     quirks: QuirkEntry[];
     typing: TypingEntry[];
     typingGroups: TypingGroup[];
+    styleRecipes: StyleRecipe[];
     expressionBank: ExpressionBank;
     blind: BlindEntry[];
     relation: RelationEntry[];

@@ -1376,7 +1376,7 @@
     { key: 'identity', label: '角色', mode: 'single' },
     { key: 'relation', label: '关系', mode: 'single' },
     { key: 'personality', label: '第一反应', mode: 'single' },
-    { key: 'traits', label: '旋钮', mode: 'multi' },
+    { key: 'traits', label: '特点', mode: 'multi' },
     { key: 'voice', label: '说话', mode: 'single' },
     { key: 'quirks', label: '口头禅', mode: 'multi' },
     { key: 'typing', label: '打字', mode: 'single' },
@@ -1386,7 +1386,7 @@
 
   var SLOT_GROUPS = [
     { label: '关系', hint: '' + selfRef() + '是谁、你们多近、她怎么要', keys: ['identity', 'relation'] },
-    { label: '性格', hint: '第一反应、八根旋钮', keys: ['personality', 'traits'] },
+    { label: '性格', hint: '第一反应、八项特点', keys: ['personality', 'traits'] },
     { label: '表达', hint: '语体、腔调、口头禅、打字', keys: ['voice', 'quirks', 'typing'] },
     { label: '判断', hint: '两难先保谁、容易翻的车', keys: ['value', 'blind'] },
   ]
@@ -1413,7 +1413,19 @@
 
   function typingCount(selections) {
     var typing = typingOf(selections)
-    return TYPING_KEYS.filter(function (key) { return typeof typing[key] === 'string' && typing[key] !== '' }).length
+    return TYPING_KEYS.filter(function (key) {
+      var value = typing[key]
+      if (key === 'particle') return Array.isArray(value) ? value.length > 0 : typeof value === 'string' && value !== ''
+      return typeof value === 'string' && value !== ''
+    }).length
+  }
+
+  
+  function typingChosen(typing, entry) {
+    if (entry.family !== 'particle') return typing[entry.family] === entry.id
+    var value = typing.particle
+    if (Array.isArray(value)) return value.indexOf(entry.id) >= 0
+    return value === entry.id
   }
 
   
@@ -1625,7 +1637,7 @@
     var rows = (catalog && catalog.typing) || []
     var groups = (catalog && catalog.typingGroups) || []
     var open = (ui && ui.profilePicker) === 'typing'
-    var chosen = rows.filter(function (entry) { return typing[entry.family] === entry.id })
+    var chosen = rows.filter(function (entry) { return typingChosen(typing, entry) })
     var chips = chosen.length > 0
       ? chosen.map(function (entry) { return '<span class="pf-chip">' + esc(entry.label) + '</span>' }).join('')
       : '<span class="pf-empty">未选</span>'
@@ -1639,7 +1651,7 @@
       '</button>'
     if (open) {
       html += '<div class="pf-pop pf-typing-pop">' +
-        '<div class="pf-pop-head"><span>五个子项各选一档</span>' +
+        '<div class="pf-pop-head"><span>语气词可多选，其余各选一档</span>' +
         '<button class="pf-clear" type="button" data-settings-action="clear-axis" data-axis="typing">清空</button></div>'
       if (rows.length === 0) {
         html += '<p class="pf-loading">目录读取中…</p>'
@@ -1650,7 +1662,7 @@
             '<div class="pf-typing-opts">'
           rows.forEach(function (entry) {
             if (entry.family !== group.id) return
-            var on = typing[entry.family] === entry.id
+            var on = typingChosen(typing, entry)
             html += '<button class="pf-typing-opt' + (on ? ' on' : '') + '" type="button"' +
               ' role="option" aria-selected="' + (on ? 'true' : 'false') + '"' +
               ' data-settings-action="pick-typing" data-key="' + esc(entry.family) + '" data-value="' + esc(entry.id) + '">' +
@@ -1663,7 +1675,7 @@
       html += '<div class="pf-preview"><span class="pf-preview-label">' + selfRef() + '会这样发</span>' +
         '<span class="pf-preview-text">' + esc(preview || '选一项，这里会实时拼出样例。') + '</span></div>' +
         '<div class="pf-pop-foot"><button class="pf-done" type="button" data-settings-action="pick-close">选好了</button>' +
-        '<span class="pf-count">已选 ' + chosen.length + '/5 子项</span></div></div>'
+        '<span class="pf-count">已选 ' + chosen.length + ' 项</span></div></div>'
     }
     html += '</div>'
     return html
@@ -1689,7 +1701,80 @@
       '</div>'
   }
 
-  function profileHtml(profile, catalog, version, ui, notices, drift, persona) {
+  
+  function styleCardHtml(catalog, ui) {
+    var recipes = (catalog && catalog.styleRecipes) || []
+    var open = (ui && ui.profilePicker) === 'style'
+    var html = '<div class="pf' + (open ? ' open' : '') + '">' +
+      '<button class="pf-head" type="button" data-settings-action="pick-open" data-axis="style"' +
+      ' aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      '<span class="pf-name">风格</span>' +
+      '<span class="pf-chosen"><span class="pf-chip">' + recipes.length + ' 种</span></span>' +
+      '<span class="pf-caret" aria-hidden="true">▾</span>' +
+      '</button>'
+    if (open) {
+      html += '<div class="pf-pop pf-style-pop">' +
+        '<div class="pf-pop-head"><span>套用表达层，不改角色 / 关系 / 底线 / 雷点</span></div>' +
+        (recipes.length === 0
+          ? '<p class="pf-loading">目录读取中…</p>'
+          : '<div class="pf-opts">' + recipes.map(function (recipe) {
+            return '<button class="pf-opt" type="button" role="option" aria-selected="false"' +
+              ' data-settings-action="style-apply" data-value="' + esc(recipe.id) + '">' +
+              '<span class="pf-mark" aria-hidden="true">↳</span>' +
+              '<span class="pf-opt-label">' + esc(recipe.label || recipe.id) + '</span>' +
+              '<span class="pf-opt-hint">' + esc(recipe.summary || '') + '</span></button>'
+          }).join('') + '</div>') +
+        '<div class="pf-pop-foot"><button class="pf-done" type="button" data-settings-action="pick-close">选好了</button>' +
+        '<span class="pf-count">套用后还能逐项改</span></div></div>'
+    }
+    html += '</div>'
+    return html
+  }
+
+  
+  function replyCardHtml(reply, ui) {
+    var data = reply || { mode: 'always', ownerMood: false, maxConsecutiveIgnores: 2 }
+    var open = (ui && ui.profilePicker) === 'reply'
+    var mood = data.mode === 'mood'
+    var html = '<div class="pf' + (open ? ' open' : '') + '">' +
+      '<button class="pf-head" type="button" data-settings-action="pick-open" data-axis="reply"' +
+      ' aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      '<span class="pf-name">回消息</span>' +
+      '<span class="pf-chosen"><span class="pf-chip">' + (mood ? '看心情' : '必回') + '</span></span>' +
+      '<span class="pf-caret" aria-hidden="true">▾</span>' +
+      '</button>'
+    if (open) {
+      html += '<div class="pf-pop pf-reply-pop">' +
+        '<div class="pf-pop-head"><span>看见消息时</span></div>' +
+        '<div class="pf-opts">' +
+        '<button class="pf-opt' + (mood ? '' : ' on') + '" type="button" role="option" aria-selected="' + (mood ? 'false' : 'true') + '"' +
+        ' data-settings-action="reply-mode" data-value="always">' +
+        '<span class="pf-mark" aria-hidden="true">' + (mood ? '' : '✓') + '</span>' +
+        '<span class="pf-opt-label">必回</span><span class="pf-opt-hint">每条都回；默认</span></button>' +
+        '<button class="pf-opt' + (mood ? ' on' : '') + '" type="button" role="option" aria-selected="' + (mood ? 'true' : 'false') + '"' +
+        ' data-settings-action="reply-mode" data-value="mood">' +
+        '<span class="pf-mark" aria-hidden="true">' + (mood ? '✓' : '') + '</span>' +
+        '<span class="pf-opt-label">看心情</span><span class="pf-opt-hint">低优先级消息可能先不回；问句、急事、点名照回</span></button>' +
+        '</div>' +
+        (mood ? '<div class="pf-reply-extra">' +
+          '<div class="pf-field"><span class="form-label">主人也看心情</span><div class="mode-row">' +
+          '<button class="quick-btn' + (data.ownerMood ? ' on' : '') + '" type="button" data-settings-action="reply-owner" aria-pressed="' + (data.ownerMood ? 'true' : 'false') + '">' +
+          (data.ownerMood ? '开' : '关') + '</button></div>' +
+          '<p class="field-hint">默认关：升级后不会突然忽略主人。</p></div>' +
+          '<div class="pf-field"><span class="form-label">连续几次没回后强制回</span><div class="mode-row">' +
+          [1, 2, 3].map(function (count) {
+            return '<button class="quick-btn' + (data.maxConsecutiveIgnores === count ? ' on' : '') + '" type="button"' +
+              ' data-settings-action="reply-max" data-value="' + count + '">' + count + ' 条</button>'
+          }).join('') + '</div></div>' +
+          '</div>' : '') +
+        '<div class="pf-pop-foot"><button class="pf-done" type="button" data-settings-action="pick-close">选好了</button>' +
+        '<span class="pf-count">' + (mood ? '硬例外始终回' : '默认不会漏消息') + '</span></div></div>'
+    }
+    html += '</div>'
+    return html
+  }
+
+  function profileHtml(profile, catalog, version, ui, notices, drift, persona, reply) {
     if (!profile) return '<h3>' + selfRef() + '的档案</h3><p>档案读取中…</p>'
     var selections = profile.selections || {}
     var picked = 0
@@ -1713,7 +1798,7 @@
       tag((GENDER_LABEL[profile.gender] || '无') + ' · ' + (profile.age === null || profile.age === undefined ? '年龄未设定' : profile.age + ' 岁')) +
       tag(picked === 0 ? '什么都没选' : picked + '/9 项') +
       '</div>' +
-      '<p>没有现成模板，也没有默认搭配：下面九样按四层排——关系（角色、关系、要法）、性格（第一反应、旋钮）、表达（说话、腔调、口头禅、打字）、判断（底线、雷点）。每张卡里可以只选一行，也可以两行都选；一样不选也可以，那' + selfRef() + '就只留名字和宪法底线。</p>' +
+      '<p>没有现成模板，也没有默认搭配：下面九样按四层排——关系（角色、关系、要法）、性格（第一反应、特点）、表达（说话、腔调、口头禅、打字）、判断（底线、雷点）。每张卡里可以只选一行，也可以两行都选；一样不选也可以，那' + selfRef() + '就只留名字和宪法底线。</p>' +
       '<div class="pf-split pf-body">' +
       '<div class="pf-col">' +
       '<div class="pf-basics">' +
@@ -1757,6 +1842,8 @@
       '</div>' +
       '<div class="pf-rail-block">' + driftSettingsHtml(drift, notices) + '</div>' +
       '<div class="pf-rail-block">' + dispositionHtml(persona) + '</div>' +
+      '<div class="pf-rail-block">' + styleCardHtml(catalog, ui) + '</div>' +
+      '<div class="pf-rail-block">' + replyCardHtml(reply, ui) + '</div>' +
       '</aside>' +
       '</div>' +
       '<p style="margin-top:12px">人物卡：只在这条主人线上建，亲密度最高、只升不降；对 QQ / 微信这些单线里的人做另一张，不会高过主人。贴吧 / 论坛 / 场景这类公开线不建卡，也不读主人的私事。</p>' +

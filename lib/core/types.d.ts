@@ -40,6 +40,7 @@ export interface SystemPromptService {
 export interface WebRoute {
     kind: 'exact' | 'prefix';
     path: string;
+    auth?: 'anonymous' | 'required' | 'deny';
     handler: (req: HttpRequestLike, res: HttpResponseLike) => void | Promise<void>;
 }
 export interface HttpRequestLike {

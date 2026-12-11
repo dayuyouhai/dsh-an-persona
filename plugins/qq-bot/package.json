@@ -9,7 +9,7 @@
       "id": "qq-bot",
       "title": "QQ 机器人",
       "version": "0.1.0",
-      "description": "QQ 官方 API v2 通道；群聊 @ 与单聊消息入站，回复按 passive msg_id 回发。",
+      "description": "QQ 官方 API v2 通道；群聊 @ 与单聊消息入站，回复按 passive msg_id 回发。默认拒绝：只有 allowedUsers / allowedGroups 里显式列出的发送者与群才进管线。",
       "entry": "index.mjs",
       "qrLogin": { "kind": "qq", "label": "QQ 扫码登录" },
       "capabilities": ["platform:qq", "action:qq.send"],
@@ -25,7 +25,9 @@
         "apiTimeoutMs": 15000,
         "reconnectMaxDelayMs": 30000,
         "replyAll": false,
-        "maxReplySegments": 4
+        "maxReplySegments": 4,
+        "allowedUsers": "",
+        "allowedGroups": ""
       }
     }
   }

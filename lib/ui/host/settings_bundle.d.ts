@@ -25,6 +25,7 @@ export declare function createSettingsBundle(deps: SettingsBundleDeps): {
     weatherSettings: import("./weather_settings.js").WeatherSettingsStore;
     rejectSettings: import("./reject_settings.js").RejectSettingsStore;
     rejectStats: import("./reject_stats.js").RejectStatsStore;
+    replySettings: import("./reply_settings.js").ReplySettingsStore;
     searchRounds: import("./search_settings.js").SearchRoundsStore;
     retrieval: {
         vectorQuota: () => number;

@@ -130,6 +130,7 @@ export declare function personaSettingsSnapshot(deps: PersonaApiDeps): {
     lifeStats: import("./life_api.js").LifePanelStats | undefined;
     reject: import("../../config/reject.js").RejectSettings;
     rejectStats: import("./reject_stats.js").RejectStatsView;
+    reply: import("../../config/reply.js").ReplySettings;
 };
 export declare function wakeSettingsSnapshot(deps: PersonaApiDeps): {
     wake: import("../../config/schema.js").WakeSettings;

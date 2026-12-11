@@ -1,4 +1,5 @@
 import { type AttachmentPickupRuntime } from './attachment_pickup.js';
+import type { ReplyDecision, ReplySettings, ReplyState } from '../config/reply.js';
 import type { StoredAttachment } from '../core/attachment.js';
 import type { SubpluginActionContext } from '../core/subplugin.js';
 import type { Ledger } from '../memory/db/ledger.js';
@@ -52,6 +53,11 @@ export interface LaneHostDeps {
     briefOf?: (scope: string, inner?: boolean) => string;
     constitutionOf?: (scope: string) => string;
     active: () => boolean;
+    reply?: {
+        current(): ReplySettings;
+        state(scope: string): ReplyState;
+        noteDecision(scope: string, decision: ReplyDecision): void;
+    };
     lookupCeil?: () => number;
     mark: (title: string, basedOn: string[]) => void;
     historyLimit: () => number;

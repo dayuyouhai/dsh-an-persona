@@ -10,12 +10,34 @@ const CONTEXT_PREFIX = 'ctx:'
 const SEEN_MAX = 200
 const SESSION_EXPIRED = -14
 
+const MAX_ALLOW = 200
+
 function record(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? value : {}
 }
 
 function textOf(value) {
   return typeof value === 'string' ? value.trim() : ''
+}
+
+
+function listOf(value, max = MAX_ALLOW) {
+  const items = Array.isArray(value)
+    ? value
+    : typeof value === 'string'
+      ? value.split(/[\s,;，；]+/)
+      : []
+  const out = []
+  const seen = new Set()
+  for (const item of items) {
+    if (typeof item !== 'string') continue
+    const text = item.trim()
+    if (text === '' || seen.has(text)) continue
+    seen.add(text)
+    out.push(text)
+    if (out.length >= max) break
+  }
+  return out
 }
 
 function intOf(value, fallback, min, max) {
@@ -45,6 +67,8 @@ export function normalizeConfig(raw) {
     maxReplyChars: intOf(source.maxReplyChars, DEFAULT_MAX_CHARS, 100, 8000),
     typing: boolOf(source.typing, false),
     stripMarkdown: boolOf(source.stripMarkdown, true),
+    
+    allowedUsers: listOf(source.allowedUsers),
   }
 }
 
@@ -165,6 +189,7 @@ export function createWeChatBot(options = {}) {
   const data = options.data ?? { store: memoryStore() }
   const sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)))
   const observe = typeof options.observe === 'function' ? options.observe : () => {}
+  const isOwnerLinked = typeof options.isOwnerLinked === 'function' ? options.isOwnerLinked : () => false
 
   let stopped = true
   let active = null
@@ -316,6 +341,18 @@ export function createWeChatBot(options = {}) {
     const userId = textOf(message?.from_user_id)
     const token = textOf(message?.context_token)
     if (userId === '' || token === '') return false
+    
+    
+    
+    if (!config.allowedUsers.includes(userId) && !isOwnerLinked(scopeOfWeChat(userId))) {
+      try {
+        observe({ who: scopeOfWeChat(userId) })
+      } catch (error) {
+        log(`account-observe:${reasonOf(error)}`)
+      }
+      log(`denied-user:${userId}`)
+      return false
+    }
     try {
       observe({ who: scopeOfWeChat(userId) })
     } catch (error) {
@@ -376,6 +413,8 @@ export function createWeChatBot(options = {}) {
       scope: scopeOfWeChat(userId),
       text,
       mentions: true,
+      
+      admitted: true,
       onSegment: sendLive,
       ...(media.length === 0 ? {} : { media }),
     }
@@ -526,6 +565,7 @@ export default function wechatBotPlugin(ctx, input) {
       observe: (account) => {
         if (typeof persona.accounts?.observe === 'function') persona.accounts.observe(account)
       },
+      isOwnerLinked: (who) => typeof persona.accounts?.isOwnerLinked === 'function' && persona.accounts.isOwnerLinked(who),
     })
     bot.start()
     return bot

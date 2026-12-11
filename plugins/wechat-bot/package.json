@@ -9,7 +9,7 @@
       "id": "wechat-bot",
       "title": "微信 ClawBot",
       "version": "0.1.0",
-      "description": "腾讯官方 iLink Bot 通道；填入扫码得到的 bot_token 后自动长轮询。",
+      "description": "腾讯官方 iLink Bot 通道；填入扫码得到的 bot_token 后自动长轮询。默认拒绝：只有 allowedUsers 里显式列出的 from_user_id 才进管线。",
       "entry": "index.mjs",
       "qrLogin": { "kind": "wechat", "label": "微信扫码登录" },
       "capabilities": ["platform:wx", "action:wechat.send"],
@@ -26,7 +26,8 @@
         "pollRetryMs": 3000,
         "maxReplyChars": 4000,
         "typing": false,
-        "stripMarkdown": true
+        "stripMarkdown": true,
+        "allowedUsers": ""
       }
     }
   }

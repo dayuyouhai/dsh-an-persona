@@ -60,6 +60,7 @@ export type PanelWiringDeps = import('./kernel/contracts/http.js').KernelHttpDep
     weather?: PersonaApiDeps['weather'];
     rejectSettings: PersonaApiDeps['rejectSettings'];
     rejectStats: PersonaApiDeps['rejectStats'];
+    replySettings: PersonaApiDeps['replySettings'];
     day?: PersonaApiDeps['day'];
     session?: NonNullable<Parameters<typeof memorySnapshot>[0]['session']>;
     liveSession?: NonNullable<Parameters<typeof memorySnapshot>[0]['liveSession']>;

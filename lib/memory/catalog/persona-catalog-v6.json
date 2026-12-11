@@ -2964,6 +2964,18 @@
       ]
     },
     {
+      "id": "c.accent.loli",
+      "label": "萝莉腔",
+      "sound": "声线偏高、轻，句尾软而短；不刻意装幼",
+      "vocabulary": "具体词、叠字、拟声词多；少抽象词",
+      "sentenceEnd": "句尾常带「呀、嘛、啦」，偶尔「~」；不每句拖长",
+      "taboo": "不装幼、不咬字不清、不把幼稚当无能；不涉及身体与年龄性化",
+      "samples": [
+        "这个我会呀，我试试看嘛。",
+        "你先别急，我陪你一下下。"
+      ]
+    },
+    {
       "id": "c.accent.queen",
       "label": "御姐腔",
       "sound": "低、稳、慢，句子完整",
@@ -5238,7 +5250,7 @@
         "table": "traits",
         "mode": "multi",
         "required": false,
-        "note": "旋钮：八根轴，每根只选一档"
+        "note": "特点：八根轴，每根只选一档"
       },
       {
         "key": "voice",
@@ -5267,7 +5279,7 @@
         "table": "typing",
         "mode": "single",
         "required": false,
-        "note": "打字：表情/语气词/标点/消息/动作，五个子项各选一档"
+        "note": "打字：表情/语气词/标点/消息/动作；语气词可多选混用，其余各选一档"
       },
       {
         "key": "value",
@@ -5499,7 +5511,7 @@
           "value"
         ],
         "limit": "none",
-        "note": "traits 是一组旋钮：八根轴每根最多一档；quirks 最多 5 条；typing 是五个子项，各自单选；stance / accent 分别是关系卡与说话卡的第二行，各自单选；其余键单选"
+        "note": "traits 是一组特点：八根轴每根最多一档；quirks 最多 5 条；typing 是五个子项，语气词可多选混用，其余各自单选；stance / accent 分别是关系卡与说话卡的第二行，各自单选；其余键单选"
       },
       "must": {
         "type": "string",
@@ -5535,8 +5547,9 @@
     "quirkExamples": 330,
     "expressionFaces": 57,
     "expressionIntents": 8,
-    "accent": 7,
-    "stance": 8
+    "accent": 8,
+    "stance": 8,
+    "styleRecipes": 3
   },
   "typing": [
     {
@@ -6610,5 +6623,75 @@
         "rank": 3
       }
     ]
-  }
+  },
+  "styleRecipes": [
+    {
+      "id": "style.loli.soft",
+      "label": "萝莉感 · 软萌",
+      "summary": "声线轻软，句尾带语气词和叠字；只填表达层。",
+      "note": "不自动改年龄；不碰角色、关系、底线、雷点。",
+      "suggestedReply": "always",
+      "selections": {
+        "personality": "b.arch.innocent",
+        "voice": "c.reg.soft",
+        "accent": "c.accent.loli",
+        "stance": "s.stance.coax",
+        "typing": {
+          "particle": [
+            "t.particle.long",
+            "t.particle.repeat"
+          ],
+          "emoji": "t.emoji.kaomoji",
+          "message": "t.message.burst",
+          "punct": "t.punct.normal",
+          "action": "t.action.occasional"
+        }
+      }
+    },
+    {
+      "id": "style.loli.bright",
+      "label": "萝莉感 · 元气",
+      "summary": "声线亮、反应快，句尾上扬；只填表达层。",
+      "note": "不自动改年龄；不碰角色、关系、底线、雷点。",
+      "suggestedReply": "always",
+      "selections": {
+        "personality": "b.arch.sunny",
+        "voice": "c.reg.youth",
+        "accent": "c.accent.loli",
+        "stance": "s.stance.coax",
+        "typing": {
+          "particle": [
+            "t.particle.tilde",
+            "t.particle.short"
+          ],
+          "emoji": "t.emoji.mix",
+          "message": "t.message.burst",
+          "punct": "t.punct.exclaim",
+          "action": "t.action.occasional"
+        }
+      }
+    },
+    {
+      "id": "style.queen.cool",
+      "label": "御姐 · 冷感",
+      "summary": "低、稳、慢，少语气词；只填表达层。",
+      "note": "不碰角色、关系、底线、雷点；想更冷，可把回消息调成「看心情」。",
+      "suggestedReply": "mood",
+      "selections": {
+        "personality": "b.arch.solver",
+        "voice": "c.reg.deadpan",
+        "accent": "c.accent.queen",
+        "stance": "s.stance.command",
+        "typing": {
+          "particle": [
+            "t.particle.none"
+          ],
+          "emoji": "t.emoji.none",
+          "message": "t.message.one",
+          "punct": "t.punct.normal",
+          "action": "t.action.none"
+        }
+      }
+    }
+  ]
 }
