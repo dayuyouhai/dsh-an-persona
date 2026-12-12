@@ -3739,10 +3739,19 @@
     return ''
   }
 
+  function personalityEntry(id) {
+    var rows = (state.ui.profileCatalog && state.ui.profileCatalog.personality) || []
+    for (var index = 0; index < rows.length; index += 1) {
+      if (rows[index].id === id) return rows[index]
+    }
+    return null
+  }
+
   function setSelection(axis, id, multi) {
     if (!state.ui.profileDraft) return
     if (!state.ui.profileDraft.selections) state.ui.profileDraft.selections = {}
     var selections = state.ui.profileDraft.selections
+    var presetLabel = ''
     if (axis === 'traits') {
       var traits = Array.isArray(selections.traits) ? selections.traits.slice() : []
       var at = traits.indexOf(id)
@@ -3765,12 +3774,20 @@
       }
       selections[axis] = next
     } else {
-      selections[axis] = selections[axis] === id ? null : id
+      var picked = selections[axis] === id ? null : id
+      selections[axis] = picked
+      if (axis === 'personality' && picked !== null) {
+        var entry = personalityEntry(picked)
+        if (entry && entry.preset) {
+          applyExpressionPatch(selections, entry.preset.selections)
+          presetLabel = entry.label || entry.id
+        }
+      }
     }
     state.ui.profileDirty = true
     
     if (!multi && axis !== 'traits' && ['relation', 'stance', 'voice', 'accent'].indexOf(axis) < 0) state.ui.profilePicker = ''
-    setNotice('persona-profile', '选择已改，点「保存档案」生效')
+    setNotice('persona-profile', presetLabel === '' ? '选择已改，点「保存档案」生效' : '已选「' + presetLabel + '」，表达层一起填好；点「保存档案」生效')
     renderProfile()
   }
 
@@ -3779,17 +3796,8 @@
     return typeof value === 'string' && value !== '' ? [value] : []
   }
 
-  function applyStyleRecipe(id) {
-    if (!state.ui.profileDraft) return
-    var recipes = (state.ui.profileCatalog && state.ui.profileCatalog.styleRecipes) || []
-    var recipe = null
-    for (var index = 0; index < recipes.length; index += 1) {
-      if (recipes[index].id === id) recipe = recipes[index]
-    }
-    if (!recipe) return
-    var selections = cloneSelections(state.ui.profileDraft.selections)
-    var patch = recipe.selections || {}
-    Object.keys(patch).forEach(function (key) {
+  function applyExpressionPatch(selections, patch) {
+    Object.keys(patch || {}).forEach(function (key) {
       if (key !== 'typing') {
         selections[key] = patch[key]
         return
@@ -3798,11 +3806,6 @@
       typing.particle = particleList(patch.typing && patch.typing.particle)
       selections.typing = typing
     })
-    state.ui.profileDraft.selections = selections
-    state.ui.profileDirty = true
-    state.ui.profilePicker = ''
-    setNotice('persona-profile', '已套用「' + (recipe.label || recipe.id) + '」的表达层，点「保存档案」生效')
-    renderProfile()
   }
 
   function saveReplySettings(patch) {
@@ -4594,8 +4597,6 @@
         setSelection(axis, value, multi)
       } else if (action === 'pick-typing') {
         setTyping(button.getAttribute('data-key') || '', value)
-      } else if (action === 'style-apply') {
-        applyStyleRecipe(value)
       } else if (action === 'reply-mode') {
         saveReplySettings({ mode: value })
       } else if (action === 'reply-owner') {
@@ -5136,6 +5137,7 @@
   var api = {
     state: state,
     profileBody: profileBody,
+    applyExpressionPatch: applyExpressionPatch,
     toggleWithinLimit: toggleWithinLimit,
     restoreBody: restoreBody,
     traceSummary: traceSummary,

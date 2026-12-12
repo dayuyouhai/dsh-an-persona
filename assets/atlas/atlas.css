@@ -287,7 +287,7 @@ dialog#updateNotesDialog[open]{animation:updateNotesIn .22s var(--ease)}
   font-size:calc(10px * var(--ui-font-scale));color:var(--text-3)}
 .pf-reply-extra{display:grid;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--hairline-soft)}
 .pf-reply-extra .field-hint{margin-top:4px}
-.pf-style-pop .pf-opt-hint,.pf-reply-pop .pf-opt-hint{white-space:normal}
+.pf-reply-pop .pf-opt-hint{white-space:normal}
 .pf-clear{padding:0;border:0;background:none;color:var(--text-3);font-size:calc(10px * var(--ui-font-scale));cursor:pointer}
 .pf-clear:hover{color:var(--danger)}
 .pf-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;max-height:620px;overflow:auto;scrollbar-width:thin;

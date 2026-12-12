@@ -1492,7 +1492,7 @@
 
   function optionHint(axis, entry) {
     if (axis === 'identity') return (entry.samples && entry.samples[0]) || entry.summary || ''
-    if (axis === 'personality') return (entry.samples && entry.samples[0]) || entry.motive || ''
+    if (axis === 'personality') return (entry.preset && entry.preset.summary) || (entry.samples && entry.samples[0]) || entry.motive || ''
     if (axis === 'traits') return entry.behavior || ''
     if (axis === 'voice') return (entry.samples && entry.samples[0]) || entry.register || ''
     if (axis === 'accent') return (entry.samples && entry.samples[0]) || entry.sound || ''
@@ -1580,15 +1580,13 @@
         if (chosen.indexOf(entry.id) >= 0) chosenFamilies[entry.family] = true
       })
     }
-    
-    var styleRecipes = axis === 'personality' ? ((catalog && catalog.styleRecipes) || []) : []
     var chips = picked.length > 0
       ? picked.map(function (entry) {
         return '<span class="pf-chip">' + esc(entry.label || entry.id) + '</span>'
       }).join('')
       : '<span class="pf-empty">未选</span>'
     var popHead = axis === 'traits' ? '八根轴各选一档'
-      : axis === 'personality' ? '第一反应单选；风格套用会一起填表达层'
+      : axis === 'personality' ? '第一反应单选；有些项会一起填说话 / 腔调 / 打字'
       : multi ? (limit > 0 ? '可多选 · 最多 ' + limit + ' 条' : '可多选') : '选一个'
     var footCount = axis === 'traits' ? '已选 ' + picked.length + '/8 根轴'
       : multi ? '已选 ' + picked.length + (limit > 0 ? '/' + limit : '') + ' 条' : (picked.length > 0 ? '已选 ' + esc(picked[0].label) : '还没选')
@@ -1607,17 +1605,6 @@
         html += '<p class="pf-loading">目录读取中…</p>'
       } else {
         html += '<div class="pf-opts">'
-        if (styleRecipes.length > 0) {
-          html += '<div class="pf-opts-title">风格套用<span>只填表达层，不改角色 / 关系 / 底线 / 雷点</span></div>' +
-            styleRecipes.map(function (recipe) {
-              return '<button class="pf-opt" type="button" role="option" aria-selected="false"' +
-                ' data-settings-action="style-apply" data-value="' + esc(recipe.id) + '">' +
-                '<span class="pf-mark" aria-hidden="true">↳</span>' +
-                '<span class="pf-opt-label">' + esc(recipe.label || recipe.id) + '</span>' +
-                '<span class="pf-opt-hint">' + esc(recipe.summary || '') + '</span></button>'
-            }).join('') +
-            '<div class="pf-opts-title">第一反应</div>'
-        }
         orderedGroups(catalog, axis, rows).forEach(function (groupKey) {
           var meta = groupMeta(catalog, axis, groupKey)
           if (groupKey !== '') {

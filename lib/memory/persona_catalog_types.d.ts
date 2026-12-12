@@ -37,6 +37,7 @@ export interface PersonalityEntry {
     compatibleIdentities: string[];
     incompatibleTraits: string[];
     bridge: string;
+    preset?: PersonalityPreset;
 }
 export interface TraitEntry {
     id: string;
@@ -76,14 +77,11 @@ export interface TypingEntry {
     example: string;
     antiPattern: string;
 }
-export interface StyleRecipe {
-    id: string;
-    label: string;
+export interface PersonalityPreset {
     summary: string;
     note: string;
     suggestedReply?: 'always' | 'mood';
     selections: {
-        personality?: string | null;
         voice?: string | null;
         accent?: string | null;
         stance?: string | null;
@@ -260,7 +258,6 @@ export interface PersonaCatalog {
     quirks: QuirkEntry[];
     typing: TypingEntry[];
     typingGroups: TypingGroup[];
-    styleRecipes: StyleRecipe[];
     expressionBank: ExpressionBank;
     blind: BlindEntry[];
     relation: RelationEntry[];
