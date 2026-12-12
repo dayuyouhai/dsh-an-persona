@@ -32,6 +32,7 @@ export interface ControlRuntimeDeps {
         run: () => void;
         compact?: () => void;
     };
+    vectors?: OpsModuleDeps['vectors'];
     dataDir: string;
     backupSettings: OpsModuleDeps['backupSettings'];
     db?: OpsModuleDeps['db'];

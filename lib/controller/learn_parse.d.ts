@@ -1,9 +1,10 @@
-import type { KnowledgeDraft } from '../core/learn.js';
+import type { KnowledgeDraft, LearnSkipKind } from '../core/learn.js';
 export type DistillParse = {
     kind: 'keep';
     draft: KnowledgeDraft;
 } | {
     kind: 'skip';
+    skipKind: LearnSkipKind;
     why: string;
 } | {
     kind: 'bad';

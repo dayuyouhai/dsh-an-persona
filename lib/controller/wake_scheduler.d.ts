@@ -7,7 +7,6 @@ export interface WakeTrace {
 }
 export interface WakeDeps {
     enabled: () => boolean;
-    wakeEnabled?: () => boolean;
     idleMinutes: () => number;
     lastTalkAt: () => string | undefined;
     hasWork: (lastTalkAt: string) => boolean;

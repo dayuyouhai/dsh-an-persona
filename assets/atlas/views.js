@@ -220,7 +220,7 @@
     if (value.indexOf('manual:preset:') === 0) return '切换预设'
     if (value.indexOf('manual:set:') === 0) return '改了一栏'
     if (value.indexOf('manual:profile') === 0) return '手动改档案'
-    if (value.indexOf('manual:mode') === 0) return '改发言模式'
+    if (value.indexOf('manual:mode') === 0) return '改行为设置'
     return value === '' ? '—' : value
   }
 
@@ -424,7 +424,7 @@
       (Array.isArray(catalog.failures) && catalog.failures.length ? '<p class="field-hint">部分目录读取失败：' + esc(catalog.failures.map(function (f) { return f.name || f.id }).join('、')) + '</p>' : '') +
       '<div class="model-search-sep" role="separator" aria-hidden="true"></div>' +
       '<div class="group-name">搜索</div>' +
-      field('指定搜索模型', '', '<select class="form-input" data-settings-select="model-search">' + searchOptions + '</select>') +
+      field('指定搜索模型', '联网检索与搜索学习的选题、蒸馏共用这个模型', '<select class="form-input" data-settings-select="model-search">' + searchOptions + '</select>') +
       noticeBlock(notices, 'general-model')
   }
 
@@ -687,27 +687,22 @@
 
   function wakeSpeakHint(wake) {
     var data = wake || {}
-    if (data.speak !== true) return '关着：' + selfRef() + '只在整理时回想，不会主动开口。'
-    return '开着：每次醒来会按普通轮看最近聊天，决定说不说。'
+    if (data.enabled !== true) return '关着：' + selfRef() + '不再主动分享，但还会自己想事；到点提醒不受影响。'
+    return '开着：' + selfRef() + '有时候会想起一件事，想跟你说；说不说、说哪件，由' + selfRef() + '自己定。'
   }
 
   
   function behaviorHtml(wake, notices) {
     var data = wake || {}
-    return '<h3>' + selfRef() + '的行为</h3><p>静默一段时间后' + selfRef() + '会醒：先整理，再想想手上的事，最后决定要不要说。这里只管' + selfRef() + '自己发起的部分——回你的话与待办提醒不归它管。</p>' +
+    return '<h3>' + selfRef() + '的行为</h3><p>静默一段时间后' + selfRef() + '会醒：先处理手上的生活，再看一眼心里的事。这里只管' + selfRef() + '自己发起的部分——回你的话与到点提醒不归它管。</p>' +
       '<div class="wake-cols"><div class="wake-col">' +
       '<div class="group-name">什么时候醒</div>' +
-      toggleInput('enabled', '自动运行', data.enabled === true, '关掉 = 不整理记忆、不联想、也不主动开口') +
-      field('静默多久后醒一次', '过了这个时间才整理、联想、考虑开口；也是两次唤醒尝试的最小间隔', numberInput('wake:idleMinutes', '静默多久后醒一次', num(data.idleMinutes, 30), 5, 720, '分钟')) +
+      field('静默多久后醒一次', '过了这个时间才处理生活、摆候选页、自己想；也是两次唤醒尝试的最小间隔', numberInput('wake:idleMinutes', '静默多久后醒一次', num(data.idleMinutes, 30), 5, 720, '分钟')) +
       '</div><div class="wake-col">' +
       '<div class="group-name">说与想</div>' +
-      toggleInput('speak', '主动说话', data.speak === true, '每次醒来先接一条念头；顺着想完，再由 claim 判说不说') +
+      toggleInput('enabled', '主动说话', data.enabled === true, '她有时候会想起一件事，想跟你说；说不说、说哪件，由她自己定。关掉后她不再主动分享，但还会自己想事；到点提醒不受影响。') +
       '<div class="field-hint" id="wakeSpeakHint">' + esc(wakeSpeakHint(data)) + '</div>' +
-      toggleInput('imagine', '天马行空', data.imagine === true, '有念头时先掷「念头转想象」，没念头时才从旧念头里抽两条；都只进脑子，不开口') +
-      '<div class="field-pair">' +
-      field('想象概率', '没有念头可接时，从旧念头里自由联想的概率', numberInput('wake:imagineRate', '想象概率', num(data.imagineRate, 10), 0, 50, '%')) +
-      field('念头唤醒时，天马行空的概率', '这一轮本来要顺着一条念头想，先岔出去想象的概率', numberInput('wake:mindImagineRate', '念头唤醒时，天马行空的概率', num(data.mindImagineRate, 10), 0, 50, '%')) +
-      '</div>' +
+      toggleInput('imagine', '天马行空', data.imagine === true, '她闲下来会自己乱想，只记在心里，不跟你说。关掉后不再自己展开联想。') +
       '</div></div>' +
       noticeBlock(notices, 'general-wake')
   }
@@ -1895,7 +1890,7 @@
     var page = Math.min(Math.max(0, Math.floor(num(ui.timelinePage))), pages - 1)
     var rowsHtml = items.slice(page * PAGE, page * PAGE + PAGE).map(function (it) { return it.html }).join('')
     var pager = pagerHtml('timeline-page', page, pages, items.length, '条')
-    return '<h3>人格变化时间线</h3><p>设定是人改的、能整版回档（档案 + 五栏 + 发言模式一起回退）；' + selfRef() + '自己长出来的性格走另一条线，见右边。</p>' +
+    return '<h3>人格变化时间线</h3><p>设定是人改的、能整版回档（档案 + 五栏 + 行为开关一起回退）；' + selfRef() + '自己长出来的性格走另一条线，见右边。</p>' +
       noticeBlock(notices, 'persona-timeline') +
       (items.length === 0
         ? '<div class="list-row" style="cursor:default">还没有变化记录。</div>'
@@ -2964,6 +2959,7 @@
         return String(link.title || '') + ' ' + String(link.url || '')
       }).join('；')
       return '搜索：' + String(source.keyword || source.name || '') + '（' + links.length + ' 条来源' +
+        (links.length === 0 ? '，待核实' : '') +
         (listed ? '：' + listed + (links.length > 4 ? '…' : '') : '') + '）'
     }
     if (source.kind === 'local') return '本地文件：' + String(source.path || source.name || '')
@@ -2986,6 +2982,7 @@
         }).join('') + '</span>'
       : ''
     var badge = item.kind === 'digest' ? '<span class="learn-tag on">主题整理</span>' : ''
+    if (item.sourceMissing === true) badge += '<span class="learn-tag on">0源待核实</span>'
     var topicLine = (item.seriesLabel || item.topicLabel)
       ? '<div class="learn-topic-line">' + esc([item.seriesLabel, item.topicLabel].filter(Boolean).join(' / ')) + '</div>'
       : ''
@@ -3008,8 +3005,18 @@
 
   function learnTopicsHtml(autoStatus) {
     var topics = Array.isArray(autoStatus && autoStatus.topics) ? autoStatus.topics : []
-    var statusLabels = { active: '进行中', parked: '暂停', closed: '已收口' }
-    var stopLabels = { depth: '到深度预算', stalled: '连续空页', series: '系列到预算', done: '已收口', migrated: '旧茶线迁移', quota: '领域配额' }
+    var statusLabels = { active: '进行中', parked: '等待恢复', closed: '已归档' }
+    var stopLabels = {
+      depth: '到深度预算', stalled: '连续空页（旧）', series: '系列到预算', done: '已收口',
+      migrated: '旧茶线迁移', quota: '领域配额', source: '搜索源故障', saturated: '没有新事实',
+      unsearchable: '搜不到可用来源'
+    }
+    var sourceDown = !!(autoStatus && autoStatus.sourceState === 'down')
+    var sourceBanner = sourceDown
+      ? '<p class="field-hint">搜索源故障：题目保持不动，' +
+        (autoStatus.sourceProbeAt ? '约 ' + fmtDateTime(autoStatus.sourceProbeAt) + ' 再探' : '等待下一次探针') +
+        (autoStatus.sourceError ? '（' + esc(String(autoStatus.sourceError)) + '）' : '') + '。</p>'
+      : ''
     var rows = topics.slice(0, 8).map(function (topic) {
       var open = Array.isArray(topic.openQuestions) ? topic.openQuestions.slice(0, 2) : []
       return '<div class="learn-topic">' +
@@ -3017,7 +3024,8 @@
         tag(statusLabels[topic.status] || topic.status || '') +
         tag((topic.seriesLabel || '') + ' · ' + (topic.domain || '')) +
         tag(num(topic.depth) + '/' + num(topic.depthBudget) + ' 轮') +
-        (num(topic.stalled) > 0 ? tag('空页 ' + num(topic.stalled) + ' 次') : '') +
+        (num(topic.stalled) > 0 ? tag('无新事实 ' + num(topic.stalled) + ' 次') : '') +
+        (num(topic.sourceMisses) > 0 ? tag('0 源 ' + num(topic.sourceMisses) + ' 次') : '') +
         (topic.stopReason ? tag('停因：' + (stopLabels[topic.stopReason] || topic.stopReason)) : '') +
         '</div>' +
         '<div class="field-hint">' + esc(topic.question || '') + '</div>' +
@@ -3025,7 +3033,8 @@
         '</div>'
     }).join('')
     return '<div class="box learn-overview-box"><h3>学习主题</h3>' +
-      '<p>' + selfRef() + '手上的主题板：active 最多 3 个，按最久没碰的轮换；到预算或连续两次空页就收口整理，不删原始条。</p>' +
+      '<p>' + selfRef() + '手上的主题板：active 最多 3 个，按最久没碰的轮换；有来源但连续两次没有新事实才归档，0 源只换问法、不扣题；搜索源故障时题目保持不动，源恢复后自动放回。</p>' +
+      sourceBanner +
       (rows === ''
         ? '<div class="field-hint">还没有主题板记录；开始自主学习后，' + selfRef() + '手上的题会显示在这里。</div>'
         : '<div class="learn-topics">' + rows + '</div>') +
@@ -3057,6 +3066,9 @@
         : autoStatus.lastKeyword ? tag('上次搜的关键字：' + autoStatus.lastKeyword) : '') +
       (autoStatus.lastTopicLabel ? tag('上次推进的主题：' + autoStatus.lastTopicLabel) : '') +
       (autoStatus.lastModel ? tag('上次模型：' + autoStatus.lastModel) : '') +
+      (autoStatus.sourceState === 'down'
+        ? tag('搜索源：故障' + (autoStatus.sourceProbeAt ? '，' + fmtDateTime(autoStatus.sourceProbeAt) + ' 再探' : ''))
+        : '') +
       (autoStatus.lastError ? tag('自主学习最近失败：' + String(autoStatus.lastError)) : '')
     var topicBoard = learnTopicsHtml(autoStatus)
     var mergeLabels = { keep: '自动合并' }

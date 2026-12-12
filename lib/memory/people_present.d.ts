@@ -1,11 +1,16 @@
 import type { PeopleCard } from './people.js';
+export declare function currentTermsOf(card: PeopleCard, preferred?: string): {
+    current?: string;
+    selfCurrent?: string;
+};
 export interface PersonLines {
     identity: string[];
     volatile: string[];
 }
 export interface PersonPresentOptions {
     speaking?: boolean;
-    preferred?: string;
+    current?: string;
+    selfCurrent?: string;
     displayName?: string;
     focus?: string;
 }

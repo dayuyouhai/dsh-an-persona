@@ -8,6 +8,7 @@ export interface VectorDrainResult {
     failed: number;
     pending: number;
     dead: number;
+    error?: string;
 }
 export interface VectorOutbox {
     enqueue(changes: VectorChange[]): void;

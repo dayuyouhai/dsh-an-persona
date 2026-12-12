@@ -4,10 +4,11 @@ import { type ModelSelectionLike } from './model_timeout.js';
 import type { PersonaSource } from '../kernel/contracts/persona.js';
 import { type BlockTrace, type PromptBlock } from './prompt_blocks.js';
 import { type WirePrompt } from './prompt_compiler.js';
-import { INFER_PURPOSES, type InferPurposeId } from './purposes.js';
+import { INFER_PURPOSES, type InferModelRole, type InferPurposeId } from './purposes.js';
 import { type ModelSlot } from './slot.js';
 export interface InferRequest {
     purpose: InferPurposeId;
+    model?: InferModelRole;
     scope?: string;
     systemBlocks: readonly PromptBlock[];
     blocks?: readonly PromptBlock[];

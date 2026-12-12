@@ -1,6 +1,5 @@
-import { type CommitmentIntent, type ExperienceWrite, type IdentityClaim, type LearnIntent, type LookupIntent, type MindCandidate, type RemindIntent, type Speakable } from './contract.js';
+import { type CommitmentIntent, type ExperienceWrite, type IdentityClaim, type LearnIntent, type LookupIntent, type MindCandidate, type RemindIntent } from './contract.js';
 import type { LifePatch } from '../core/life_state.js';
-import type { Claim } from './claim.js';
 import type { CallIntent } from './call_intent.js';
 import type { TriageIntent } from '../core/life_triage.js';
 export interface ParsedAction {
@@ -10,8 +9,7 @@ export interface ParsedAction {
     experience?: ExperienceWrite;
     mind?: MindCandidate;
     mark?: string;
-    speakable?: Speakable;
-    claim?: Claim;
+    source?: string;
     identity?: IdentityClaim;
     lookup?: LookupIntent;
     learn?: LearnIntent;

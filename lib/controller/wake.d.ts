@@ -1,8 +1,13 @@
 import type { WakeSettings } from '../config/schema.js';
+import type { KnowledgeEntry } from '../core/learn.js';
 import type { FeedInput, PipelineResult } from './pipeline_types.js';
 import type { WakeScheduler, WakeTrace } from './wake_scheduler.js';
+import { type SpeakUrgeInput } from './share_urge.js';
 import type { LifeRuntime } from './life_triage_runtime.js';
-import type { WakeThought } from './mind_service.js';
+import type { EventRecord } from '../memory/events.js';
+import type { Ledger } from '../memory/db/ledger.js';
+import type { MindEntry } from '../memory/mind.js';
+import type { TodoRef } from '../memory/people_todo.js';
 export interface WakeDelivery {
     ok: boolean;
     source?: string;
@@ -18,24 +23,17 @@ export interface WakeHostDeps {
     hasUserTalkAfter: (at: string) => boolean;
     watermarkAt: () => string;
     life?: LifeRuntime;
-    lastScene?: () => {
-        his?: string;
-        mine?: string;
-        at?: string;
-    } | undefined;
-    nextThought?: () => WakeThought | undefined;
     imagineSeeds?: () => {
         a: string;
         b?: string;
     } | undefined;
     random?: () => number;
-    remember: (entry: {
-        text: string;
-        why: string;
-        weight?: number;
-        basedOn?: string[];
-    }) => void;
-    markThreadSpoken?: (id: string) => void;
+    todos: () => ReadonlyArray<TodoRef>;
+    events: () => ReadonlyArray<EventRecord>;
+    mindEntries: () => ReadonlyArray<MindEntry>;
+    learnEntries: () => ReadonlyArray<KnowledgeEntry>;
+    urge: () => Omit<SpeakUrgeInput, 'hasPending'>;
+    ledger: Ledger;
     feed: (input: FeedInput) => Promise<PipelineResult>;
     dueReminders: () => ReadonlyArray<{
         id: string;
@@ -60,13 +58,16 @@ export declare function runDebugWake(input: {
         why: string;
         weight?: number;
     };
-    wakeEntry?: FeedInput['wakeEntry'];
-    wakeAnchor?: FeedInput['wakeAnchor'];
     feed: WakeHostDeps['feed'];
     append: WakeHostDeps['append'];
     deliver?: WakeHostDeps['deliver'];
     markThreadSpoken?: (id: string) => void;
-    remember?: WakeHostDeps['remember'];
+    remember?: (entry: {
+        text: string;
+        why: string;
+        weight?: number;
+        basedOn?: string[];
+    }) => void;
 }): Promise<{
     spoke: boolean;
     segments: string[];

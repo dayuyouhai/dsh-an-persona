@@ -5,11 +5,9 @@ import type { OwnWordReport } from '../memory/own_words.js';
 export type { LookupScopeName } from '../memory/lookup_kernel.js';
 import { type CallIntent } from './call_intent.js';
 import type { TriageIntent } from '../core/life_triage.js';
-import { type Claim } from './claim.js';
 import type { SelfStats } from '../memory/self_stats.js';
 import type { SessionLearnItem } from '../memory/session_learn.js';
 export type ActionKind = 'silent' | 'speak' | 'lookup' | 'call';
-export type Speakable = 'yes' | 'needs-bridge' | 'no';
 export interface LookupIntent {
     query: string;
     scope: LookupScopeName;
@@ -49,8 +47,7 @@ export interface ReasonedOutput {
     experience?: ExperienceWrite;
     mind?: MindCandidate;
     mark?: string;
-    speakable?: Speakable;
-    claim?: Claim;
+    source?: string;
     lookup?: LookupIntent;
     used?: string[];
     learn?: LearnIntent;
@@ -95,6 +92,7 @@ export interface ReasonInput {
     state: string;
     trigger?: string;
     inner?: boolean;
+    shareSources?: string[];
     triage?: boolean;
     scope?: string;
     from?: string;

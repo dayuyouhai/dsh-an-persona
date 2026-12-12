@@ -23,6 +23,7 @@ export interface LearnRuntimeDeps {
     days?: () => string[];
     recentLearn?: () => string[];
     search?: LearnSearchPort;
+    hasSearchModel?: () => boolean;
     ticQueue?: (input: {
         intent: LearnIntent;
         files?: StoredFile[];

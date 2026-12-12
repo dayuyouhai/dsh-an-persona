@@ -1,5 +1,5 @@
 export type LearnTopicStatus = 'active' | 'parked' | 'closed';
-export type LearnTopicStopReason = 'depth' | 'stalled' | 'series' | 'done' | 'migrated' | 'quota';
+export type LearnTopicStopReason = 'depth' | 'stalled' | 'series' | 'done' | 'migrated' | 'quota' | 'source' | 'saturated' | 'unsearchable';
 export interface LearnTopic {
     id: string;
     label: string;
@@ -13,10 +13,13 @@ export interface LearnTopic {
     depthBudget: number;
     openQuestions: string[];
     stalled: number;
+    sourceMisses: number;
+    usedQueries: string[];
     createdAt: string;
     updatedAt: string;
     lastAt?: string;
     stopReason?: LearnTopicStopReason;
+    heldAt?: string;
     digestId?: string;
     digestError?: string;
 }
@@ -54,6 +57,8 @@ export interface LearnTopicView {
     depthBudget: number;
     openQuestions: string[];
     stalled: number;
+    sourceMisses: number;
+    usedQueries: string[];
     stopReason?: LearnTopicStopReason;
 }
 export interface LearnSeriesView {
@@ -70,6 +75,8 @@ export declare const LEARN_TOPIC_POLICY: {
     readonly topicDepth: 10;
     readonly seriesDepth: 24;
     readonly maxStalled: 2;
+    readonly maxSourceMisses: 3;
+    readonly sourceQueryHistory: 5;
     readonly digestEvery: 8;
     readonly quotaWindowMs: number;
     readonly quotaMinRuns: 2;

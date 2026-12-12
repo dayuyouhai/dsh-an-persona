@@ -34,4 +34,4 @@ export interface AutoLearnPlanInput extends AutoLearnPlanContext {
     blockedSeries: string[];
 }
 export declare function parseAutoLearnPlan(raw: string, sources: LearnAutoSource[], fallbackKeyword: string | undefined, allowInvent: boolean, needTopic?: boolean): AutoLearnPlan | undefined;
-export declare function planAutoLearn(infer: InferPort, input: AutoLearnPlanInput): Promise<AutoLearnPlan | undefined>;
+export declare function planAutoLearn(infer: InferPort, input: AutoLearnPlanInput, hasSearchModel?: boolean): Promise<AutoLearnPlan | undefined>;

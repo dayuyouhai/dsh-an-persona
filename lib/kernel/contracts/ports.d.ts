@@ -36,6 +36,15 @@ export interface OpsPort {
         run(): void;
         compact?(): void;
     };
+    vectors?: {
+        pending(): number;
+        drain(limit?: number): Promise<{
+            pending: number;
+            processed: number;
+            dead: number;
+            error?: string;
+        } | undefined>;
+    };
     backup: {
         dueAt(): number | undefined;
         run(): void;

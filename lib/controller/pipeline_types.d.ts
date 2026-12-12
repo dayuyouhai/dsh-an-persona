@@ -25,18 +25,6 @@ import type { TriageIntent } from '../core/life_triage.js';
 import type { LifePatch } from '../core/life_state.js';
 import type { LifeStateApplyContext } from './life_state_runtime.js';
 import type { ReplyDecision } from '../behavior/reply_mood.js';
-export interface WakeEntryRef {
-    id: string;
-    kind: string;
-    text: string;
-    firstAt: string;
-    lastAt?: string;
-}
-export interface WakeAnchor {
-    his?: string;
-    mine?: string;
-    at?: string;
-}
 export interface FeedInput {
     text: string;
     attachments?: PromptAttachment[];
@@ -51,8 +39,7 @@ export interface FeedInput {
     wakeContext?: string[];
     thinkOnly?: 'imagine' | 'triage';
     inner?: boolean;
-    wakeEntry?: WakeEntryRef;
-    wakeAnchor?: WakeAnchor;
+    shareSources?: string[];
 }
 export declare const WAKE_TEXT = "\uFF08\u6211\u81EA\u5DF1\u8D77\u7684\u5934\u3002\uFF09";
 export interface PipelineResult {
@@ -69,6 +56,7 @@ export interface PipelineResult {
     triage?: TriageIntent;
     mindWritten?: boolean;
     mindText?: string;
+    source?: string;
     messages?: number;
     reply?: ReplyDecision;
 }

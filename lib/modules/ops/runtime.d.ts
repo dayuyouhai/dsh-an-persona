@@ -11,6 +11,7 @@ export interface OpsModuleDeps {
     backupSettings: BackupSettingsLike;
     db?: BackupDbLike;
     maintenance: MaintenancePort;
+    vectors?: OpsPort['vectors'];
 }
 export interface OpsModule {
     backup: BackupFacade;

@@ -44,6 +44,12 @@ export declare function addTopic(board: LearnTopicBoard, draft: NewTopicDraft, n
 export declare function topicFromKeyword(keyword: string, now: number): NewTopicDraft | undefined;
 export declare function settleTopic(board: LearnTopicBoard, topicId: string, outcome: TopicOutcome, now: number): TopicSettlement | undefined;
 export declare function parkTopic(board: LearnTopicBoard, topicId: string, reason: LearnTopicStopReason, now: number): LearnTopic | undefined;
+export declare function noteSourceMiss(board: LearnTopicBoard, topicId: string, query: string, now: number): TopicSettlement | undefined;
+export declare function resetSourceMisses(board: LearnTopicBoard, topicId: string): void;
+export declare function reviveParked(board: LearnTopicBoard, now: number, opts: {
+    source: boolean;
+    quota: boolean;
+}): number;
 export declare function markTopicDigest(board: LearnTopicBoard, topicId: string, digestId: string | undefined, error: string | undefined, now: number): void;
 export declare function pruneBoard(board: LearnTopicBoard): void;
 export declare function boardStatus(board: LearnTopicBoard): {

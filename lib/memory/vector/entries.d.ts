@@ -71,6 +71,7 @@ export interface KnowledgeLike {
     seriesId?: string;
     seriesLabel?: string;
     domain?: string;
+    sourceMissing?: boolean;
     source: {
         kind: string;
         name: string;

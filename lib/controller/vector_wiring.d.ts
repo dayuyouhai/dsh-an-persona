@@ -1,6 +1,7 @@
 import { type VectorStatus } from '../memory/vector/embedder.js';
 import { type BuildProgress, type VectorSnapshot } from '../memory/vector/index.js';
 import { type PruneReport, type VectorIndex, type VectorScope } from '../memory/vector/store.js';
+import { type VectorDrainResult } from '../memory/vector/outbox.js';
 import type { VectorOutboxStatus } from '../memory/db/vector_outbox.js';
 import type { DbHandle } from '../memory/db/connect.js';
 import type { Ledger } from '../memory/db/ledger.js';
@@ -59,6 +60,8 @@ export interface VectorWiring {
         reason?: string;
     }>;
     pruneOldIndexes(): Promise<PruneReport>;
+    chunkPending(): number;
+    drainChunk(limit?: number): Promise<VectorDrainResult | undefined>;
 }
 export interface SearchLayer {
     lookup: (request: LookupRequest) => MemoryHit[];

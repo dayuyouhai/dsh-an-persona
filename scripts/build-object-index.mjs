@@ -68,16 +68,18 @@ function buildIndex({ source, out, status, concepts }) {
   if (existsSync(tmp)) rmSync(tmp, { force: true })
   writeStatus(status, { state: 'building', pid: process.pid, startedAt: new Date().toISOString(), source, out })
 
-  const src = new DatabaseSync(source)
-  src.exec('PRAGMA query_only = ON')
-  const dst = new DatabaseSync(tmp)
-  dst.exec('PRAGMA journal_mode = DELETE')
-  dst.exec(DDL)
-  
-  
-  dst.exec('BEGIN')
-
+  let src
+  let dst
   try {
+    src = new DatabaseSync(source)
+    src.exec('PRAGMA query_only = ON')
+    dst = new DatabaseSync(tmp)
+    dst.exec('PRAGMA journal_mode = DELETE')
+    dst.exec(DDL)
+    
+    
+    dst.exec('BEGIN')
+
     const objects = new Map()
     const members = []
     const aliases = []
@@ -415,13 +417,30 @@ function buildIndex({ source, out, status, concepts }) {
     writeStatus(status, { state: 'ready', ...result, builtAt: new Date().toISOString() })
     return result
   } catch (error) {
-    try { dst.exec('ROLLBACK') } catch {  }
-    try { dst.close() } catch {  }
-    try { src.close() } catch {  }
-    rmSync(tmp, { force: true })
+    try { dst?.exec('ROLLBACK') } catch {  }
+    try { dst?.close() } catch {  }
+    try { src?.close() } catch {  }
     writeStatus(status, { state: 'failed', pid: process.pid, at: new Date().toISOString(), error: String(error?.message ?? error) })
     throw error
+  } finally {
+    
+    
+    removeTempDb(tmp)
   }
+}
+
+
+function removeTempDb(path) {
+  const pause = new Int32Array(new SharedArrayBuffer(4))
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      rmSync(path, { force: true })
+      return
+    } catch {
+      Atomics.wait(pause, 0, 0, 50)
+    }
+  }
+  console.error(`warn 构建临时库删不掉，留在 ${path}`)
 }
 function checkIndex(path) {
   const db = new DatabaseSync(path)

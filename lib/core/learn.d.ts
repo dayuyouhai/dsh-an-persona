@@ -37,6 +37,7 @@ export interface KnowledgeEntry {
     mergeBatchId?: string;
     mergedAt?: string;
     mergeNote?: string;
+    sourceMissing?: boolean;
 }
 export interface KnowledgeDraft {
     title: string;
@@ -52,6 +53,7 @@ export interface KnowledgeDraft {
     topicLabel?: string;
     domain?: string;
     sourceRefs?: string[];
+    sourceMissing?: boolean;
 }
 export interface LearnTopicTag {
     topicId: string;
@@ -80,11 +82,17 @@ export interface LearnRequest {
 export type LearnOutcome = {
     ok: true;
     entries: KnowledgeEntry[];
+    skip?: LearnSkip;
 } | {
     ok: false;
     code: string;
     message: string;
 };
+export type LearnSkipKind = 'no-new' | 'low-value' | 'off-topic' | 'no-source' | 'other';
+export interface LearnSkip {
+    kind: LearnSkipKind;
+    why: string;
+}
 export type LearnFolderOutcome = {
     ok: true;
     entries: KnowledgeEntry[];

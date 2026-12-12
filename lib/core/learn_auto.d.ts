@@ -23,6 +23,9 @@ export interface LearnAutoStatus {
     lastError?: string;
     lastTopicId?: string;
     lastTopicLabel?: string;
+    sourceState?: 'ok' | 'down';
+    sourceProbeAt?: string;
+    sourceError?: string;
     topics?: LearnTopicView[];
     series?: LearnSeriesView[];
 }

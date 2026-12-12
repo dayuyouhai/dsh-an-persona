@@ -28,10 +28,8 @@ export declare function resolveSearchSettings(_raw: unknown): SearchSettings;
 export interface WakeSettings {
     enabled: boolean;
     idleMinutes: number;
-    speak: boolean;
     imagine: boolean;
     imagineRate: number;
-    mindImagineRate: number;
     retry: boolean;
     maxRetries: number;
     remindGapMinutes: number;
@@ -48,10 +46,6 @@ export declare const WAKE_NUMBER_LIMITS: {
         readonly max: 720;
     };
     readonly imagineRate: {
-        readonly min: 0;
-        readonly max: 50;
-    };
-    readonly mindImagineRate: {
         readonly min: 0;
         readonly max: 50;
     };

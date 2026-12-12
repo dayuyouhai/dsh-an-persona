@@ -3,7 +3,7 @@ export interface SystemInput {
     platformConnected: boolean;
     actions?: boolean;
     triage?: boolean;
-    claimRequired?: boolean;
+    share?: boolean;
 }
 export declare function assembleSystemBlocks(input: SystemInput): PromptBlock[];
 export declare function systemPurpose(input: SystemInput): 'chat' | 'triage';
