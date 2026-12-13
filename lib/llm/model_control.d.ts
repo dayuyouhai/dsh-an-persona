@@ -6,6 +6,7 @@ export interface ModelControl {
     modelSettings: ModelSettingsStore;
     modelCatalog: () => Promise<ModelCatalogSnapshot>;
     searchModel: () => ModelLock | undefined;
+    searchModelMode: () => 'follow' | 'custom';
     panel: {
         modelSettings: ModelSettingsStore;
         modelCatalog: () => Promise<ModelCatalogSnapshot>;
@@ -14,6 +15,7 @@ export interface ModelControl {
         resolveModelOverride: () => ModelLock | undefined;
         resolveReasoningEffort: (target: ModelLock) => Promise<string | undefined>;
         resolveBrainModelOverride: () => ModelLock | undefined;
+        resolveSearchModelMode: () => 'follow' | 'custom';
         capabilityVersion: () => number;
         resolveLocalModel: (selection: {
             provider?: string;

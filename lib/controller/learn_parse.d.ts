@@ -9,5 +9,10 @@ export type DistillParse = {
 } | {
     kind: 'bad';
     message: string;
+    code?: 'unparseable' | 'unsupported-claim';
 };
-export declare function parseDistilled(raw: string): DistillParse;
+export interface ParseDistilledOptions {
+    requireClaims?: boolean;
+    sourceCount?: number;
+}
+export declare function parseDistilled(raw: string, options?: ParseDistilledOptions): DistillParse;

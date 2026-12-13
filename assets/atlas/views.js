@@ -388,7 +388,6 @@
       var capParts = []
       capParts.push(caps.image === true ? '图片 ✓' : caps.image === false ? '图片 ✕' : '图片 ?')
       capParts.push(caps.file === true ? (caps.fileMode === 'native' ? '文件 ✓' : '文件（文本抽取）') : caps.file === false ? '文件 ✕' : '文件 ?')
-      capParts.push(caps.search === true ? '原生搜索 ✓' : caps.search === false ? '默认模型无原生搜索' : '搜索能力未探到')
       capHint = '<p class="field-hint">当前模型能力：' + esc(capParts.join(' · ')) +
         (caps.checkedAt ? '（探测于 ' + esc(fmtTime(caps.checkedAt)) + '）' : '') + '</p>'
       if (caps.errors && Object.keys(caps.errors).length) {
@@ -424,7 +423,7 @@
       (Array.isArray(catalog.failures) && catalog.failures.length ? '<p class="field-hint">部分目录读取失败：' + esc(catalog.failures.map(function (f) { return f.name || f.id }).join('、')) + '</p>' : '') +
       '<div class="model-search-sep" role="separator" aria-hidden="true"></div>' +
       '<div class="group-name">搜索</div>' +
-      field('指定搜索模型', '联网检索与搜索学习的选题、蒸馏共用这个模型', '<select class="form-input" data-settings-select="model-search">' + searchOptions + '</select>') +
+      field('指定搜索模型', '联网检索与搜索学习的选题、蒸馏共用这个模型；能力以真实检索为准，不接宿主搜索', '<select class="form-input" data-settings-select="model-search">' + searchOptions + '</select>') +
       noticeBlock(notices, 'general-model')
   }
 
@@ -3001,7 +3000,7 @@
     var sourceDown = !!(autoStatus && autoStatus.sourceState === 'down')
     var sourceBanner = sourceDown
       ? '<p class="field-hint">搜索源故障：题目保持不动，' +
-        (autoStatus.sourceProbeAt ? '约 ' + fmtDateTime(autoStatus.sourceProbeAt) + ' 再探' : '等待下一次探针') +
+        (autoStatus.sourceRetryAt ? '约 ' + fmtDateTime(autoStatus.sourceRetryAt) + ' 再试' : '等待下一次真实运行') +
         (autoStatus.sourceError ? '（' + esc(String(autoStatus.sourceError)) + '）' : '') + '。</p>'
       : ''
     var rows = topics.slice(0, 8).map(function (topic) {
@@ -3054,7 +3053,7 @@
       (autoStatus.lastTopicLabel ? tag('上次推进的主题：' + autoStatus.lastTopicLabel) : '') +
       (autoStatus.lastModel ? tag('上次模型：' + autoStatus.lastModel) : '') +
       (autoStatus.sourceState === 'down'
-        ? tag('搜索源：故障' + (autoStatus.sourceProbeAt ? '，' + fmtDateTime(autoStatus.sourceProbeAt) + ' 再探' : ''))
+        ? tag('搜索源：故障' + (autoStatus.sourceRetryAt ? '，' + fmtDateTime(autoStatus.sourceRetryAt) + ' 再试' : ''))
         : '') +
       (autoStatus.lastError ? tag('自主学习最近失败：' + String(autoStatus.lastError)) : '')
     var topicBoard = learnTopicsHtml(autoStatus)

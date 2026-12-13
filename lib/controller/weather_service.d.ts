@@ -2,7 +2,7 @@ import type { WeatherSettings } from '../config/weather.js';
 import type { EventBus } from '../core/event_bus.js';
 import type { PluginContext } from '../core/types.js';
 import type { WeatherStore } from '../memory/weather.js';
-import { type LearnSearchPort } from './learn_search.js';
+import type { LearnSearchPort } from './learn_search.js';
 import type { OfficialWeatherSource } from './weather_official.js';
 export { createOfficialWeatherSource } from './weather_official.js';
 export type WeatherCacheState = 'fresh' | 'missing' | 'expired' | 'location' | 'source';

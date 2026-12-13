@@ -79,14 +79,18 @@ export interface LearnRequest {
     target?: 'knowledge' | 'tic';
     voice?: string;
 }
+export type LearnSourceFailureKind = 'miss' | 'unavailable' | 'config' | 'contract';
 export type LearnOutcome = {
     ok: true;
     entries: KnowledgeEntry[];
     skip?: LearnSkip;
+    searchModel?: string;
 } | {
     ok: false;
     code: string;
     message: string;
+    sourceKind?: LearnSourceFailureKind;
+    searchModel?: string;
 };
 export type LearnSkipKind = 'no-new' | 'low-value' | 'off-topic' | 'no-source' | 'other';
 export interface LearnSkip {
@@ -138,6 +142,7 @@ export declare const LEARN_ERROR: {
     readonly noCaption: "no-caption";
     readonly nothingToKeep: "nothing-to-keep";
     readonly unparseable: "unparseable";
+    readonly unsupportedClaim: "unsupported-claim";
     readonly storeUnavailable: "store-unavailable";
     readonly busy: "busy";
     readonly ticDisabled: "tic-disabled";

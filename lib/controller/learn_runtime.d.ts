@@ -1,4 +1,4 @@
-import type { KnowledgeSource, LearnApi, LearnRequest } from '../core/learn.js';
+import type { KnowledgeSource, LearnApi, LearnRequest, LearnSourceFailureKind } from '../core/learn.js';
 import type { LearnIntent } from '../llm/contract.js';
 import type { FileStore, StoredFile } from '../memory/attachment_files.js';
 import type { KnowledgeStore } from '../memory/knowledge.js';
@@ -36,15 +36,18 @@ export interface LearnRuntimeDeps {
 }
 interface Material extends LearnMaterialView {
     source: KnowledgeSource;
+    searchModel?: string;
     persist?: () => Promise<StoredFile>;
+}
+interface MaterialError {
+    error: string;
+    message: string;
+    sourceKind?: LearnSourceFailureKind;
 }
 export type { Material };
 export declare const EMPTY_LEARN_API: LearnApi;
 export type MaterialRequest = LearnRequest & {
     files?: StoredFile[];
 };
-export declare function resolveMaterials(deps: Pick<LearnRuntimeDeps, 'files' | 'search'>, input: MaterialRequest): Promise<Material[] | {
-    error: string;
-    message: string;
-}>;
+export declare function resolveMaterials(deps: Pick<LearnRuntimeDeps, 'files' | 'search'>, input: MaterialRequest): Promise<Material[] | MaterialError>;
 export declare function createLearnRuntime(deps: LearnRuntimeDeps): LearnRuntime;

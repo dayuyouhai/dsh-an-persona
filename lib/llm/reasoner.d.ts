@@ -32,6 +32,7 @@ export interface ReasonerHostDeps {
         provider?: string;
         model?: string;
     } | undefined;
+    resolveSearchModelMode?: () => 'follow' | 'custom';
     capabilityVersion?: () => number;
     resolveModelOverride?: () => {
         provider?: string;

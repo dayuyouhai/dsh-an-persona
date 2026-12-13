@@ -1941,11 +1941,12 @@
     var labels = {
       'bad-url': '地址不是合法的 http/https 网页',
       'fetch-failed': '抓取失败：网页打不开或返回了错误',
-      'empty-page': '页面正文抓不到（可能要登录，或正文是脚本渲染的）',
+      'empty-page': '没有可读正文或可核验的搜索来源',
       'no-model': '没有可用的模型，蒸馏不了',
       unparseable: '模型的输出没能解析成一条学问',
+      'unsupported-claim': '模型给出的事实没有来源编号，已拒绝入库',
       'no-text': '没有可学的正文',
-      'no-search': '宿主没有提供联网搜索',
+      'no-search': '没有可用的搜索口（先在通用页指定搜索模型）',
       'search-failed': '搜索失败，稍后可以再试一次',
       'no-source': '还没有开搜索或文件夹学习',
       'bad-folder': '文件夹读不了，或还没选',
@@ -1956,7 +1957,7 @@
     }
     var message = data && data.error && data.error.message
     
-    if ((code === 'search-failed' || code === 'bad-folder') && message) return String(message)
+    if ((code === 'search-failed' || code === 'bad-folder' || code === 'empty-page') && message) return String(message)
     return labels[code] || code || (message ? String(message) : '未知错误')
   }
 

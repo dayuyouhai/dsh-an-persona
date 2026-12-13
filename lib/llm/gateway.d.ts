@@ -95,6 +95,7 @@ export interface InferGatewayDeps {
         brain: () => ModelSelectionLike | undefined;
         search: () => ModelSelectionLike | undefined;
         vision: () => ModelSelectionLike | undefined;
+        searchMode?: () => 'follow' | 'custom';
     };
     resolveReasoningEffort?: (model: {
         provider: string;
