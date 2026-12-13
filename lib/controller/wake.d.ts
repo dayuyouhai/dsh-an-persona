@@ -2,7 +2,7 @@ import type { WakeSettings } from '../config/schema.js';
 import type { KnowledgeEntry } from '../core/learn.js';
 import type { FeedInput, PipelineResult } from './pipeline_types.js';
 import type { WakeScheduler, WakeTrace } from './wake_scheduler.js';
-import { type SpeakUrgeInput } from './share_urge.js';
+import { buildImagineScene, type MomentBoardRow, type MomentFacts } from './wake_scene.js';
 import type { LifeRuntime } from './life_triage_runtime.js';
 import type { EventRecord } from '../memory/events.js';
 import type { Ledger } from '../memory/db/ledger.js';
@@ -20,20 +20,21 @@ export interface WakeHostDeps {
     lastWakeAt: () => string | undefined;
     markWake: (at: string) => void;
     lastTalkAt: () => string | undefined;
-    hasUserTalkAfter: (at: string) => boolean;
-    watermarkAt: () => string;
     life?: LifeRuntime;
     imagineSeeds?: () => {
         a: string;
         b?: string;
     } | undefined;
-    random?: () => number;
     todos: () => ReadonlyArray<TodoRef>;
     events: () => ReadonlyArray<EventRecord>;
     mindEntries: () => ReadonlyArray<MindEntry>;
     learnEntries: () => ReadonlyArray<KnowledgeEntry>;
-    urge: () => Omit<SpeakUrgeInput, 'hasPending'>;
     ledger: Ledger;
+    momentFacts?: () => Pick<MomentFacts, 'lastEntry' | 'lastUser'> & {
+        repliedSinceLastSpoke?: (lastSpokeAt: string) => boolean;
+    };
+    mood?: () => string[];
+    board?: () => ReadonlyArray<MomentBoardRow>;
     feed: (input: FeedInput) => Promise<PipelineResult>;
     dueReminders: () => ReadonlyArray<{
         id: string;
@@ -73,3 +74,4 @@ export declare function runDebugWake(input: {
     segments: string[];
     why?: string;
 }>;
+export { buildImagineScene };

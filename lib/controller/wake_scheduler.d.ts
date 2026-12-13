@@ -9,10 +9,9 @@ export interface WakeDeps {
     enabled: () => boolean;
     idleMinutes: () => number;
     lastTalkAt: () => string | undefined;
-    hasWork: (lastTalkAt: string) => boolean;
+    hasWork: (lastTalkAt?: string) => boolean;
     retry: () => boolean;
     maxRetries: () => number;
-    watermarkAt: () => string;
     run: (context: {
         quietMs: number;
         kind?: 'check' | 'remind';
@@ -36,4 +35,3 @@ export interface WakeScheduler {
 }
 export declare function toDebugEntry(entry: WakeTrace): DebugEntry | undefined;
 export declare function createWakeScheduler(deps: WakeDeps): WakeScheduler;
-export declare function inSpeakCooldown(lastWakeAt: string | undefined, nowMs: number, intervalMinutes: number): boolean;

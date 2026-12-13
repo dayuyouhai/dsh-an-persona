@@ -92,7 +92,7 @@ export interface ReasonInput {
     state: string;
     trigger?: string;
     inner?: boolean;
-    shareSources?: string[];
+    momentSources?: string[];
     triage?: boolean;
     scope?: string;
     from?: string;

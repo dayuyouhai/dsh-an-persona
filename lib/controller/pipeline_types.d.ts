@@ -39,7 +39,13 @@ export interface FeedInput {
     wakeContext?: string[];
     thinkOnly?: 'imagine' | 'triage';
     inner?: boolean;
-    shareSources?: string[];
+    momentSources?: string[];
+    factSources?: ReadonlyArray<{
+        id: string;
+        text: string;
+    }>;
+    factEvidence?: string[];
+    allowMind?: boolean;
 }
 export declare const WAKE_TEXT = "\uFF08\u6211\u81EA\u5DF1\u8D77\u7684\u5934\u3002\uFF09";
 export interface PipelineResult {
@@ -59,6 +65,19 @@ export interface PipelineResult {
     source?: string;
     messages?: number;
     reply?: ReplyDecision;
+}
+export interface FactGateInput {
+    messages: string[];
+    source?: string;
+    sources: ReadonlyArray<{
+        id: string;
+        text: string;
+    }>;
+    evidence: ReadonlyArray<string>;
+}
+export interface FactGateResult {
+    ok: boolean;
+    reason?: string;
 }
 export declare const DEFAULT_LOOKUP_ROUNDS = 3;
 export declare const STOP_HINTS: {
@@ -127,6 +146,7 @@ export interface PipelineDeps {
     settleReminded?: () => number;
     identity?: (claim: IdentityClaim) => void;
     mindSpoken?: (messages: string[]) => void;
+    factGate?: (input: FactGateInput) => Promise<FactGateResult>;
     mindSpokenById?: (id: string) => void;
     learn?: LearnRuntime;
     lookupRounds?: () => number;

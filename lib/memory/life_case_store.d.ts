@@ -1,10 +1,11 @@
 import type { DbHandle } from './db/connect.js';
 import { type Ledger } from './db/ledger.js';
 import { type LifeState } from '../core/life.js';
-import { DECISION_LABEL, SOURCE_LABEL, type LifeCase, type LifeCaseCandidate, type LifeCaseSummary, type LifeDecision, type LifeDecisionStep } from '../core/life_triage.js';
+import { DECISION_LABEL, SOURCE_LABEL, type LifeCase, type LifeCaseCandidate, type LifeCaseSummary, type LifeBoardEntry, type LifeDecision, type LifeDecisionStep } from '../core/life_triage.js';
 export interface LifeCaseStore {
     read(): LifeState | undefined;
     cases(): LifeCase[];
+    board(now: number): LifeBoardEntry[];
     due(now: number): LifeCase | undefined;
     ensure(candidates: LifeCaseCandidate[], now: number): void;
     retire(refs: string[], reason: string, now: number): number;

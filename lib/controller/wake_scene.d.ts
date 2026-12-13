@@ -1,4 +1,40 @@
-import type { SharePage } from './share_page.js';
+import type { MomentPage } from './moment_page.js';
+export type MomentBoardState = 'inbox' | 'active' | 'waiting' | 'done';
+export interface MomentBoardRow {
+    state: MomentBoardState;
+    ref: string;
+    text: string;
+    at?: string;
+    nextReviewAt?: string;
+}
+export interface MomentFacts {
+    lastTalkAt?: string;
+    lastSpokeAt?: string;
+    lastEntry?: {
+        role: 'user' | 'persona';
+        text: string;
+        at: string;
+    };
+    lastUser?: {
+        text: string;
+        at: string;
+    };
+    repliedSinceLastSpoke?: boolean;
+    mood: string[];
+    board: MomentBoardRow[];
+    seeds?: {
+        a: string;
+        b?: string;
+    };
+}
+export interface MomentSceneInput {
+    page: MomentPage;
+    facts: MomentFacts;
+    now: number;
+    hasSpeak: boolean;
+    hasThink: boolean;
+}
+export declare function buildMomentScene(input: MomentSceneInput): string[];
 export declare function buildImagineScene(seeds: {
     a: string;
     b?: string;
@@ -13,4 +49,3 @@ export declare function pickLastScene(messages: ReadonlyArray<{
     mine?: string;
     at?: string;
 } | undefined;
-export declare function buildSharePageScene(page: SharePage, now: number): string[];

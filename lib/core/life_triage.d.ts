@@ -1,6 +1,6 @@
 export type LifeCaseSource = 'queue' | 'mind' | 'learn' | 'chat';
-export type LifeCaseState = 'inbox' | 'active' | 'waiting' | 'settled' | 'superseded';
-export type LifeDecision = 'advance' | 'verify' | 'connect' | 'defer' | 'settle';
+export type LifeCaseState = 'inbox' | 'active' | 'waiting' | 'done' | 'settled' | 'superseded';
+export type LifeDecision = 'advance' | 'verify' | 'connect' | 'defer' | 'complete' | 'settle';
 export interface LifeCase {
     ref: string;
     source: LifeCaseSource;
@@ -39,10 +39,18 @@ export interface LifeCaseSummary {
     inbox: number;
     active: number;
     waiting: number;
+    done: number;
     settled: number;
     superseded: number;
     todayDecisions: number;
     newToday: number;
+}
+export interface LifeBoardEntry {
+    ref: string;
+    state: 'inbox' | 'active' | 'waiting' | 'done';
+    text: string;
+    at: string;
+    nextReviewAt?: string;
 }
 export interface LifeDecisionStep {
     id: string;

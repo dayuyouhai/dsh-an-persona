@@ -1,5 +1,5 @@
 import type { ModelSettingsStore } from '../../config/model_settings.js';
-import type { FactNliJudge, FactNliStatus } from '../../memory/fact_nli.js';
+import type { FactNliJudge, FactNliStatus, FactNliVerdict } from '../../memory/fact_nli.js';
 import type { FactClaimRow, FactClaimStore } from '../../memory/fact_claim_store.js';
 import type { DatabaseSync } from 'node:sqlite';
 import type { FactGuardReviewPort } from '../../controller/consolidation_facts.js';
@@ -14,6 +14,13 @@ export interface FactGuardPort extends FactGuardReviewPort {
         pending: number;
     }>;
     status(): FactGuardStatusView;
+    ready(): boolean;
+    checkText(rows: ReadonlyArray<{
+        quote: string;
+        claim: string;
+    }>): Promise<ReadonlyArray<FactNliVerdict> | {
+        error: string;
+    }>;
     reload(): Promise<FactNliStatus>;
     list(filter: {
         status?: string;

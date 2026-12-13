@@ -74,6 +74,7 @@ export interface LaneHostDeps {
         evidence: string;
         confidence: number;
     }) => void;
+    factGate?: PipelineWiringDeps['factGate'];
     ledger: Ledger;
     actions?: () => Array<{
         name: string;

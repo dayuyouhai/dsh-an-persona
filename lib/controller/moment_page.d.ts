@@ -2,29 +2,28 @@ import type { KnowledgeEntry } from '../core/learn.js';
 import type { EventRecord } from '../memory/events.js';
 import type { MindEntry } from '../memory/mind.js';
 import type { TodoRef } from '../memory/people_todo.js';
-export type ShareSourceKind = 'todo' | 'event' | 'thought' | 'imagine' | 'learn';
-export interface SharePageEntry {
+export type MomentSourceKind = 'todo' | 'event' | 'thought' | 'imagine' | 'learn';
+export interface MomentPageEntry {
     id: string;
-    source: ShareSourceKind;
+    source: MomentSourceKind;
     label: string;
     text: string;
     at: string;
     weight: number;
-    signature: string;
     pending: boolean;
+    saidAt?: string;
 }
-export interface SharePage {
-    entries: SharePageEntry[];
-    signature: string;
+export interface MomentPage {
+    entries: MomentPageEntry[];
     hasPending: boolean;
 }
-export interface SharePageInput {
+export interface MomentPageInput {
     todos: ReadonlyArray<TodoRef>;
     events: ReadonlyArray<EventRecord>;
     mind: ReadonlyArray<MindEntry>;
     learn: ReadonlyArray<KnowledgeEntry>;
     now: number;
     limit?: number;
+    saidAt?: (id: string) => string | undefined;
 }
-export type ShareCooling = (id: string, pending: boolean, now: number) => boolean;
-export declare function buildSharePage(input: SharePageInput, cooling?: ShareCooling): SharePage;
+export declare function buildMomentPage(input: MomentPageInput): MomentPage;

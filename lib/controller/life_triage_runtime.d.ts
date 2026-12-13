@@ -6,7 +6,7 @@ import type { LifeState } from '../core/life.js';
 import type { LifeStateView } from '../core/life_state.js';
 import type { LifeStateApplyContext, LifeStateApplyReport, LifeStateRuntime } from './life_state_runtime.js';
 import type { LifePatch } from '../core/life_state.js';
-import type { LifeCase } from '../core/life_triage.js';
+import type { LifeCase, LifeBoardEntry } from '../core/life_triage.js';
 import type { LifeCaseSelection } from './life_case_seeds.js';
 export interface LifeRuntimeDeps {
     store: LifeCaseStore;
@@ -45,6 +45,7 @@ export interface LifeRuntime {
     due(): boolean;
     dueAt(): number | undefined;
     think(): Promise<'ran' | 'skipped'>;
+    board(): LifeBoardEntry[];
     noteInterrupt(text: string): void;
     dryRun(): {
         scene: string[];

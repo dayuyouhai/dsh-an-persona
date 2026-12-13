@@ -44,6 +44,7 @@ export interface PipelineWiringDeps {
         confidence: number;
     }) => void;
     rescheduleRemind: () => void;
+    factGate?: PipelineDeps['factGate'];
     actions?: () => Array<{
         name: string;
         description: string;

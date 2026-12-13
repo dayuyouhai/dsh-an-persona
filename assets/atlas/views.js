@@ -686,22 +686,24 @@
 
   function wakeSpeakHint(wake) {
     var data = wake || {}
-    if (data.enabled !== true) return '关着：' + selfRef() + '不再主动分享，但还会自己想事；到点提醒不受影响。'
-    return '开着：' + selfRef() + '有时候会想起一件事，想跟你说；说不说、说哪件，由' + selfRef() + '自己定。'
+    if (data.enabled !== true && data.imagine !== true) return '两个都关着：这一拍什么都不做；到点提醒不受影响。'
+    if (data.enabled !== true) return '主动说话关着：' + selfRef() + '不说，但仍会自己想；到点提醒不受影响。'
+    if (data.imagine !== true) return '天马行空关着：' + selfRef() + '不写念头，但仍可以开口；说不说、说哪件，由' + selfRef() + '自己定。到点提醒不受影响。'
+    return '开着：' + selfRef() + '有时候会开口，也可能只想、或什么都不做；说不说、说哪件，由' + selfRef() + '自己定。'
   }
 
   
   function behaviorHtml(wake, notices) {
     var data = wake || {}
-    return '<h3>' + selfRef() + '的行为</h3><p>静默一段时间后' + selfRef() + '会醒：先处理手上的生活，再看一眼心里的事。这里只管' + selfRef() + '自己发起的部分——回你的话与到点提醒不归它管。</p>' +
+    return '<h3>' + selfRef() + '的时间</h3><p>每到一个空档，' + selfRef() + '有一拍自己的时间：可能说、可能只想、可能什么都不做。这里只管' + selfRef() + '自己发起的部分——回你的话与到点提醒不归它管。</p>' +
       '<div class="wake-cols"><div class="wake-col">' +
-      '<div class="group-name">什么时候醒</div>' +
-      field('静默多久后醒一次', '过了这个时间才处理生活、摆候选页、自己想；也是两次唤醒尝试的最小间隔', numberInput('wake:idleMinutes', '静默多久后醒一次', num(data.idleMinutes, 30), 5, 720, '分钟')) +
+      '<div class="group-name">多久给她一次空档</div>' +
+      field('空档间隔', '过了这个时间才给她一拍自己的时间；也是两次一拍尝试的最小间隔', numberInput('wake:idleMinutes', '空档间隔', num(data.idleMinutes, 30), 5, 720, '分钟')) +
       '</div><div class="wake-col">' +
       '<div class="group-name">说与想</div>' +
-      toggleInput('enabled', '主动说话', data.enabled === true, '她有时候会想起一件事，想跟你说；说不说、说哪件，由她自己定。关掉后她不再主动分享，但还会自己想事；到点提醒不受影响。') +
+      toggleInput('enabled', '主动说话', data.enabled === true, '开 = 她可以开口；关 = 不开口，但仍继续想。到点提醒不受影响。') +
       '<div class="field-hint" id="wakeSpeakHint">' + esc(wakeSpeakHint(data)) + '</div>' +
-      toggleInput('imagine', '天马行空', data.imagine === true, '她闲下来会自己乱想，只记在心里，不跟你说。关掉后不再自己展开联想。') +
+      toggleInput('imagine', '天马行空', data.imagine === true, '开 = 她可以写念头、自己展开联想；关 = 不写念头，但仍可以说。两个都关 = 这一拍什么都不做。') +
       '</div></div>' +
       noticeBlock(notices, 'general-wake')
   }
@@ -757,8 +759,8 @@
     var st = stats || {}
     var cases = Array.isArray(st.cases) ? st.cases : []
     var sourceLabels = { queue: '手边', mind: '念头', learn: '学问', chat: '对话' }
-    var stateLabels = { inbox: '待接管', active: '手上', waiting: '等回看', settled: '已沉', superseded: '已并入' }
-    var decisionLabels = { advance: '推进', verify: '查证', connect: '连接', defer: '等待', settle: '沉掉' }
+    var stateLabels = { inbox: '待接管', active: '手上', waiting: '等回看', done: '刚完成', settled: '已沉', superseded: '已并入' }
+    var decisionLabels = { advance: '推进', verify: '查证', connect: '连接', defer: '等待', complete: '做完', settle: '沉掉' }
     var ageOf = function (iso) {
       var at = Date.parse(iso || '')
       if (!isFinite(at)) return '—'
@@ -767,12 +769,15 @@
     var open = cases.filter(function (item) {
       return item.state === 'inbox' || item.state === 'active' || item.state === 'waiting'
     }).slice(0, 8)
+    var done = cases.filter(function (item) {
+      return item.state === 'done'
+    }).slice(-3)
     var closed = cases.filter(function (item) {
       return item.state === 'settled' || item.state === 'superseded'
     }).slice(-3)
-    var caseHtml = open.length === 0 && closed.length === 0
+    var caseHtml = open.length === 0 && done.length === 0 && closed.length === 0
       ? '<p class="field-hint">台账还是空的。只有真实来源进来才建 case；没有就空着。</p>'
-      : open.concat(closed).map(function (item) {
+      : open.concat(done, closed).map(function (item) {
           var last = item.lastDecision ? (decisionLabels[item.lastDecision] || item.lastDecision) : '还没处置'
           var next = item.nextReviewAt ? ' · 下次 ' + fmtDateTime(item.nextReviewAt) : ''
           return '<div class="stat-line"><span>' + esc((sourceLabels[item.source] || item.source) + ' · ' + (stateLabels[item.state] || item.state) + ' · ' + ageOf(item.openedAt)) + '</span>' +
@@ -799,7 +804,7 @@
       ? '<p class="field-hint">' + (gate.code === 'schedule' ? '最早一条到期：' : gate.code === 'circuit' ? '暂停到：' : '下一拍：') + esc(fmtTime(gate.at)) + '。</p>'
       : ''
     var bits = [
-      '到期 ' + num(summary.due) + ' / 待接管 ' + num(summary.inbox) + ' / 手上 ' + num(summary.active) + ' / 等回看 ' + num(summary.waiting),
+      '到期 ' + num(summary.due) + ' / 待接管 ' + num(summary.inbox) + ' / 手上 ' + num(summary.active) + ' / 等回看 ' + num(summary.waiting) + ' / 刚完成 ' + num(summary.done),
       '已沉 ' + num(summary.settled) + ' / 已并入 ' + num(summary.superseded),
       '今天处置 ' + num(summary.todayDecisions) + ' 条 / 新增 ' + num(summary.newToday) + ' 条',
       '手边 ' + queueRows.length + ' 条',
@@ -826,8 +831,8 @@
     var state = st.state || {}
     var trail = Array.isArray(st.trail) ? st.trail : []
     var queueRows = Array.isArray(state.queue) ? state.queue : []
-    var stateLabels = { inbox: '待接管', active: '手上', waiting: '等回看', settled: '已沉', superseded: '已并入' }
-    var decisionLabels = { advance: '推进', verify: '查证', connect: '连接', defer: '等待', settle: '沉掉' }
+    var stateLabels = { inbox: '待接管', active: '手上', waiting: '等回看', done: '刚完成', settled: '已沉', superseded: '已并入' }
+    var decisionLabels = { advance: '推进', verify: '查证', connect: '连接', defer: '等待', complete: '做完', settle: '沉掉' }
     var trailHtml = trail.length === 0
       ? '<p class="field-hint">今天还没有处置。每拍只处理一条；没有到期的事就不起拍。</p>'
       : '<div class="field-hint">' + trail.slice().reverse().map(function (step) {

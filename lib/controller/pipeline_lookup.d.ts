@@ -19,6 +19,7 @@ export interface LookupLoopInput {
     turnId: string;
     inner?: boolean;
     triage?: boolean;
+    momentSources?: string[];
     hooks?: FeedHooks;
     attachments?: PromptAttachment[];
     evidence?: EvidencePack;

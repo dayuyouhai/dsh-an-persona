@@ -3,6 +3,7 @@ export declare const LEDGER_KEYS: {
     readonly wake: "ledger:wake";
     readonly consolidation: "ledger:consolidation";
     readonly marks: "ledger:marks";
+    readonly moment: "ledger:moment";
     readonly share: "ledger:share";
     readonly maintenance: "ledger:maintenance";
     readonly learn: "ledger:learn";

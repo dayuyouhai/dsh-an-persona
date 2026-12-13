@@ -29,7 +29,6 @@ export interface WakeSettings {
     enabled: boolean;
     idleMinutes: number;
     imagine: boolean;
-    imagineRate: number;
     retry: boolean;
     maxRetries: number;
     remindGapMinutes: number;
@@ -44,10 +43,6 @@ export declare const WAKE_NUMBER_LIMITS: {
     readonly idleMinutes: {
         readonly min: 5;
         readonly max: 720;
-    };
-    readonly imagineRate: {
-        readonly min: 0;
-        readonly max: 50;
     };
     readonly maxRetries: {
         readonly min: 0;
