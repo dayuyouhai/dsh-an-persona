@@ -13,6 +13,7 @@ import { type TicLearning } from '../../controller/tic_learn.js';
 import { type TicRuntime } from '../../memory/tic.js';
 import type { RecordsDb } from '../../memory/db/store.js';
 import type { PersonaProfile } from '../../memory/presets.js';
+import { type LearnSearchPort } from '../../controller/learn_search.js';
 import type { DebugEntry } from '../../memory/debug_log.js';
 import type { SessionSummaryStore } from '../../memory/session_summary.js';
 interface ModelPort {
@@ -71,6 +72,7 @@ export interface MemoryRuntimeDeps {
     enabled: () => boolean;
     model: ModelPort;
     infer: InferPort;
+    search?: LearnSearchPort;
     constitution?: () => string;
     brief?: () => string;
     knowledge: KnowledgeStore;

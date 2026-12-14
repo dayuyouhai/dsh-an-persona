@@ -377,7 +377,8 @@
       : '先选择模型后才能标记'
     var effort = data.reasoningEffort || ''
     var caps = data.capabilities || null
-    var search = data.searchModel || { mode: 'follow', provider: '', model: '' }
+    var search = data.searchModel || { mode: 'follow', provider: '', model: '', official: false }
+    var searchOfficial = search.official === true
     var searchTarget = search.mode === 'custom' && search.provider && search.model
       ? { provider: search.provider, model: search.model }
       : null
@@ -423,7 +424,9 @@
       (Array.isArray(catalog.failures) && catalog.failures.length ? '<p class="field-hint">部分目录读取失败：' + esc(catalog.failures.map(function (f) { return f.name || f.id }).join('、')) + '</p>' : '') +
       '<div class="model-search-sep" role="separator" aria-hidden="true"></div>' +
       '<div class="group-name">搜索</div>' +
-      field('指定搜索模型', '联网检索与搜索学习的选题、蒸馏共用这个模型；能力以真实检索为准，不接宿主搜索', '<select class="form-input" data-settings-select="model-search">' + searchOptions + '</select>') +
+      field('指定搜索模型', '搜索学习的选题、蒸馏用它；检索可走下面的官方 DeepSeek 搜索，或模型自带搜索', '<select class="form-input" data-settings-select="model-search">' + searchOptions + '</select>') +
+      toggleInput('model:search-official', '使用官方 DeepSeek 搜索', searchOfficial,
+        '开启后由 DSH 官方 deepseek-search-api 直接检索，不经过 dsh-zh 插件链；搜索按次计费，选题和蒸馏仍用上面的模型。失败会显示，不自动改走模型搜索。') +
       noticeBlock(notices, 'general-model')
   }
 

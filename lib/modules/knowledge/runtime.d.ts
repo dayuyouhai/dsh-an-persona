@@ -24,6 +24,7 @@ export interface KnowledgeModuleDeps {
     trace?: (trace: LearnTrace) => void;
     syncVectors?: () => void;
     hasSearchModel?: () => boolean;
+    search?: LearnSearchPort;
     autoLearn?: {
         settings: () => LearnAutoSettings;
         active: () => boolean;

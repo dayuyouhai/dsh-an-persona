@@ -18,5 +18,6 @@ export interface WiringContext {
     debugLog: DebugLog;
     note: (...messages: string[]) => void;
     infer: () => InferPort;
+    web: () => unknown;
 }
 export declare function requireWiringInfer(port: InferPort | undefined): InferPort;

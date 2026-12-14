@@ -1,5 +1,6 @@
 import type { FactGuardReviewPort } from '../controller/consolidation_facts.js';
 import type { ObservationRuntime } from '../controller/drift_apply.js';
+import type { LearnSearchPort } from '../controller/learn_search.js';
 import type { GrowthRuntime } from '../memory/growth.js';
 import type { PeopleRuntime } from '../memory/people_runtime.js';
 import type { PersonaRuntime } from '../memory/persona_runtime.js';
@@ -19,5 +20,6 @@ export interface MemoryWiring {
     };
     onBatchApplied?: NonNullable<MemoryRuntimeDeps['onBatchApplied']>;
     learnNote: (text: string) => void;
+    search?: LearnSearchPort;
 }
 export declare function wireMemory(ctx: WiringContext, extra: MemoryWiring): MemoryRuntimeDeps;

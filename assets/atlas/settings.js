@@ -2838,11 +2838,19 @@
   }
 
   function saveModelSearch(pick) {
+    var current = state.model && state.model.searchModel ? state.model.searchModel : { mode: 'follow', provider: '', model: '', official: false }
     saveModel({
-      searchModel: pick
+      searchModel: Object.assign({}, current, pick
         ? { mode: 'custom', provider: pick.provider, model: pick.model }
-        : { mode: 'follow', provider: '', model: '' },
+        : { mode: 'follow', provider: '', model: '' }),
     }, false)
+  }
+
+  
+  function toggleModelOfficialSearch() {
+    if (!state.model) return
+    var current = state.model.searchModel || { mode: 'follow', provider: '', model: '', official: false }
+    saveModel({ searchModel: Object.assign({}, current, { official: current.official !== true }) }, false)
   }
 
   
@@ -4532,6 +4540,7 @@
         else if (toggleKey === 'reject:enabled') toggleReject()
         else if (toggleKey === 'tic:enabled') toggleTic()
         else if (toggleKey === 'model:local') toggleModelLocal()
+        else if (toggleKey === 'model:search-official') toggleModelOfficialSearch()
         else if (toggleKey === 'factcheck:local') toggleFactCheck()
         else if (toggleKey === 'diary:enabled') toggleDiary()
         else if (toggleKey === 'learn:auto') toggleAutoLearn()
