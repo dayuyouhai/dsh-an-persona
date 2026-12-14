@@ -50,6 +50,7 @@ export interface ConsolidationWiringDeps {
     }, basedOn: string[]) => string | undefined;
     dropGrowth?: (text: string) => boolean;
     setTermPref?: (text: string) => void;
+    noteTermHeard?: (text: string) => void;
     factGuard?: FactGuardReviewPort;
     factClaims?: FactClaimStore;
     transact?: (work: () => void) => void;

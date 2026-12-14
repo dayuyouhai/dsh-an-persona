@@ -114,6 +114,7 @@ export interface PeopleRuntime extends JudgmentApi {
     settleReminded(now?: number): number;
     apply(input: PeopleApplyInput): string[];
     setTermPref(text: string): void;
+    noteTermHeard(text: string): void;
     preferredTerm: () => string | undefined;
     verify(): string[];
 }

@@ -69,6 +69,7 @@ export interface MemoryRuntimeDeps {
         enabled: () => boolean;
     };
     setTermPref: (text: string) => void;
+    noteTermHeard: (text: string) => void;
     enabled: () => boolean;
     model: ModelPort;
     infer: InferPort;

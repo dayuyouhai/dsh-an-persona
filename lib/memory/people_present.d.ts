@@ -1,5 +1,8 @@
 import type { PeopleCard } from './people.js';
-export declare function currentTermsOf(card: PeopleCard, preferred?: string): {
+export declare function currentTermsOf(card: PeopleCard, input?: {
+    preferred?: string;
+    heard?: string;
+}): {
     current?: string;
     selfCurrent?: string;
 };
