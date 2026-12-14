@@ -51,4 +51,5 @@ export interface ModelSettingsStore {
 export declare function createModelSettingsStore(options: {
     settings: SettingsStore;
     fallback?: ModelSettings;
+    onSave?: (settings: ModelSettings) => void;
 }): ModelSettingsStore;
