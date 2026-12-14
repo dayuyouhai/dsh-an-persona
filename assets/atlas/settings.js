@@ -3542,7 +3542,9 @@
     post('/model', patch).then(function (data) {
       if (data.ok !== true) return setNotice('general-model', '未保存：' + errorCode(data), true)
       state.model = { locked: data.locked, reasoningEffort: data.reasoningEffort, localModels: Array.isArray(data.localModels) ? data.localModels : [], localIdleTimeoutSeconds: typeof data.localIdleTimeoutSeconds === 'number' ? data.localIdleTimeoutSeconds : null, searchModel: data.searchModel || (state.model ? state.model.searchModel : null) || { mode: 'follow', provider: '', model: '' }, brainModel: data.brainModel || (state.model ? state.model.brainModel : null) || { mode: 'follow', provider: '', model: '' }, factCheck: data.factCheck || (state.model ? state.model.factCheck : null) || { mode: 'off', threshold: 0.9 }, factCheckStatus: data.factCheckStatus || (state.model ? state.model.factCheckStatus : null) || null, capabilities: data.capabilities || state.model.capabilities, catalog: state.model.catalog }
-      setNotice('general-model', '已保存'); if (rerender) loadModel(true)
+      setNotice('general-model', '已保存')
+      if (rerender) loadModel(true)
+      else setHtml('#generalModel', modelHtml(state.model, state.notices))
     }).catch(function (error) { setNotice('general-model', '保存失败：' + (error && error.message ? error.message : String(error)), true) })
   }
 

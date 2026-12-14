@@ -426,7 +426,7 @@
       '<div class="group-name">搜索</div>' +
       field('指定搜索模型', '搜索学习的选题、蒸馏用它；检索可走下面的官方 DeepSeek 搜索，或模型自带搜索', '<select class="form-input" data-settings-select="model-search">' + searchOptions + '</select>') +
       toggleInput('model:search-official', '使用官方 DeepSeek 搜索', searchOfficial,
-        '开启后把 DSH 全局搜索 provider 切到官方 deepseek-search-api：插件内所有宿主 web 搜索（含 web_search 工具与学问学习）都走官方，不经过 dsh-zh 组合链；关闭恢复开启前的 provider。搜索按次计费；选题和蒸馏仍用上面的模型。失败会显示，不自动改走模型搜索。') +
+        '插件内所有宿主 web 搜索都走官方，搜索按次计费；选题和蒸馏仍用上面的模型。失败会显示，不自动改走模型搜索。') +
       noticeBlock(notices, 'general-model')
   }
 

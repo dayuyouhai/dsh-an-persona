@@ -22,7 +22,7 @@ export interface UpdateNotes {
     error?: string;
 }
 export interface ParsedVersion {
-    parts: [number, number, number];
+    parts: number[];
     pre: string[];
 }
 export declare function parseVersion(value: unknown): ParsedVersion | null;
