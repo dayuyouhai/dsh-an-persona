@@ -33,6 +33,7 @@ export interface MomentSceneInput {
     now: number;
     hasSpeak: boolean;
     hasThink: boolean;
+    speakCoolingUntil?: number;
 }
 export declare function buildMomentScene(input: MomentSceneInput): string[];
 export declare function buildImagineScene(seeds: {

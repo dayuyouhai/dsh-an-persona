@@ -699,6 +699,8 @@
       '<div class="wake-cols"><div class="wake-col">' +
       '<div class="group-name">多久给她一次空档</div>' +
       field('空档间隔', '过了这个时间才给她一拍自己的时间；也是两次一拍尝试的最小间隔', numberInput('wake:idleMinutes', '空档间隔', num(data.idleMinutes, 30), 5, 720, '分钟')) +
+      field('没回后静默', '她主动开口后你没回，这段时间内不再开口；只挡主动说话，不挡念头、生活接管与到点提醒。0 = 关掉这段冷却。', numberInput('wake:speakCooldownMinutes', '没回后静默', num(data.speakCooldownMinutes, 120), 0, 1440, '分钟')) +
+      '<div class="field-hint">接管台的静默开关打开时，落在静默时段内的开口按 ×2 算。</div>' +
       '</div><div class="wake-col">' +
       '<div class="group-name">说与想</div>' +
       toggleInput('enabled', '主动说话', data.enabled === true, '开 = 她可以开口；关 = 不开口，但仍继续想。到点提醒不受影响。') +
@@ -800,7 +802,7 @@
     var quiet = st.quiet || null
     var problems = Array.isArray(st.problems) ? st.problems : []
     var gate = st.gate || null
-    var nextGate = gate && gate.at && gate.code !== 'quiet'
+    var nextGate = gate && gate.at
       ? '<p class="field-hint">' + (gate.code === 'schedule' ? '最早一条到期：' : gate.code === 'circuit' ? '暂停到：' : '下一拍：') + esc(fmtTime(gate.at)) + '。</p>'
       : ''
     var bits = [
@@ -814,13 +816,16 @@
       '<p>先看' + selfRef() + '现在在哪、在做什么、有没有抱着' + ownerRef() + '；下面是接管台账，每一条都从真实来源进来。</p>' +
       lifeNowStateHtml(st.now) +
       (quiet && quiet.active === true
-        ? '<div class="notice">现在是静默时段（' + esc(quiet.from) + '–' + esc(quiet.to) + '），不取新 case，' +
-          esc(quiet.resumeAt || quiet.to) + ' 后恢复。</div>'
+        ? '<div class="notice">现在是静默时段（' + esc(quiet.from) + '–' + esc(quiet.to) + '）：只停主动说话，生活接管照常；' +
+          esc(quiet.resumeAt || quiet.to) + ' 后恢复开口。</div>'
+        : '') +
+      (data.quietEnabled === false
+        ? '<p class="field-hint">静默时段关着：主动说话只按冷却基数，生活接管照常。</p>'
         : '') +
       nextGate +
       '<p class="field-hint">' + esc(bits.join('；')) + '。</p>' +
       (problems.length > 0 ? '<div class="notice bad">账本：' + esc(problems.join('；')) + '</div>' : '') +
-      (data.enabled === false ? '<p class="field-hint">接管总闸关着：不取新 case；已有 case 与手边队列保留。</p>' : '') +
+      (data.enabled === false ? '<p class="field-hint">接管总闸关着：不取新 case，也没有她自己的时间；已有 case 与手边队列保留。回话与到点提醒不受影响。</p>' : '') +
       lifeCaseHtml(st)
   }
 
@@ -865,17 +870,18 @@
       }).join('') + '</select>'
     return '<h3>接管台</h3>' +
       '<p>接管参数、今天的处置记录和手边队列；每一件事的台账在上面「此刻」里。每 <b>' + esc(num(data.thinkMinutes, 60)) + '</b> 分钟最多处理一条，按到期取；没有到期的事就空着。生活页可以写场景和动作，但没有来源就不写；过期只降为“上次知道”，不自动说结束。</p>' +
-      toggleInput('life:enabled', '让' + selfRef() + '接管', data.enabled === true, '关掉 = 不取新 case；已有 case 与手边队列保留') +
+      toggleInput('life:enabled', '让' + selfRef() + '接管', data.enabled === true, '关掉 = 不取新 case，也没有她自己的时间；回话与到点提醒不受影响') +
       '<div class="form-grid">' +
       field('最短间隔', '两次处置之间的最小间隔；调大省调用', numberInput('life:thinkMinutes', '最短间隔', num(data.thinkMinutes, 60), 10, 90, '分钟')) +
       field('每天搜索', '不限制 = 不按当日次数停；不查外面 = 一次也不搜；查证前先过隐私闸', searchCapSelect) +
       field('每天留下', '搜索后最多留几条成「学问」；0 = 只当证据', numberInput('life:maxKeepsPerDay', '每天留下', num(data.maxKeepsPerDay, 1), 0, 5, '条')) +
       '</div>' +
+      toggleInput('life:quietEnabled', '静默时段翻倍', data.quietEnabled !== false, '开 = 落在静默时段内的主动开口，冷却 ×2；关 = 只按冷却基数。静默本身不挡生活接管、念头与提醒。') +
       '<div class="form-grid">' +
-      field('静默起点', '本地时间 HH:MM；这一段不取新 case',
-        '<input class="form-input" type="text" maxlength="5" data-settings-input="life-quiet-from" value="' + esc(data.quietFrom || '23:30') + '" aria-label="生活静默起点">') +
-      field('静默终点', '本地时间 HH:MM',
-        '<input class="form-input" type="text" maxlength="5" data-settings-input="life-quiet-to" value="' + esc(data.quietTo || '07:00') + '" aria-label="生活静默终点">') +
+      field('静默起点', '本地时间 HH:MM；只限制主动说话，不挡生活接管',
+        '<input class="form-input" type="text" maxlength="5" data-settings-input="life-quiet-from" value="' + esc(data.quietFrom || '22:00') + '" aria-label="生活静默起点">') +
+      field('静默终点', '本地时间 HH:MM；跨午夜允许起点大于终点',
+        '<input class="form-input" type="text" maxlength="5" data-settings-input="life-quiet-to" value="' + esc(data.quietTo || '08:00') + '" aria-label="生活静默终点">') +
       '</div>' +
       '<div class="group-name">今天的处置</div>' + trailHtml +
       '<div class="group-name">手边</div>' + queueHtml +

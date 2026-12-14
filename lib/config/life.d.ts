@@ -3,6 +3,7 @@ export interface LifeSettings {
     thinkMinutes: number;
     maxSearchesPerDay: number;
     maxKeepsPerDay: number;
+    quietEnabled: boolean;
     quietFrom: string;
     quietTo: string;
 }

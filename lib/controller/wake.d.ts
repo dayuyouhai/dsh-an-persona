@@ -3,6 +3,7 @@ import type { KnowledgeEntry } from '../core/learn.js';
 import type { FeedInput, PipelineResult } from './pipeline_types.js';
 import type { WakeScheduler, WakeTrace } from './wake_scheduler.js';
 import { buildImagineScene, type MomentBoardRow, type MomentFacts } from './wake_scene.js';
+import { type SpeakQuiet } from './quiet_window.js';
 import type { LifeRuntime } from './life_triage_runtime.js';
 import type { EventRecord } from '../memory/events.js';
 import type { Ledger } from '../memory/db/ledger.js';
@@ -20,6 +21,8 @@ export interface WakeHostDeps {
     lastWakeAt: () => string | undefined;
     markWake: (at: string) => void;
     lastTalkAt: () => string | undefined;
+    ownTimeEnabled?: () => boolean;
+    speakQuiet?: () => SpeakQuiet;
     life?: LifeRuntime;
     imagineSeeds?: () => {
         a: string;

@@ -19,7 +19,7 @@ export interface LifeRuntimeDeps {
     now?: () => number;
     onTrace?: (line: string) => void;
 }
-export type LifeGateCode = 'ready' | 'off' | 'no-talk' | 'no-case' | 'talk-gap' | 'think-gap' | 'schedule' | 'circuit' | 'quiet';
+export type LifeGateCode = 'ready' | 'off' | 'no-talk' | 'no-case' | 'talk-gap' | 'think-gap' | 'schedule' | 'circuit';
 export interface LifeGate {
     code: LifeGateCode;
     at?: string;

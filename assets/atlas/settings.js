@@ -2650,7 +2650,18 @@
     loadPersona(true).then(function () {
       var life = state.persona && state.persona.life
       if (!life) return
-      saveLife({ enabled: life.enabled !== true }, life.enabled === true ? '已关闭：不再跑生活轮' : '已开启：' + selfRef() + '会有自己的时间')
+      saveLife({ enabled: life.enabled !== true }, life.enabled === true ? '已关闭：不再取新 case，她自己的时间也停' : '已开启：' + selfRef() + '会有自己的时间')
+    })
+  }
+
+  
+  function toggleLifeQuiet() {
+    if (!state.persona) return
+    loadPersona(true).then(function () {
+      var life = state.persona && state.persona.life
+      if (!life) return
+      var on = life.quietEnabled !== false
+      saveLife({ quietEnabled: !on }, on ? '静默时段已关：主动说话只按冷却基数' : '静默时段已开：主动说话冷却在窗内 ×2')
     })
   }
 
@@ -2681,7 +2692,7 @@
   function saveLifeClock(field, value) {
     var text = String(value || '').trim()
     if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(text)) {
-      setNotice('general-life', '静默时间要写成 HH:MM，例如 23:30', true)
+      setNotice('general-life', '静默时间要写成 HH:MM，例如 22:00', true)
       return
     }
     var current = state.persona && state.persona.life
@@ -4517,6 +4528,7 @@
         else if (toggleKey === 'weather:enabled') toggleWeather()
         else if (toggleKey === 'drift:enabled') toggleDrift()
         else if (toggleKey === 'life:enabled') toggleLife()
+        else if (toggleKey === 'life:quietEnabled') toggleLifeQuiet()
         else if (toggleKey === 'reject:enabled') toggleReject()
         else if (toggleKey === 'tic:enabled') toggleTic()
         else if (toggleKey === 'model:local') toggleModelLocal()
