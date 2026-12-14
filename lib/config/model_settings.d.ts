@@ -14,6 +14,11 @@ export interface SearchModelSettings {
     model: string;
     official: boolean;
 }
+export interface SearchSourceSettings {
+    provider: string;
+    url: string;
+    key: string;
+}
 export type FactCheckMode = 'off' | 'local';
 export interface FactCheckSettings {
     mode: FactCheckMode;
@@ -25,6 +30,7 @@ export interface ModelSettings {
     localModels?: ModelLock[];
     localIdleTimeoutSeconds?: number;
     searchModel?: SearchModelSettings;
+    searchSources?: SearchSourceSettings[];
     brainModel?: CapabilityModelSettings;
     factCheck: FactCheckSettings;
 }
@@ -38,6 +44,7 @@ export declare const MODEL_DEFAULTS: ModelSettings;
 export declare function resolveModelSettings(raw: unknown): ModelSettings;
 export declare function resolveSearchModelTarget(settings: ModelSettings): ModelLock | undefined;
 export declare function resolveOfficialSearchEnabled(settings: ModelSettings): boolean;
+export declare function resolveSearchSource(settings: ModelSettings, provider: string): SearchSourceSettings | undefined;
 export declare function resolveBrainModelTarget(settings: ModelSettings): ModelLock | undefined;
 export interface ModelSettingsStore {
     current(): ModelSettings;

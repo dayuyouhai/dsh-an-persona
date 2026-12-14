@@ -8,6 +8,7 @@ export interface ModelControl {
     searchModel: () => ModelLock | undefined;
     searchModelMode: () => 'follow' | 'custom';
     officialSearchEnabled: () => boolean;
+    searchTarget: () => ModelLock | undefined;
     panel: {
         modelSettings: ModelSettingsStore;
         modelCatalog: () => Promise<ModelCatalogSnapshot>;

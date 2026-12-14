@@ -427,7 +427,36 @@
       field('指定搜索模型', '搜索学习的选题、蒸馏用它；检索可走下面的官方 DeepSeek 搜索，或模型自带搜索', '<select class="form-input" data-settings-select="model-search">' + searchOptions + '</select>') +
       toggleInput('model:search-official', '使用官方 DeepSeek 搜索', searchOfficial,
         '插件内所有宿主 web 搜索都走官方，搜索按次计费；选题和蒸馏仍用上面的模型。失败会显示，不自动改走模型搜索。') +
+      searchSourceHtml(data, catalog) +
       noticeBlock(notices, 'general-model')
+  }
+
+  
+  function searchSourceHtml(data, catalog) {
+    var sources = Array.isArray(data.searchSources) ? data.searchSources : []
+    var groups = Array.isArray(catalog && catalog.groups) ? catalog.groups : []
+    var options = '<option value="">选择 provider…</option>' + groups.map(function (group) {
+      return '<option value="' + esc(group.id) + '">' + esc(group.name || group.id) + '</option>'
+    }).join('')
+    var rows = sources.length === 0
+      ? '<p class="field-hint">还没有搜索源。没配的 provider 会用模型自带搜索，拿不到 URL。</p>'
+      : '<div class="api-source-list">' + sources.map(function (one) {
+        return '<div class="api-source-row">' +
+          '<span class="api-source-name">' + esc(one.provider) + '</span>' +
+          '<span class="api-source-meta mono">' + esc(one.url) + (one.key ? ' · 已配令牌' : ' · 无令牌') + '</span>' +
+          '<span class="api-source-actions"><button type="button" class="quick-btn" data-settings-action="search-source-delete" data-value="' + esc(one.provider) + '">删除</button></span>' +
+          '</div>'
+      }).join('') + '</div>'
+    return '<div class="model-search-sep" role="separator" aria-hidden="true"></div>' +
+      '<div class="group-name">搜索源（按 provider）</div>' +
+      '<p class="field-hint">给某个 provider 填桥接地址（如 http://192.168.0.188:8790/v1），选中它的模型时检索直接调 /search 拿真实 URL；没配的 provider 回到模型自带搜索。失败如实报，不回落。</p>' +
+      rows +
+      '<div class="form-grid api-form">' +
+      '<select class="form-input" data-settings-input="ss-provider">' + options + '</select>' +
+      '<input class="form-input" type="text" data-settings-input="ss-url" placeholder="http://192.168.0.188:8790/v1" autocomplete="off">' +
+      '<input class="form-input" type="password" data-settings-input="ss-key" placeholder="桥接令牌（可空）" autocomplete="off">' +
+      '<button class="quick-btn" type="button" data-settings-action="search-source-save">保存搜索源</button>' +
+      '</div>'
   }
 
   var FACT_REASON_LABELS = {

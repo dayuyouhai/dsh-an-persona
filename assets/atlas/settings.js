@@ -1421,7 +1421,7 @@
     if (state.model && !force) { renderGeneral(); renderFactReview(); return Promise.resolve() }
     return get('/model').then(function (data) {
       if (data.ok !== true) throw new Error(errorCode(data))
-      state.model = { locked: data.locked, reasoningEffort: data.reasoningEffort, localModels: Array.isArray(data.localModels) ? data.localModels : [], localIdleTimeoutSeconds: typeof data.localIdleTimeoutSeconds === 'number' ? data.localIdleTimeoutSeconds : null, searchModel: data.searchModel || { mode: 'follow', provider: '', model: '' }, brainModel: data.brainModel || { mode: 'follow', provider: '', model: '' }, factCheck: data.factCheck || { mode: 'off', threshold: 0.9 }, factCheckStatus: data.factCheckStatus || null, capabilities: data.capabilities || null, catalog: data.catalog || {} }
+      state.model = { locked: data.locked, reasoningEffort: data.reasoningEffort, localModels: Array.isArray(data.localModels) ? data.localModels : [], localIdleTimeoutSeconds: typeof data.localIdleTimeoutSeconds === 'number' ? data.localIdleTimeoutSeconds : null, searchModel: data.searchModel || { mode: 'follow', provider: '', model: '' }, searchSources: Array.isArray(data.searchSources) ? data.searchSources : [], brainModel: data.brainModel || { mode: 'follow', provider: '', model: '' }, factCheck: data.factCheck || { mode: 'off', threshold: 0.9 }, factCheckStatus: data.factCheckStatus || null, capabilities: data.capabilities || null, catalog: data.catalog || {} }
       renderGeneral()
       renderFactReview()
       maybeOpenModelGuide()
@@ -2854,6 +2854,45 @@
   }
 
   
+  function saveSearchSource() {
+    if (!state.model) return
+    var provider = $('#generalModel [data-settings-input="ss-provider"]')
+    var urlInput = $('#generalModel [data-settings-input="ss-url"]')
+    var keyInput = $('#generalModel [data-settings-input="ss-key"]')
+    var providerId = provider ? String(provider.value || '').trim() : ''
+    var url = urlInput ? String(urlInput.value || '').trim() : ''
+    var key = keyInput ? String(keyInput.value || '').trim() : ''
+    if (providerId === '') return setNotice('general-model', '先选 provider', true)
+    if (!/^https?:\/\//iu.test(url)) return setNotice('general-model', '搜索源地址要以 http:// 或 https:// 开头', true)
+    var list = (Array.isArray(state.model.searchSources) ? state.model.searchSources : []).filter(function (one) {
+      return one && one.provider !== providerId
+    })
+    list.push({ provider: providerId, url: url, key: key })
+    postSearchSources(list, '已保存搜索源')
+  }
+
+  function deleteSearchSource(provider) {
+    if (!state.model || !provider) return
+    var list = (Array.isArray(state.model.searchSources) ? state.model.searchSources : []).filter(function (one) {
+      return one && one.provider !== provider
+    })
+    postSearchSources(list, '已删除搜索源')
+  }
+
+  function postSearchSources(list, okText) {
+    if (!state.model) return
+    setNotice('general-model', '保存中…')
+    post('/model', { searchSources: list }).then(function (data) {
+      if (data.ok !== true) return setNotice('general-model', '未保存：' + errorCode(data), true)
+      state.model.searchSources = Array.isArray(data.searchSources) ? data.searchSources : list
+      setNotice('general-model', okText)
+      setHtml('#generalModel', modelHtml(state.model, state.notices))
+    }).catch(function (error) {
+      setNotice('general-model', '保存失败：' + (error && error.message ? error.message : String(error)), true)
+    })
+  }
+
+  
   function saveBrainPatch(patch) {
     if (!state.model) return
     setNotice('general-vision', '保存中…')
@@ -3541,7 +3580,7 @@
     setNotice('general-model', '保存中…')
     post('/model', patch).then(function (data) {
       if (data.ok !== true) return setNotice('general-model', '未保存：' + errorCode(data), true)
-      state.model = { locked: data.locked, reasoningEffort: data.reasoningEffort, localModels: Array.isArray(data.localModels) ? data.localModels : [], localIdleTimeoutSeconds: typeof data.localIdleTimeoutSeconds === 'number' ? data.localIdleTimeoutSeconds : null, searchModel: data.searchModel || (state.model ? state.model.searchModel : null) || { mode: 'follow', provider: '', model: '' }, brainModel: data.brainModel || (state.model ? state.model.brainModel : null) || { mode: 'follow', provider: '', model: '' }, factCheck: data.factCheck || (state.model ? state.model.factCheck : null) || { mode: 'off', threshold: 0.9 }, factCheckStatus: data.factCheckStatus || (state.model ? state.model.factCheckStatus : null) || null, capabilities: data.capabilities || state.model.capabilities, catalog: state.model.catalog }
+      state.model = { locked: data.locked, reasoningEffort: data.reasoningEffort, localModels: Array.isArray(data.localModels) ? data.localModels : [], localIdleTimeoutSeconds: typeof data.localIdleTimeoutSeconds === 'number' ? data.localIdleTimeoutSeconds : null, searchModel: data.searchModel || (state.model ? state.model.searchModel : null) || { mode: 'follow', provider: '', model: '' }, searchSources: Array.isArray(data.searchSources) ? data.searchSources : (state.model && Array.isArray(state.model.searchSources) ? state.model.searchSources : []), brainModel: data.brainModel || (state.model ? state.model.brainModel : null) || { mode: 'follow', provider: '', model: '' }, factCheck: data.factCheck || (state.model ? state.model.factCheck : null) || { mode: 'off', threshold: 0.9 }, factCheckStatus: data.factCheckStatus || (state.model ? state.model.factCheckStatus : null) || null, capabilities: data.capabilities || state.model.capabilities, catalog: state.model.catalog }
       setNotice('general-model', '已保存')
       if (rerender) loadModel(true)
       else setHtml('#generalModel', modelHtml(state.model, state.notices))
@@ -4559,6 +4598,8 @@
       if (action === 'factcheck-run') runFactCheck()
       else if (action === 'model-source-prune') pruneOldIndexes()
       else if (action === 'model-api-save') saveApiSource()
+      else if (action === 'search-source-save') saveSearchSource()
+      else if (action === 'search-source-delete') deleteSearchSource(value)
       else if (action === 'model-api-probe') probeApiSource(value)
       else if (action === 'model-api-delete') deleteApiSource(value)
       else if (action === 'fact-audit-run') runFactAudit()

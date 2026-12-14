@@ -33,6 +33,7 @@ export interface RoutedSearchDeps {
     trace?: (trace: LearnTrace) => void;
     official?: LearnSearchPort;
     useOfficial?: () => boolean;
+    bridge?: () => LearnSearchPort | undefined;
 }
 export declare function createRoutedSearchPort(deps: RoutedSearchDeps): LearnSearchPort;
 export {};
