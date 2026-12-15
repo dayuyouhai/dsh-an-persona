@@ -20,6 +20,8 @@ import type { Tracer } from '../tracing/tracer.js';
 import type { SubjectiveLog } from '../memory/subjective.js';
 import type { ObjectiveLog } from '../memory/objective.js';
 import type { LookupRequest } from '../memory/lookup.js';
+import { type EvidencePack } from '../memory/evidence_pack.js';
+import type { ContextPlan } from '../memory/context_plan.js';
 export interface LaneChat {
     append(role: 'user' | 'persona', text: string, why?: string, attachments?: StoredAttachment[], src?: 'wake', source?: string): unknown;
     recent(limit: number): Array<{
@@ -65,6 +67,8 @@ export interface LaneHostDeps {
     historyLimit: () => number;
     rescheduleRemind: () => void;
     ownerLookup: (request: LookupRequest) => Promise<MemoryHit[]>;
+    ownerLookupPack?: (plan: ContextPlan) => Promise<EvidencePack>;
+    lookupMax?: () => number;
     guestLookup?: (request: LookupRequest) => MemoryHit[];
     pickup?: AttachmentPickupRuntime;
     autoRecall: PipelineWiringDeps['autoRecall'];

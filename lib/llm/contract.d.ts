@@ -1,5 +1,4 @@
 import type { PromptAttachment } from '../core/attachment.js';
-import { type LookupScopeName, type MemoryHit } from '../memory/lookup_kernel.js';
 import type { EvidencePack } from '../memory/evidence_pack.js';
 import type { OwnWordReport } from '../memory/own_words.js';
 import type { TurnRecordDraft } from '../memory/turn_commit.js';
@@ -7,18 +6,11 @@ export type { TurnRecordDraft } from '../memory/turn_commit.js';
 export type { LookupScopeName } from '../memory/lookup_kernel.js';
 import { type CallIntent } from './call_intent.js';
 import type { TriageIntent } from '../core/life_triage.js';
+import { type LookupIntent } from './contract_lookup.js';
 import type { SelfStats } from '../memory/self_stats.js';
 import type { SessionLearnItem } from '../memory/session_learn.js';
+export type { LookupIntent } from './contract_lookup.js';
 export type ActionKind = 'silent' | 'speak' | 'lookup' | 'call';
-export interface LookupIntent {
-    query: string;
-    scope: LookupScopeName;
-    ids?: string[];
-    since?: string;
-    until?: string;
-    limit?: number;
-    order?: 'recent' | 'oldest';
-}
 export interface ExperienceDelta {
     key: string;
     value: string;
@@ -116,7 +108,7 @@ export interface ReasonInput {
     carried?: string[];
     sessionLearn?: SessionLearnItem[];
     todayTimeline?: string[];
-    memories: MemoryHit[];
+    lookupPack?: EvidencePack;
     turnNotes?: string[];
     history?: HistoryTurn[];
     lastUserAt?: string;

@@ -24,5 +24,6 @@ export interface LearnMergeAudit {
 export interface LearnMergeState {
     lastRunAt?: string;
     lastCount?: number;
+    cursor?: string;
     recent?: LearnMergeAudit[];
 }

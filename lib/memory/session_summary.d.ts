@@ -24,5 +24,7 @@ export interface SessionSummaryStore {
     count(): number;
     rebuild(): number;
 }
+export declare const RECENT_SESSION_SUMMARY_COUNT = 2;
 export declare function todayTimelineLines(store: SessionSummaryStore, now: number, before?: string): string[];
+export declare function recentSessionSummaryLines(store: SessionSummaryStore, now?: number, limit?: number): string[];
 export declare function createSessionSummaryStore(db: RecordsDb | undefined): SessionSummaryStore;

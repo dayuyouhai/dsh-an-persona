@@ -4,6 +4,7 @@ import type { Ledger } from '../../memory/db/ledger.js';
 import type { InferPort } from '../../llm/gateway.js';
 import { type AutoLearnPlan, type AutoLearnPlanContext, type AutoLearnPlanInput } from './learn_auto_plan.js';
 import type { LearnDigestRuntime } from '../../controller/learn_digest.js';
+import type { KnowledgeStore } from '../../memory/knowledge.js';
 export type AutoLearnCheck = 'skip' | 'armed' | 'ran';
 export interface AutoLearnScheduler {
     check(): Promise<AutoLearnCheck>;
@@ -21,6 +22,7 @@ export interface AutoLearnDeps {
     note: (text: string) => void;
     context?: () => AutoLearnPlanContext;
     digest?: LearnDigestRuntime;
+    knowledge?: KnowledgeStore;
     migrateLegacy?: () => Promise<void>;
     plan?: (input: AutoLearnPlanInput) => Promise<AutoLearnPlan | undefined>;
     now?: () => number;

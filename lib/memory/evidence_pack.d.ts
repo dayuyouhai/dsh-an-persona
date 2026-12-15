@@ -14,6 +14,8 @@ export interface EvidenceItem {
     inline?: boolean;
     ambient?: boolean;
     slots?: EvidenceSlot[];
+    label?: string;
+    labels?: string[];
     sessionSummary?: string;
     score?: number;
 }
@@ -27,6 +29,7 @@ export interface EvidenceGap {
     required: boolean;
     reason: string;
     hint: string;
+    label?: string;
 }
 export interface EvidencePack {
     items: EvidenceItem[];
@@ -45,13 +48,16 @@ export interface CompileEvidenceDeps {
     now: number;
     before?: string;
     maxItems?: number;
+    gate?: 'strict' | 'wide';
     story?: {
         chatByKey?: (key: string) => ChatRow | undefined;
         summary?: SummaryIndex;
     };
 }
+export type CompilePlanDeps = Omit<CompileEvidenceDeps, 'vectorize' | 'ready'>;
 export declare function emptyEvidence(): EvidencePack;
-export declare function itemOf(slot: EvidenceSlot, hit: MemoryHit, full: string, ambient: boolean, inline?: boolean): EvidenceItem;
+export declare function itemOf(slot: EvidenceSlot, hit: MemoryHit, full: string, ambient: boolean, inline?: boolean, label?: string): EvidenceItem;
+export declare function compilePlan(plan: ContextPlan, deps: CompilePlanDeps): EvidencePack;
 export declare function compileEvidence(input: {
     text: string;
     before?: string;

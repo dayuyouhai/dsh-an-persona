@@ -1,14 +1,16 @@
 import type { PromptAttachment } from '../core/attachment.js';
 import type { SubpluginActionContext } from '../core/subplugin.js';
-import type { FileRowLike } from '../memory/lookup_kernel.js';
+import type { FileRowLike, LookupScopeName } from '../memory/lookup_kernel.js';
 import type { MemoryHit } from '../memory/lookup_hit.js';
+import type { ContextPlan } from '../memory/context_plan.js';
+import type { EvidencePack } from '../memory/evidence_pack.js';
 import type { FsmConfig, FsmState } from '../behavior/fsm.js';
 import type { EventBus } from '../core/event_bus.js';
 import type { ExecutionPlan } from '../behavior/executor.js';
 import type { Guard, GuardVerdict } from '../behavior/guards/base.js';
 import type { Reasoner } from '../llm/client.js';
 import type { TurnRecordDraft } from '../memory/turn_commit.js';
-import type { HistoryTurn, IdentityClaim, LookupIntent, MindCandidate } from '../llm/contract.js';
+import type { HistoryTurn, IdentityClaim, MindCandidate } from '../llm/contract.js';
 import type { ObjectiveLog } from '../memory/objective.js';
 import type { SubjectiveLog } from '../memory/subjective.js';
 import type { Tracer } from '../tracing/tracer.js';
@@ -97,13 +99,13 @@ export interface PipelineDeps {
     objective: ObjectiveLog;
     subjective: SubjectiveLog;
     lookup?: (request: {
-        query: string;
-        scope: LookupIntent['scope'];
-        since?: string;
-        until?: string;
-        limit?: number;
+        ids?: string[];
+        query?: string;
+        scope?: LookupScopeName;
         onFiles?: (rows: FileRowLike[]) => void;
     }) => Promise<MemoryHit[]>;
+    lookupPack?: (plan: ContextPlan) => Promise<EvidencePack>;
+    lookupMax?: () => number;
     pickupFiles?: (rows: FileRowLike[]) => Promise<PromptAttachment[]>;
     autoRecall?: (input: AutoRecallInput) => Promise<AutoRecallResult>;
     recallUsage?: (surfaced: string[], used: string[] | undefined) => void;

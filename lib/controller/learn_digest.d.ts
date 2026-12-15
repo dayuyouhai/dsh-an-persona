@@ -1,5 +1,5 @@
 import type { KnowledgeDraft, KnowledgeEntry } from '../core/learn.js';
-import { type LearnTopic } from '../core/learn_topic.js';
+import { type LearnDigestTarget } from '../core/learn_topic.js';
 import type { KnowledgeStore } from '../memory/knowledge.js';
 import type { InferPort } from '../llm/gateway.js';
 export interface DigestOutcome {
@@ -10,7 +10,7 @@ export interface DigestOutcome {
     message?: string;
 }
 export interface LearnDigestRuntime {
-    consolidate(topic: LearnTopic): Promise<DigestOutcome>;
+    consolidate(topic: LearnDigestTarget): Promise<DigestOutcome>;
 }
 export interface LearnDigestDeps {
     knowledge: KnowledgeStore;
@@ -26,4 +26,6 @@ export declare function parseDigest(raw: string): {
     kind: 'bad';
     message: string;
 };
+export declare function digestBody(value: string): string;
+export declare function digestBodyLength(value: string): number;
 export declare function createLearnDigestRuntime(deps: LearnDigestDeps): LearnDigestRuntime;

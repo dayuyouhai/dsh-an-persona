@@ -1,5 +1,5 @@
 import type { LearnAutoSource } from '../../core/learn_auto.js';
-import type { LearnTopicView } from '../../core/learn_topic.js';
+import type { LearnTopic, LearnTopicView } from '../../core/learn_topic.js';
 import type { InferPort } from '../../llm/gateway.js';
 export interface AutoLearnPlanContext {
     summary?: string;
@@ -34,4 +34,6 @@ export interface AutoLearnPlanInput extends AutoLearnPlanContext {
     blockedSeries: string[];
 }
 export declare function parseAutoLearnPlan(raw: string, sources: LearnAutoSource[], fallbackKeyword: string | undefined, allowInvent: boolean, needTopic?: boolean): AutoLearnPlan | undefined;
+export declare function keywordFromTopic(topic: LearnTopic): string | undefined;
+export declare function fallbackFocus(source: LearnAutoSource, keyword: string | undefined, topic: LearnTopic): string;
 export declare function planAutoLearn(infer: InferPort, input: AutoLearnPlanInput, hasSearchModel?: boolean): Promise<AutoLearnPlan | undefined>;

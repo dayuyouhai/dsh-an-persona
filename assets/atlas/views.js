@@ -1260,7 +1260,7 @@
       '<div class="form-grid nums">' +
       tightField('默认检索次数', '一轮最多查几次记忆，1–10 次，默认 5 次。', numberInput('search:maxRounds', '默认检索次数', rounds, 1, 10, '次', 1)) +
       tightField('证据条数下限', '只夹住上限，不会凭空补条；1–24 条，默认 3 条。', numberInput('search:evidenceMin', '证据条数下限', evidenceMin, 1, 24, '条', 1)) +
-      tightField('证据条数上限', '进 prompt 的证据最多几条，1–24 条，默认 5 条；上限不会低于下限。', numberInput('search:evidenceMax', '证据条数上限', evidenceMax, 1, 24, '条', 1)) +
+      tightField('证据条数上限', '进 prompt 的证据最多几条，1–24 条，默认 5 条；上限不会低于下限。她自己查一次也照这个数翻倍取，但不会再单开一个上限。', numberInput('search:evidenceMax', '证据条数上限', evidenceMax, 1, 24, '条', 1)) +
       '</div>' +
       field('对象路由', '默认开启：有唯一对象证据就只答对象成员，没有就回落普通检索；影子只记录不接管。', '<select class="form-input" data-settings-select="object-router" data-original="' + esc(objectRouter) + '">' + routerOptions + '</select>') +
       '<h4>向量模型</h4>' +
@@ -3029,7 +3029,7 @@
 
   function learnTopicsHtml(autoStatus) {
     var topics = Array.isArray(autoStatus && autoStatus.topics) ? autoStatus.topics : []
-    var statusLabels = { active: '进行中', parked: '等待恢复', closed: '已归档' }
+    var statusLabels = { active: '进行中', parked: '等待恢复', closed: '待恢复' }
     var stopLabels = {
       depth: '到深度预算', stalled: '连续空页（旧）', series: '系列到预算', done: '已收口',
       migrated: '旧茶线迁移', quota: '领域配额', source: '搜索源故障', saturated: '没有新事实',
@@ -3051,13 +3051,15 @@
         (num(topic.stalled) > 0 ? tag('无新事实 ' + num(topic.stalled) + ' 次') : '') +
         (num(topic.sourceMisses) > 0 ? tag('0 源 ' + num(topic.sourceMisses) + ' 次') : '') +
         (topic.stopReason ? tag('停因：' + (stopLabels[topic.stopReason] || topic.stopReason)) : '') +
+        (topic.retryAt ? tag('自动恢复 ' + fmtDateTime(topic.retryAt)) : '') +
+        (topic.digestError ? tag('整理受阻，会自动重试') : '') +
         '</div>' +
         '<div class="field-hint">' + esc(topic.question || '') + '</div>' +
         (open.length === 0 ? '' : '<div class="field-hint">还空着：' + esc(open.join('；')) + '</div>') +
         '</div>'
     }).join('')
     return '<div class="box learn-overview-box"><h3>学习主题</h3>' +
-      '<p>' + selfRef() + '手上的主题板：active 最多 3 个，按最久没碰的轮换；有来源但连续两次没有新事实才归档，0 源只换问法、不扣题；搜索源故障时题目保持不动，源恢复后自动放回。</p>' +
+      '<p>' + selfRef() + '手上的主题板：active 最多 3 个，按最久没碰的轮换；关掉的题也会按下一恢复时刻自动回来，不永久关闭；积压的学问整理优先于开新题。</p>' +
       sourceBanner +
       (rows === ''
         ? '<div class="field-hint">还没有主题板记录；开始自主学习后，' + selfRef() + '手上的题会显示在这里。</div>'

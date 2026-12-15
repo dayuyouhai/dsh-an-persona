@@ -53,5 +53,3 @@ export interface HitContext {
     personId: string;
 }
 export declare function lineHits(ctx: HitContext, lines: HitLine[]): MemoryHit[];
-export declare const HITS_TEXT_CHAR_BUDGET = 4000;
-export declare function hitsText(hits: MemoryHit[], budget?: number): string[];

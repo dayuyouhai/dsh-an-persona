@@ -13,6 +13,7 @@ import type { SearchMode } from '../config/schema.js';
 import { type AutoRecallResult } from './auto_recall.js';
 import type { ObjectIndexView } from '../memory/object_health.js';
 import { type OwnWordReport } from '../memory/own_words.js';
+import { type LookupPackWiring } from './lookup_pack_wiring.js';
 export interface VectorStatusReport {
     mode: SearchMode;
     model: VectorStatus;
@@ -63,7 +64,7 @@ export interface VectorWiring {
     chunkPending(): number;
     drainChunk(limit?: number): Promise<VectorDrainResult | undefined>;
 }
-export interface SearchLayer {
+export interface SearchLayer extends LookupPackWiring {
     lookup: (request: LookupRequest) => MemoryHit[];
     guestLookup: (request: LookupRequest) => MemoryHit[];
     vectors: VectorWiring;
@@ -71,7 +72,6 @@ export interface SearchLayer {
         text: string;
         before?: string;
     }) => Promise<AutoRecallResult>;
-    recallUsage: (surfaced: string[], used: string[] | undefined) => void;
     ownWords: (text: string, personId: string) => OwnWordReport;
 }
 export interface GuestSources {

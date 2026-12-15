@@ -3,10 +3,10 @@ import type { ChunkSource } from './db/chunk_store.js';
 import type { KnowledgeEntry } from '../core/learn.js';
 import type { SearchMode } from '../core/search_mode.js';
 import type { RetrievalTraceSink } from './retrieval_trace.js';
-import { LOOKUP_SCOPES, LOOKUP_SCOPE_NAMES, LOOKUP_KINDS, lineHits, hitsText, type LookupKind, type LookupScope, type LookupScopeName, type MemoryHit, type HitLine } from './lookup_hit.js';
+import { LOOKUP_SCOPES, LOOKUP_SCOPE_NAMES, LOOKUP_KINDS, lineHits, type LookupKind, type LookupScope, type LookupScopeName, type MemoryHit, type HitLine } from './lookup_hit.js';
 import type { RecordsDb } from './db/store.js';
 import type { RecallPointer } from './recall_store.js';
-export { LOOKUP_SCOPES, LOOKUP_SCOPE_NAMES, LOOKUP_KINDS, lineHits, hitsText };
+export { LOOKUP_SCOPES, LOOKUP_SCOPE_NAMES, LOOKUP_KINDS, lineHits };
 export type { LookupScope, LookupScopeName, LookupKind, MemoryHit, HitLine };
 export interface ChatAttachmentRow {
     kind: 'image' | 'text' | 'file';
@@ -149,7 +149,6 @@ export interface LookupRequest {
     personId?: string;
     audience?: 'owner' | 'guest' | 'public';
     query?: string;
-    tokenBudget?: number;
     since?: string;
     until?: string;
     limit?: number;
@@ -202,7 +201,6 @@ export interface LookupContext {
     ftsNeedles?: string[];
     limit: number;
     oldest: boolean;
-    tokenBudget?: number;
     since: string | undefined;
     until: string | undefined;
     mode: SearchMode;

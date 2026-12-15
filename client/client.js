@@ -760,8 +760,6 @@ window.__ModuleLoader__.load({
       
       const stickRef = React.useRef(true)
       
-      const liveRef = React.useRef('')
-      
       
       const [viewer, setViewer] = React.useState(null)
       
@@ -791,8 +789,6 @@ window.__ModuleLoader__.load({
             if (!alive) return
             if (data && data.ok === true) {
               setMessages((previous) => mergeDockMessages(previous, (data.messages || []).map((message) => dockMessageOf(message))))
-              const newest = (data.messages || []).filter((m) => m !== null && typeof m.id === 'string')
-              liveRef.current = newest.length === 0 ? '' : newest[newest.length - 1].id
               setHasMore(data.hasMore === true)
             }
             setHistoryLoaded(true)
@@ -836,11 +832,7 @@ window.__ModuleLoader__.load({
         const check = () => {
           
           if (open) {
-            const after = liveRef.current
-            const query = after === ''
-              ? `${API}/dock/history?limit=30`
-              : `${API}/dock/history?limit=50&after=${encodeURIComponent(after)}`
-            fetch(query, { credentials: 'same-origin' })
+            fetch(`${API}/dock/history?limit=50`, { credentials: 'same-origin' })
               .then((response) => response.json())
               .then((data) => {
                 if (!alive || !data || data.ok !== true) return
@@ -852,9 +844,11 @@ window.__ModuleLoader__.load({
                 const atBottom = node === null || node.scrollHeight - node.scrollTop - node.clientHeight < 48
                 stickRef.current = atBottom
                 setMessages((previous) => mergeDockMessages(previous, fresh.map((m) => dockMessageOf(m))))
-                liveRef.current = latest.id
-                lastSeenRef.current = latest.id
-                writeDockPrefs({ lastSeenId: latest.id })
+                
+                if (lastSeenRef.current !== latest.id) {
+                  lastSeenRef.current = latest.id
+                  writeDockPrefs({ lastSeenId: latest.id })
+                }
               })
               .catch(() => {
                 
@@ -882,6 +876,7 @@ window.__ModuleLoader__.load({
               
               if (first && lastSeenRef.current === '') {
                 
+                lastSeenRef.current = latest.id
                 writeDockPrefs({ lastSeenId: latest.id })
                 for (const m of fresh) toastedRef.current.add(m.id)
                 return

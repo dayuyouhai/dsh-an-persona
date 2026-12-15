@@ -14,5 +14,6 @@ export interface PickFactsOptions {
     muted: ReadonlySet<string>;
     max?: number;
     maxDerived?: number;
+    gate?: 'strict' | 'wide';
 }
 export declare function pickFacts(hits: MemoryHit[], options: PickFactsOptions): PointerRow[];

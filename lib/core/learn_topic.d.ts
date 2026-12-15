@@ -20,14 +20,31 @@ export interface LearnTopic {
     lastAt?: string;
     stopReason?: LearnTopicStopReason;
     heldAt?: string;
+    retryAt?: string;
+    revives: number;
     digestId?: string;
     digestError?: string;
+    digestRetryAt?: string;
+    digestAttempts?: number;
+}
+export interface LearnDigestTarget {
+    id: string;
+    label: string;
+    question: string;
+    seriesId: string;
+    seriesLabel: string;
+    domain: string;
+    tags: string[];
+    openQuestions: string[];
+    entryIds?: string[];
+    digestId?: string;
 }
 export interface LearnSeries {
     id: string;
     label: string;
     domain: string;
     createdAt: string;
+    depthBonus?: number;
 }
 export interface LearnTopicRun {
     at: string;
@@ -60,6 +77,10 @@ export interface LearnTopicView {
     sourceMisses: number;
     usedQueries: string[];
     stopReason?: LearnTopicStopReason;
+    retryAt?: string;
+    revives: number;
+    digestError?: string;
+    digestRetryAt?: string;
 }
 export interface LearnSeriesView {
     id: string;
@@ -85,7 +106,24 @@ export declare const LEARN_TOPIC_POLICY: {
     readonly maxRecent: 50;
     readonly digestContentMax: 2400;
     readonly digestSideMax: 600;
+    readonly digestCompressMinSource: 1200;
+    readonly digestCompressRatio: 0.9;
+    readonly reviveBaseMs: {
+        readonly unsearchable: number;
+        readonly saturated: number;
+        readonly depth: number;
+        readonly series: number;
+        readonly stalled: number;
+        readonly done: number;
+        readonly migrated: number;
+        readonly quota: number;
+        readonly source: 0;
+    };
+    readonly reviveMaxMs: number;
+    readonly digestRetryBaseMs: number;
+    readonly digestRetryMaxMs: number;
 };
+export declare function reviveDelayMs(reason: LearnTopicStopReason, revives: number): number;
 export declare function emptyTopicBoard(): LearnTopicBoard;
 export declare function topicView(topic: LearnTopic): LearnTopicView;
 export declare function seriesView(board: LearnTopicBoard, series: LearnSeries): LearnSeriesView;
