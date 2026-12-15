@@ -35,6 +35,7 @@ export interface FeedSummary {
     why?: string;
     skipped?: boolean;
     failure?: boolean;
+    commitTurn?: (chatIds?: string[]) => void;
 }
 export interface MemoryView {
     objective: number;

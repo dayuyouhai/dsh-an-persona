@@ -1,16 +1,14 @@
 import type { InferPort } from '../llm/gateway.js';
-import { type EventInput, type EventLog, type EventRecord } from '../memory/events.js';
 import type { Disposition } from '../memory/disposition.js';
 import type { FactQuote, ImpressionKind } from '../memory/people_belief.js';
 import { type FactCandidate, type FactGuardReviewPort } from './consolidation_facts.js';
 import type { RelationScore } from '../memory/people.js';
-import { type ConsolidationTurn } from './consolidation_spans.js';
+import type { ConsolidationTurn } from './consolidation_spans.js';
 import { type ConsolidationFailure } from './consolidation_verdict.js';
 export type { ConsolidationTurn } from './consolidation_spans.js';
 export interface ConsolidationDeps {
     infer: InferPort;
     factGuard?: FactGuardReviewPort;
-    events: EventLog;
     turns: ConsolidationTurn[];
     from: string;
     to: string;
@@ -61,15 +59,12 @@ export interface ConsolidationDeps {
     maxWaitMs?: number;
 }
 export interface ConsolidationResult {
-    events: number;
     reason?: string;
     failure?: ConsolidationFailure;
     prompt?: {
         system: string;
         sent: string;
     };
-    pendingEvents?: EventInput[];
-    written?: EventRecord[];
     terms: Array<{
         text: string;
         why: string;

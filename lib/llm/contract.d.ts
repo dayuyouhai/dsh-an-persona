@@ -2,6 +2,8 @@ import type { PromptAttachment } from '../core/attachment.js';
 import { type LookupScopeName, type MemoryHit } from '../memory/lookup_kernel.js';
 import type { EvidencePack } from '../memory/evidence_pack.js';
 import type { OwnWordReport } from '../memory/own_words.js';
+import type { TurnRecordDraft } from '../memory/turn_commit.js';
+export type { TurnRecordDraft } from '../memory/turn_commit.js';
 export type { LookupScopeName } from '../memory/lookup_kernel.js';
 import { type CallIntent } from './call_intent.js';
 import type { TriageIntent } from '../core/life_triage.js';
@@ -51,6 +53,7 @@ export interface ReasonedOutput {
     lookup?: LookupIntent;
     used?: string[];
     learn?: LearnIntent;
+    record?: TurnRecordDraft;
     triage?: TriageIntent;
     call?: CallIntent;
     identity?: IdentityClaim;
@@ -109,8 +112,8 @@ export interface ReasonInput {
     scene?: string[];
     evidence?: EvidencePack;
     ownWords?: OwnWordReport;
-    sessionSummary?: string;
     dayDigest?: string[];
+    carried?: string[];
     sessionLearn?: SessionLearnItem[];
     todayTimeline?: string[];
     memories: MemoryHit[];

@@ -1,10 +1,10 @@
 import type { FactGuardReviewPort } from '../../controller/consolidation_facts.js';
 export { retryPolicyOf, retrySkippedAction } from '../../controller/consolidation_wiring.js';
 import type { ConsolidationResult } from '../../controller/consolidation_run.js';
+import type { EventLog } from '../../memory/events.js';
 import type { ConsolidationBatchInfo, ConsolidationWiring, ChatSource } from '../../controller/consolidation_wiring.js';
 import type { Ledger } from '../../memory/db/ledger.js';
 import type { PeopleRuntime } from '../../memory/people_runtime.js';
-import type { EventLog } from '../../memory/events.js';
 import type { Disposition, DispositionReading } from '../../memory/disposition.js';
 import type { InferPort } from '../../llm/gateway.js';
 import type { KnowledgeStore } from '../../memory/knowledge.js';
@@ -26,8 +26,8 @@ export interface MemoryRuntimeDeps {
     chat: ChatSource;
     chatOf?: (scope: string) => ChatSource;
     scopes?: () => string[];
-    events: EventLog;
     people: PeopleRuntime;
+    events: EventLog;
     persona: {
         profile: () => PersonaProfile;
         disposition: () => DispositionReading;
@@ -89,7 +89,6 @@ export interface MemoryRuntimeDeps {
         maxRetries: number;
     };
     sessionSummary?: SessionSummaryStore;
-    summaryTurns?: () => number;
     factGuard?: FactGuardReviewPort;
     onBatchApplied?: (result: ConsolidationResult, batch: ConsolidationBatchInfo) => void;
 }

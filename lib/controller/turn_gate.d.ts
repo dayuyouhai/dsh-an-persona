@@ -10,6 +10,7 @@ export interface TurnInput {
     files?: StoredFile[];
     from?: string;
     record?: () => void;
+    deferCommit?: boolean;
 }
 export type TurnInner = (input: TurnInput, hooks?: {
     onMessage?: (text: string, index: number) => void;

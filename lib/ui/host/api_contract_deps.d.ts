@@ -218,6 +218,7 @@ export type PersonaApiDeps = import('../../kernel/contracts/http.js').KernelHttp
         attachments?: PromptAttachment[];
         files?: StoredFile[];
         record?: () => void;
+        deferCommit?: boolean;
     }, hooks?: {
         onMessage?: (text: string, index: number) => void;
     }) => Promise<FeedSummary>;

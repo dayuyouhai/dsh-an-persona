@@ -1,5 +1,5 @@
-import type { InferPort } from '../llm/gateway.js';
 import { type EventLog } from '../memory/events.js';
+import type { InferPort } from '../llm/gateway.js';
 import type { Watermark } from '../memory/watermark.js';
 import { type ConsolidationResult } from './consolidation_run.js';
 import type { FactGuardReviewPort } from './consolidation_facts.js';
@@ -29,16 +29,6 @@ export interface ConsolidationRunnerDeps {
     hasCard?: (scope: string) => boolean;
     observations?: () => Array<{
         text: string;
-    }>;
-    knownEvents?: () => Array<{
-        id: string;
-        title: string;
-        at: string;
-    }>;
-    knownEventsOf?: (scope: string) => Array<{
-        id: string;
-        title: string;
-        at: string;
     }>;
     knownPending?: () => Array<{
         id: string;

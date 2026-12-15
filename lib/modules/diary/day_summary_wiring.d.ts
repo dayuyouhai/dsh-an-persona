@@ -26,14 +26,12 @@ export interface DaySummaryWiring {
     due(): string | undefined;
     write(date: string): Promise<void>;
     append(input: DaySegmentInput): void;
-    appendBatch(result: {
-        written?: Array<{
-            id: string;
-            at: string;
-            from?: string;
-            to?: string;
-        }>;
-    }, batch: {
+    appendBatch(events: Array<{
+        id: string;
+        at: string;
+        from?: string;
+        to?: string;
+    }>, batch: {
         from: string;
         to: string;
         boundary?: string;

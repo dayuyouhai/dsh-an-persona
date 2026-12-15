@@ -18,6 +18,7 @@ export interface LaneFeedInput {
     files?: StoredFile[];
     from?: string;
     record?: () => void;
+    deferCommit?: boolean;
 }
 export interface LaneOptions {
     mergeWindowMs: number | (() => number);

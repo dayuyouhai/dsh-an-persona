@@ -53,7 +53,8 @@ export interface PipelineWiringDeps {
     runAction?: (name: string, args: Record<string, unknown>, context: SubpluginActionContext) => Promise<ActionRun>;
     history: () => HistoryTurn[];
     lastUserAt?: (before?: string) => string | undefined;
-    sessionSummary?: PipelineDeps['sessionSummary'];
+    carried?: PipelineDeps['carried'];
+    turnCommit?: PipelineDeps['turnCommit'];
     dayDigest?: PipelineDeps['dayDigest'];
     receipt?: PipelineDeps['receipt'];
     saveReceipt?: PipelineDeps['saveReceipt'];

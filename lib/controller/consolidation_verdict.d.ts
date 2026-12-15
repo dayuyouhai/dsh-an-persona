@@ -5,3 +5,5 @@ export declare function judgeOutput(text: string): {
     reason: string;
 };
 export declare function retryableFailure(failure: ConsolidationFailure | undefined): boolean;
+export declare function environmentFailure(failure: ConsolidationFailure | undefined): boolean;
+export declare function environmentReason(reason: string): boolean;

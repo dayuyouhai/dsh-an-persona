@@ -33,8 +33,8 @@ export interface ConsolidationWiringDeps {
     chat: ChatSource;
     chatOf?: (scope: string) => ChatSource;
     scopes?: () => string[];
-    events: EventLog;
     people: PeopleRuntime;
+    events: EventLog;
     disposition: () => DispositionReading;
     applyDisposition: (score: Disposition & {
         why: string;
@@ -61,11 +61,6 @@ export interface ConsolidationWiringDeps {
         ok: boolean;
         error?: string;
     };
-    knownEvents?: () => Array<{
-        id: string;
-        title: string;
-        at: string;
-    }>;
     knownPending?: () => Array<{
         id: string;
         text: string;
@@ -94,7 +89,6 @@ export interface ConsolidationWiringDeps {
     canRun: () => boolean;
     enabled: () => boolean;
     sessionSummary?: SessionSummaryStore;
-    summaryTurns?: () => number;
     onBatchApplied?: (result: ConsolidationResult, batch: ConsolidationBatchInfo) => void;
     retryPolicy?: () => {
         retry: boolean;

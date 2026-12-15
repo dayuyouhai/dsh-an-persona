@@ -24,7 +24,7 @@ export interface LookupLoopInput {
     attachments?: PromptAttachment[];
     evidence?: EvidencePack;
     ownWords?: OwnWordReport;
-    sessionSummary?: string;
+    carried?: string[];
     dayDigest?: string[];
     sessionLearn?: SessionLearnItem[];
     from?: string;

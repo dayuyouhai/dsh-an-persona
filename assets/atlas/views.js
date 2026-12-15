@@ -372,9 +372,6 @@
     var markedLocal = localTarget
       ? localModels.some(function (one) { return one && one.provider === localTarget.provider && one.model === localTarget.model })
       : false
-    var localHint = localTarget
-      ? 'qw / bd / gguf / Ollama 标签会自动识别；这里勾选后强制按本地模型处理（当前 ' + localIdle + ' 秒无增量）'
-      : '先选择模型后才能标记'
     var effort = data.reasoningEffort || ''
     var caps = data.capabilities || null
     var search = data.searchModel || { mode: 'follow', provider: '', model: '', official: false }
@@ -418,8 +415,8 @@
     return '<h3>模型</h3><p>聊天用它；识图、搜索、整理不指定时跟随它，指定后直接用指定模型。</p>' +
       field('默认模型', 'DSH 当前：' + currentLabel, '<select class="form-input" data-settings-select="model">' + options + '</select>') +
       effortField +
-      field('本地空闲超时', '本地模型 prefill 慢时可调长：多少秒没有新内容才判超时；30–1800 秒，缺省 90。线上模型固定 20 秒', numberInput('model:local-idle', '本地空闲超时（秒）', localIdle, 30, 1800, '秒', 1)) +
-      toggleInput('model:local', '标记当前模型为本地模型', markedLocal, localHint) +
+      '<div class="form-row inline"><div class="field-name">本地空闲超时</div>' + numberInput('model:local-idle', '本地空闲超时（秒）', localIdle, 30, 1800, '秒', 1) + '</div>' +
+      toggleInput('model:local', '标记当前模型为本地模型', markedLocal) +
       capHint +
       (Array.isArray(catalog.failures) && catalog.failures.length ? '<p class="field-hint">部分目录读取失败：' + esc(catalog.failures.map(function (f) { return f.name || f.id }).join('、')) + '</p>' : '') +
       '<div class="model-search-sep" role="separator" aria-hidden="true"></div>' +
@@ -440,18 +437,17 @@
     }).join('')
     var rows = sources.length === 0
       ? '<p class="field-hint">还没有搜索源。没配的 provider 会用模型自带搜索，拿不到 URL。</p>'
-      : '<div class="api-source-list">' + sources.map(function (one) {
+      : '<div class="api-source-list tight">' + sources.map(function (one) {
         return '<div class="api-source-row">' +
           '<span class="api-source-name">' + esc(one.provider) + '</span>' +
-          '<span class="api-source-meta mono">' + esc(one.url) + (one.key ? ' · 已配令牌' : ' · 无令牌') + '</span>' +
+          '<span class="api-source-meta mono" title="' + esc(one.url) + '">' + esc(one.url) + (one.key ? ' · 已配令牌' : ' · 无令牌') + '</span>' +
           '<span class="api-source-actions"><button type="button" class="quick-btn" data-settings-action="search-source-delete" data-value="' + esc(one.provider) + '">删除</button></span>' +
           '</div>'
       }).join('') + '</div>'
     return '<div class="model-search-sep" role="separator" aria-hidden="true"></div>' +
       '<div class="group-name">搜索源（按 provider）</div>' +
-      '<p class="field-hint">给某个 provider 填桥接地址（如 http://192.168.0.188:8790/v1），选中它的模型时检索直接调 /search 拿真实 URL；没配的 provider 回到模型自带搜索。失败如实报，不回落。</p>' +
       rows +
-      '<div class="form-grid api-form">' +
+      '<div class="form-grid api-form tight">' +
       '<select class="form-input" data-settings-input="ss-provider">' + options + '</select>' +
       '<input class="form-input" type="text" data-settings-input="ss-url" placeholder="http://192.168.0.188:8790/v1" autocomplete="off">' +
       '<input class="form-input" type="password" data-settings-input="ss-key" placeholder="桥接令牌（可空）" autocomplete="off">' +
@@ -929,11 +925,12 @@
   }
 
   
-  function rejectHtml(settings, stats, notices) {
+  function rejectHtml(settings, stats, notices, ui) {
     var data = settings || {}
     var st = stats || {}
     var sources = Array.isArray(st.sources) ? st.sources : []
     var purposes = Array.isArray(st.purposes) ? st.purposes : []
+    var open = !!(ui && ui.detailsOpen && ui.detailsOpen['reject-ledger'])
     var rows = sources.slice(0, 5).map(function (row) {
       return '<div class="stat-line"><span>' + esc(row.source) + '</span><span>' + esc(num(row.count)) + ' 次</span></div>'
     }).join('')
@@ -943,14 +940,16 @@
       '<div class="form-grid">' +
       field('最多打回', '一次回答最多重写几次；0 = 只判定不重试', numberInput('reject:retries', '最多打回', num(data.retries, 1), 0, 3, '次')) +
       '</div>' +
-      '<div class="group-name">账本</div>' +
-      '<p class="field-hint">总打回 <b>' + esc(num(st.total)) + '</b> 次；今天 <b>' + esc(num(st.today)) + '</b> 次。' +
+      
+      '<details class="ledger-details" data-settings-details="reject-ledger"' + (open ? ' open' : '') + '>' +
+      '<summary class="field-hint">总打回 <b>' + esc(num(st.total)) + '</b> 次；今天 <b>' + esc(num(st.today)) + '</b> 次。' +
       (st.lastAt ? '最近一次 ' + esc(fmtTime(st.lastAt)) + (st.lastSource ? ' · ' + esc(st.lastSource) : '') + (st.lastPurpose ? ' · ' + esc(st.lastPurpose) : '') + '。' : '') +
-      '</p>' +
+      '</summary>' +
       '<p class="field-hint">轮次：' + (purposes.length === 0 ? '还没有' : purposes.slice(0, 5).map(function (row) { return esc(row.purpose) + ' ' + esc(num(row.count)) + ' 次' }).join(' · ')) + '</p>' +
       (rows === ''
         ? '<p class="field-hint">还没有打回记录。第一次触发后会在这里按来源累计。</p>'
         : '<div class="field-hint">' + rows + '</div>') +
+      '</details>' +
       noticeBlock(notices, 'general-reject')
   }
 
@@ -2437,13 +2436,9 @@
     var data = context || {}
     var win = data.window || {}
     var limit = num(win.historyLimit, 10)
-    var summaryTurns = num(win.summaryTurns, 30)
     return '<h3>最近对话</h3><p>每轮带几轮上文进模型。一轮是你一句加' + selfRef() + '一句，约 40 字。</p>' +
       field('历史轮数', '0 = 每轮只看当前这一句，回复之间不会互相承接',
         numberInput('context:historyLimit', '历史轮数', limit, 0, 40, '轮')) +
-      '<h3>会话摘要</h3><p>把最近这段对话收成一段摘要，放在之后的上下文里；按会话分段保留，历史不会被覆盖。</p>' +
-      field('整理轮数', '一次整理最多收多少轮；满 6 小时、攒够轮数或标了边界会触发，不是等满才收',
-        numberInput('context:summaryTurns', '整理轮数', summaryTurns, 10, 60, '轮')) +
       (data.available === false ? '<p>这个面板还没有聊天记录：调多少都不生效，先在浮球里说几句。</p>' : '') +
       noticeBlock(notices, 'memory-context')
   }

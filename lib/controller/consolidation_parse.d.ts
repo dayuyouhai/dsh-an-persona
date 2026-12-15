@@ -2,16 +2,6 @@ import { type Disposition } from '../memory/disposition.js';
 import { type FactExpr } from '../memory/fact_expr.js';
 import { type ImpressionKind } from '../memory/people_belief.js';
 import { type RelationScore } from '../memory/people.js';
-export interface EventDraft {
-    title: string;
-    what: string;
-    entities: string[];
-    stance?: string;
-    weight: number;
-    repeatOf?: string;
-    repeatOfRef?: number;
-    atTurn?: number;
-}
 export declare function fillEntities(raw: string[], text: string): string[];
 export declare function extractTerms(text: string): Array<{
     text: string;
@@ -77,7 +67,6 @@ export declare function extractSelfTermCloses(text: string, known?: Array<{
     id: string;
 }>): string[] | undefined;
 export declare function extractPrefer(text: string): string | undefined;
-export declare function extractEvents(text: string): EventDraft[] | undefined;
 export declare function extractOwn(text: string): {
     text: string;
     why: string;

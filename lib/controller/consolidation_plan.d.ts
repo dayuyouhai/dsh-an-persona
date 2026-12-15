@@ -23,6 +23,7 @@ export interface PlanContext {
     now: () => number;
     lastRunAt: Map<string, number>;
     auditedScopes: Set<string>;
+    bootAt: number;
 }
 export interface Planner {
     orderedScopes(options: MaybeRunOptions): string[];

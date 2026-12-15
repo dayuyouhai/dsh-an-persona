@@ -5,6 +5,7 @@ import type { SubpluginActionContext } from '../core/subplugin.js';
 import type { Ledger } from '../memory/db/ledger.js';
 import type { DaySummaryStore } from '../memory/day_summary.js';
 import type { SessionSummaryStore } from '../memory/session_summary.js';
+import type { TurnCommitStore } from '../memory/turn_commit.js';
 import type { MemoryHit } from '../memory/lookup_hit.js';
 import type { SelfStats } from '../memory/self_stats.js';
 import type { PipelineWiringDeps } from './pipeline_wiring.js';
@@ -34,6 +35,7 @@ export interface LaneHostDeps {
     chatLog: LaneChat;
     day: DaySummaryStore;
     session: SessionSummaryStore;
+    turnCommits?: TurnCommitStore;
     objective: ObjectiveLog;
     chatOf: (scope: string) => LaneChat;
     objectiveOf: (scope: string) => ObjectiveLog;
@@ -84,4 +86,4 @@ export interface LaneHostDeps {
     runAction?: (name: string, args: Record<string, unknown>, context: SubpluginActionContext) => Promise<ActionRun>;
 }
 export declare function createLaneDepsFactory(host: LaneHostDeps): (scope: string) => PipelineWiringDeps;
-export declare function createLaneRecorder(host: Pick<LaneHostDeps, 'chatLog' | 'chatOf'>): (scope: string, role: 'user' | 'persona', text: string, source?: string, attachments?: StoredAttachment[]) => void;
+export declare function createLaneRecorder(host: Pick<LaneHostDeps, 'chatLog' | 'chatOf'>): (scope: string, role: 'user' | 'persona', text: string, source?: string, attachments?: StoredAttachment[]) => string | undefined;

@@ -841,7 +841,7 @@
     setHtml('#generalWake', behaviorHtml(data.wake, state.notices))
     setHtml('#lifeNow', lifeNowHtml(data.life, data.lifeStats))
     setHtml('#generalLife', lifeHtml(data.life, data.lifeStats, state.notices))
-    setHtml('#generalReject', rejectHtml(data.reject, data.rejectStats, state.notices))
+    setHtml('#generalReject', rejectHtml(data.reject, data.rejectStats, state.notices, state.ui))
     setHtml('#generalWeather', weatherHtml(data.weather, data.weatherStatus, state.notices))
     setHtml('#generalSearch', searchHtml(data.search, state.notices, state.modelAssets, state.vectorSources, state.apiSources, state.ui, state.dshModels))
     setHtml('#generalVision', visionHtml(state.vision, state.notices, state.model))
@@ -2680,7 +2680,7 @@
           state.persona.rejectStats = data.stats || state.persona.rejectStats
         }
         setNotice('general-reject', enabling ? '已开启：非 JSON 输出会打回重试' : '已关闭：散文会按旧兜底发出')
-        setHtml('#generalReject', rejectHtml(state.persona && state.persona.reject, state.persona && state.persona.rejectStats, state.notices))
+        setHtml('#generalReject', rejectHtml(state.persona && state.persona.reject, state.persona && state.persona.rejectStats, state.notices, state.ui))
       }).catch(function (error) {
         setNotice('general-reject', '保存失败：' + (error && error.message ? error.message : String(error)), true)
       })
@@ -3699,7 +3699,7 @@
         }
         el.setAttribute('data-original', String(next))
         setNotice('general-reject', '已保存')
-        setHtml('#generalReject', rejectHtml(state.persona && state.persona.reject, state.persona && state.persona.rejectStats, state.notices))
+        setHtml('#generalReject', rejectHtml(state.persona && state.persona.reject, state.persona && state.persona.rejectStats, state.notices, state.ui))
       }).catch(function (error) {
         setNotice('general-reject', '保存失败：' + (error && error.message ? error.message : String(error)), true)
       })

@@ -18,4 +18,5 @@ export interface JobStateStore {
     release(id: string, at: number, error: string): void;
     reset(id: string): void;
     recover(at: number): void;
+    revive(id: string, at: number, attempts: number): void;
 }

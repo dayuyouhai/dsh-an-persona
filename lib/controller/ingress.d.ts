@@ -29,7 +29,7 @@ export interface Ingress {
 }
 export interface IngressDeps {
     laneDeps: (scope: string) => PipelineWiringDeps;
-    record: (scope: string, role: 'user' | 'persona', text: string, source?: string, attachments?: StoredAttachment[]) => void;
+    record: (scope: string, role: 'user' | 'persona', text: string, source?: string, attachments?: StoredAttachment[]) => string | undefined;
     afterTurn?: (scope: string) => void;
     ingestMedia?: (media: IncomingMedia) => Promise<IngestedMedia | undefined>;
     note: (message: string) => void;

@@ -38,6 +38,7 @@ export interface WakeHostDeps {
     };
     mood?: () => string[];
     board?: () => ReadonlyArray<MomentBoardRow>;
+    random?: () => number;
     feed: (input: FeedInput) => Promise<PipelineResult>;
     dueReminders: () => ReadonlyArray<{
         id: string;
@@ -47,7 +48,7 @@ export interface WakeHostDeps {
         remindCount?: number;
     }>;
     markReminded: (ids: string[]) => number;
-    append: (role: 'persona', text: string, why?: string, src?: 'wake', source?: string, unsent?: string) => void;
+    append: (role: 'persona', text: string, why?: string, src?: 'wake', source?: string, unsent?: string) => string | undefined;
     deliver?: (text: string) => Promise<WakeDelivery>;
     onTrace?: (entry: WakeTrace) => void;
     now?: () => number;

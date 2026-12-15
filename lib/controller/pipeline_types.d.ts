@@ -7,6 +7,7 @@ import type { EventBus } from '../core/event_bus.js';
 import type { ExecutionPlan } from '../behavior/executor.js';
 import type { Guard, GuardVerdict } from '../behavior/guards/base.js';
 import type { Reasoner } from '../llm/client.js';
+import type { TurnRecordDraft } from '../memory/turn_commit.js';
 import type { HistoryTurn, IdentityClaim, LookupIntent, MindCandidate } from '../llm/contract.js';
 import type { ObjectiveLog } from '../memory/objective.js';
 import type { SubjectiveLog } from '../memory/subjective.js';
@@ -46,6 +47,7 @@ export interface FeedInput {
     }>;
     factEvidence?: string[];
     allowMind?: boolean;
+    deferCommit?: boolean;
 }
 export declare const WAKE_TEXT = "\uFF08\u6211\u81EA\u5DF1\u8D77\u7684\u5934\u3002\uFF09";
 export interface PipelineResult {
@@ -59,6 +61,7 @@ export interface PipelineResult {
     subjectiveKey?: string;
     why?: string;
     failure?: boolean;
+    commitTurn?: (chatIds?: string[]) => void;
     triage?: TriageIntent;
     mindWritten?: boolean;
     mindText?: string;
@@ -153,7 +156,13 @@ export interface PipelineDeps {
     lookupCeil?: () => number;
     receipt?: () => string[];
     saveReceipt?: (receipt: TurnReceipt) => void;
-    sessionSummary?: () => string | undefined;
+    carried?: () => string[];
+    turnCommit?: (input: {
+        at: string;
+        record?: TurnRecordDraft;
+        reply: string[];
+        chatIds?: string[];
+    }) => void;
     dayDigest?: () => string[];
     todayTimeline?: (before?: string) => string[];
     history?: () => HistoryTurn[];

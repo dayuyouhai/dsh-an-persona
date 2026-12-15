@@ -12,6 +12,9 @@ export interface CoverageRange {
     from: string;
     to: string;
 }
+export interface SkippedRange extends CoverageRange {
+    at: string;
+}
 export interface ConsolidationState {
     version: 1;
     lastAt: string;
@@ -52,7 +55,7 @@ export interface Watermark {
         to: string;
         reason: string;
     }): void;
-    skipped(): CoverageRange[];
+    skipped(): SkippedRange[];
     retrySkipped(): number;
     problems(): string[];
 }
