@@ -84,7 +84,9 @@
       todoRestOpen: false,
       factFilter: 'all',
       factAuditPage: 0,
+      factCardPage: 0,
       calibrationBusy: false,
+      dayCuesBusy: false,
       
       mindSettleText: null,
       mindBusy: false,
@@ -198,7 +200,7 @@
   var observationHtml = V.observationHtml, growthSnapHtml = V.growthSnapHtml
   var driftSettingsHtml = V.driftSettingsHtml
   var ticHtml = V.ticHtml
-  var ownerHtml = V.ownerHtml, contextHtml = V.contextHtml, aliasHtml = V.aliasHtml
+  var ownerHtml = V.ownerHtml, ownerCallsHtml = V.ownerCallsHtml, ownerSelfCallsHtml = V.ownerSelfCallsHtml, contextHtml = V.contextHtml, aliasHtml = V.aliasHtml
   var peopleHtml = V.peopleHtml, personDetailHtml = V.personDetailHtml
   var mindHtml = V.mindHtml, subjectiveHtml = V.subjectiveHtml, recentHtml = V.recentHtml
   var todoHtml = V.todoHtml, dailyDayHtml = V.dailyDayHtml, dailySessionHtml = V.dailySessionHtml, dailyDiaryHtml = V.dailyDiaryHtml
@@ -886,7 +888,10 @@
   }
 
   function renderOwner() {
-    setHtml('#memoryOwner', ownerHtml(state.ui.ownerDraft || (state.owner && state.owner.card) || {}, state.owner && state.owner.calls, state.ui, state.notices, state.owner && state.owner.preferred, state.owner && state.owner.selfCalls))
+    var card = state.owner && state.owner.card
+    setHtml('#memoryOwner', ownerHtml(state.ui.ownerDraft || card || {}, state.ui, state.notices))
+    setHtml('#memoryCalls', ownerCallsHtml(card, state.owner && state.owner.calls, state.owner && state.owner.preferred))
+    setHtml('#memorySelfCalls', ownerSelfCallsHtml(card, state.owner && state.owner.selfCalls))
   }
 
   function renderContext() {
@@ -1068,6 +1073,22 @@
     setHtml('#memoryMind', mindHtml(memory, state.ui, state.notices))
     setHtml('#memorySubjective', subjectiveHtml(memory))
     setHtml('#memoryRecent', recentHtml(memory))
+  }
+
+  function runDayCues(stop) {
+    if (state.ui.dayCuesBusy) return
+    state.ui.dayCuesBusy = true
+    post('/memory/day-cues/run', stop === true ? { stop: true } : {}).then(function (data) {
+      if (data.ok !== true) throw new Error(errorMessage(data))
+      if (state.persona && state.persona.search && data.dayCues) state.persona.search.dayCues = data.dayCues
+      setNotice('day-cues', stop === true ? '已请求停止修补。' : '日段检索词开始补全。')
+      renderGeneral()
+    }).catch(function (error) {
+      setNotice('day-cues', '补全失败：' + (error && error.message ? error.message : String(error)), true)
+      renderGeneral()
+    }).then(function () {
+      state.ui.dayCuesBusy = false
+    })
   }
 
   function renderBackup() {
@@ -2533,6 +2554,7 @@
 
   
   function activate(tab, refresh) {
+    if (tab !== 'factaudit') clearAuditPoll()
     state.tab = tab
     
     if (tab !== 'people' && state.ui.personWho !== '') closePerson()
@@ -3384,29 +3406,89 @@
     openModelGuide()
   }
 
-  function runFactCheck() {
-    if (!state.model) return
-    setNotice('fact-review', '复核中…')
-    post('/factcheck/run', {}).then(function (data) {
-      if (data.ok !== true) return setNotice('fact-review', '复核失败：' + errorCode(data), true)
-      if (data.status) state.model.factCheckStatus = data.status
-      var text = data.ran === true
-        ? ('已复核 ' + num(data.checked) + ' 条：生效 ' + num(data.supported) + '，打回 ' + num(data.rejected) + '，存疑 ' + num(data.disputed))
-        : (data.reason === 'busy' ? '上一批还在跑，稍后再试'
-          : data.reason === 'off' ? '复核档位是「关闭」：只跑地板，不调模型'
-            : data.reason === 'no-model' ? '没有可用的复核模型：先上传 NLI 模型，再打开复核'
-            : data.reason === 'nli-error' ? ('NLI 推理失败：' + (data.error || '未知错误'))
-              : '这一批没有待复核的事实')
-      setNotice('fact-review', data.ran === true && num(data.checked) === 0 ? '没有待复核的事实' : text, data.reason === 'nli-error')
-      renderFactReview()
-    }).catch(function (error) { setNotice('fact-review', '复核失败：' + (error && error.message ? error.message : String(error)), true) })
-  }
-
   
 
-  function loadFactAudit(refresh) {
-    if (!refresh && state.factAudit && state.factAudit.claims) {
+  function loadFactLabels(refresh) {
+    if (!refresh && state.model && state.model.factLabels) {
       renderFactAudit()
+      return
+    }
+    get('/fact-audit/labels').then(function (data) {
+      if (data.ok !== true) return
+      state.model = state.model || {}
+      state.model.factLabels = {
+        defaults: data.defaults || {},
+        labels: Array.isArray(data.labels) ? data.labels : [],
+      }
+      renderFactAudit()
+    }).catch(function () {  })
+  }
+
+  function saveFactLabel(key) {
+    if (!key) return
+    var input = null
+    var inputs = document.querySelectorAll('[data-fact-label-input]')
+    for (var i = 0; i < inputs.length; i += 1) {
+      if (inputs[i].getAttribute('data-fact-label-input') === key) { input = inputs[i]; break }
+    }
+    var raw = input ? String(input.value || '') : ''
+    var labels = raw.split(/[\s,，、]+/).filter(function (item) { return item !== '' })
+    post('/fact-audit/labels', { key: key, labels: labels }).then(function (data) {
+      if (data.ok !== true) throw new Error(errorMessage(data))
+      setNotice('fact-labels', '检索词已保存：' + key)
+      loadFactLabels(true)
+    }).catch(function (error) {
+      setNotice('fact-labels', '保存失败：' + (error && error.message ? error.message : String(error)), true)
+      renderFactAudit()
+    })
+  }
+
+  var cardPollTimer = null
+  var calPollTimer = null
+  function clearAuditPoll() {
+    if (cardPollTimer) { clearTimeout(cardPollTimer); cardPollTimer = null }
+    if (calPollTimer) { clearTimeout(calPollTimer); calPollTimer = null }
+  }
+  function scheduleCardPoll() {
+    if (cardPollTimer) { clearTimeout(cardPollTimer); cardPollTimer = null }
+    var data = state.factAudit && state.factAudit.cardsData
+    var bf = data && data.backfill
+    if (bf && bf.status === 'running' && state.tab === 'factaudit') {
+      cardPollTimer = setTimeout(function () {
+        cardPollTimer = null
+        if (state.tab === 'factaudit') loadFactCards(true)
+      }, 5000)
+    }
+  }
+  function scheduleCalPoll() {
+    if (calPollTimer) { clearTimeout(calPollTimer); calPollTimer = null }
+    var bf = state.calibration && state.calibration.backfill
+    if (bf && bf.status === 'running' && state.tab === 'factaudit') {
+      calPollTimer = setTimeout(function () {
+        calPollTimer = null
+        if (state.tab === 'factaudit') loadCalibration(true)
+      }, 2000)
+    }
+  }
+
+  function loadFactCards(refresh) {
+    get('/fact-audit/cards?limit=200').then(function (data) {
+      if (data.ok !== true) throw new Error(errorMessage(data))
+      state.factAudit = state.factAudit || { status: null, claims: [] }
+      state.factAudit.cardsData = data
+      renderFactAudit()
+      scheduleCardPoll()
+    }).catch(function (error) {
+      state.factAudit = state.factAudit || { status: null, claims: [] }
+      if (refresh || state.factAudit.cardsData === undefined) state.factAudit.cardsData = null
+      renderFactAudit()
+    })
+  }
+
+  function loadFactAudit(refresh) {
+    if (!refresh && state.factAudit && state.factAudit.claims && state.factAudit.cardsData !== undefined) {
+      renderFactAudit()
+      loadFactLabels(false)
       return
     }
     get('/fact-audit?limit=200').then(function (data) {
@@ -3414,38 +3496,78 @@
       state.factAudit = {
         status: data.status || null,
         claims: Array.isArray(data.claims) ? data.claims : [],
+        cardsData: state.factAudit ? state.factAudit.cardsData : null,
       }
       renderFactAudit()
+      loadFactCards(refresh)
+      loadFactLabels(refresh)
     }).catch(function (error) {
-      state.factAudit = null
+      state.factAudit = { status: null, claims: [], cardsData: state.factAudit ? state.factAudit.cardsData : null }
       setNotice('general-fact-audit', '审计读取失败：' + (error && error.message ? error.message : String(error)), true)
       renderFactAudit()
+      loadFactCards(refresh)
     })
   }
 
   function renderFactAudit() {
     var panel = state.factAudit
     setHtml('#factAuditBody', factAuditHtml(
-      panel ? { status: panel.status, claims: panel.claims, filter: state.ui.factFilter, page: state.ui.factAuditPage } : null,
+      panel ? {
+        status: panel.status, claims: panel.claims, filter: state.ui.factFilter, page: state.ui.factAuditPage,
+        factLabels: state.model && state.model.factLabels,
+        answerCards: panel.cardsData, cardPage: state.ui.factCardPage,
+      } : null,
       state.notices,
     ))
   }
 
+  function controlFactCards(path, body, okText) {
+    return post(path, body || {}).then(function (data) {
+      if (data.ok !== true) throw new Error(errorMessage(data))
+      setNotice('general-fact-audit', okText)
+      loadFactCards(true)
+      return data
+    }).catch(function (error) {
+      setNotice('general-fact-audit', okText + '失败：' + (error && error.message ? error.message : String(error)), true)
+      loadFactCards(true)
+    })
+  }
+
+  function cardBackfillAction(action) {
+    var data = state.factAudit && state.factAudit.cardsData
+    var status = data && data.backfill ? data.backfill.status : 'idle'
+    var real = action === 'start' && (status === 'paused' || status === 'error') ? 'resume' : action
+    if (action === 'reset') return controlFactCards('/fact-audit/cards/backfill', { action: 'reset' }, '已重置扫描游标（不删除任何卡）')
+    return controlFactCards('/fact-audit/cards/backfill', { action: real }, action === 'pause' ? '补全已请求暂停' : '答案卡补全已启动')
+  }
+
+  function repairFactCards() {
+    return controlFactCards('/fact-audit/cards/repair', {}, '答案卡自检已启动')
+  }
+
   
+
+  function setCalibrationFrom(data, fallback) {
+    var prev = fallback || (state.calibration && !state.calibration.error ? state.calibration : null)
+    state.calibration = {
+      enabled: data.enabled !== false,
+      questions: Array.isArray(data.questions) ? data.questions : [],
+      stats: data.stats || {},
+      backfill: data.backfill || (prev && prev.backfill) || null,
+    }
+    renderCalibration()
+    scheduleCalPoll()
+  }
 
   function loadCalibration(refresh) {
     if (!refresh && state.calibration && !state.calibration.error) {
       renderCalibration()
+      scheduleCalPoll()
       return
     }
     get('/fact-audit/calibration').then(function (data) {
       if (data.ok !== true) throw new Error(errorMessage(data))
-      state.calibration = {
-        enabled: data.enabled !== false,
-        questions: Array.isArray(data.questions) ? data.questions : [],
-        stats: data.stats || {},
-      }
-      renderCalibration()
+      setCalibrationFrom(data, null)
     }).catch(function (error) {
       state.calibration = { error: '校准卡读取失败：' + (error && error.message ? error.message : String(error)) }
       renderCalibration()
@@ -3454,6 +3576,20 @@
 
   function renderCalibration() {
     setHtml('#calibrationBody', calibrationHtml(state.calibration, state.notices))
+  }
+
+  function calibrationBackfillAction(action) {
+    var current = state.calibration && state.calibration.backfill ? state.calibration : null
+    if (action === 'start' && current && (current.backfill.status === 'paused' || current.backfill.status === 'error')) action = 'resume'
+    post('/fact-audit/calibration/backfill', { action: action }).then(function (data) {
+      if (data.ok !== true) throw new Error(errorMessage(data))
+      setCalibrationFrom(data, current)
+      setNotice('calibration', action === 'pause' ? '历史题目补全已请求暂停'
+        : action === 'reset' ? '已重置历史题目扫描游标（不删除样本或标签）'
+          : '历史题目补全已启动')
+    }).catch(function (error) {
+      setNotice('calibration', '补全操作失败：' + (error && error.message ? error.message : String(error)), true)
+    })
   }
 
   function calibrationQuestion() {
@@ -3470,16 +3606,11 @@
     if (verdict !== undefined) body.verdict = verdict
     post('/fact-audit/calibration/answer', body).then(function (data) {
       if (data.ok !== true) throw new Error(errorCode(data))
-      state.calibration = {
-        enabled: data.enabled !== false,
-        questions: Array.isArray(data.questions) ? data.questions : [],
-        stats: data.stats || {},
-      }
       var text = question.kind === 'A'
         ? (pickedKey === 'none' ? '已记下：这条召回都不对。' : '已记下：选中的这条算命中。')
         : (verdict === 'same' ? '已记下：同一件事。' : '已记下：不是同一件事。')
       setNotice('calibration', text)
-      renderCalibration()
+      setCalibrationFrom(data, state.calibration)
     }).catch(function (error) {
       setNotice('calibration', '未写入：' + (error && error.message ? error.message : String(error)), true)
     }).then(function () {
@@ -3493,13 +3624,8 @@
     state.ui.calibrationBusy = true
     post('/fact-audit/calibration/skip', { id: question.id }).then(function (data) {
       if (data.ok !== true) throw new Error(errorCode(data))
-      state.calibration = {
-        enabled: data.enabled !== false,
-        questions: Array.isArray(data.questions) ? data.questions : [],
-        stats: data.stats || {},
-      }
       setNotice('calibration', '已跳过：只记弱信号，不进正负样本。')
-      renderCalibration()
+      setCalibrationFrom(data, state.calibration)
     }).catch(function (error) {
       setNotice('calibration', '跳过失败：' + (error && error.message ? error.message : String(error)), true)
     }).then(function () {
@@ -3512,13 +3638,8 @@
     state.ui.calibrationBusy = true
     post('/fact-audit/calibration/config', { enabled: enabled }).then(function (data) {
       if (data.ok !== true) throw new Error(errorCode(data))
-      state.calibration = {
-        enabled: data.enabled !== false,
-        questions: Array.isArray(data.questions) ? data.questions : [],
-        stats: data.stats || {},
-      }
       setNotice('calibration', enabled ? '校准卡已打开。' : '校准卡已关闭；不会出题，也不影响聊天与检索。')
-      renderCalibration()
+      setCalibrationFrom(data, state.calibration)
     }).catch(function (error) {
       setNotice('calibration', '开关未保存：' + (error && error.message ? error.message : String(error)), true)
     }).then(function () {
@@ -3609,7 +3730,8 @@
 
   function commitNumber(el, key) {
     var min = num(el.getAttribute('data-min'))
-    var max = num(el.getAttribute('data-max'))
+    var maxRaw = el.getAttribute('data-max')
+    var max = maxRaw === null || maxRaw === '' ? Infinity : num(maxRaw, Infinity)
     var original = num(el.getAttribute('data-original'))
     var step = num(el.getAttribute('data-step'))
     var next = normalizeNumber(el.value, min, max, original, step)
@@ -4342,6 +4464,9 @@
     } else if (action === 'fact-audit-page') {
       state.ui.factAuditPage = page
       renderFactAudit()
+    } else if (action === 'fact-card-page') {
+      state.ui.factCardPage = page
+      renderFactAudit()
     } else if (action === 'growth-page') {
       state.ui.growthPage = page
       renderPersona()
@@ -4595,7 +4720,8 @@
       if (!button) return
       var action = button.getAttribute('data-settings-action')
       var value = button.getAttribute('data-value') || ''
-      if (action === 'factcheck-run') runFactCheck()
+      if (action === 'day-cues-heal' || action === 'day-cues-stop') runDayCues(action === 'day-cues-stop')
+      else if (action === 'fact-label-save') saveFactLabel(button.getAttribute('data-key') || '')
       else if (action === 'model-source-prune') pruneOldIndexes()
       else if (action === 'model-api-save') saveApiSource()
       else if (action === 'search-source-save') saveSearchSource()
@@ -4606,6 +4732,15 @@
       else if (action === 'fact-audit-refresh') loadFactAudit(true)
       else if (action === 'fact-audit-filter') setFactFilter(value)
       else if (action === 'fact-audit-review') reviewFactAudit(button.getAttribute('data-claim-id'), button.getAttribute('data-claim-action'))
+      else if (action === 'fact-cards-repair') repairFactCards()
+      else if (action === 'fact-cards-refresh') loadFactCards(true)
+      else if (action === 'fact-cards-backfill') cardBackfillAction('start')
+      else if (action === 'fact-cards-backfill-pause') cardBackfillAction('pause')
+      else if (action === 'fact-cards-backfill-reset') cardBackfillAction('reset')
+      else if (action === 'calibration-backfill-start') calibrationBackfillAction('start')
+      else if (action === 'calibration-backfill-pause') calibrationBackfillAction('pause')
+      else if (action === 'calibration-backfill-resume') calibrationBackfillAction('resume')
+      else if (action === 'calibration-backfill-reset') calibrationBackfillAction('reset')
       else if (action === 'calibration-pick') answerCalibration(value)
       else if (action === 'calibration-verdict') answerCalibration(undefined, value)
       else if (action === 'calibration-skip') skipCalibration()
@@ -4648,7 +4783,7 @@
           setNotice('general-life', '未写入：' + (error && error.message ? error.message : String(error)), true)
         })
       }
-      else if (action === 'timeline-page' || action === 'fact-audit-page' || action === 'growth-page' || action === 'observation-page' || action === 'growth-snap-page' || action === 'memory-recent-page' || action === 'memory-mind-page' || action === 'memory-diary-page' || action === 'memory-day-page' || action === 'memory-session-page' || action === 'memory-todo-page' || action === 'memory-todo-closed-page' || action === 'learn-page') applyPage(action, value)
+      else if (action === 'timeline-page' || action === 'fact-audit-page' || action === 'fact-card-page' || action === 'growth-page' || action === 'observation-page' || action === 'growth-snap-page' || action === 'memory-recent-page' || action === 'memory-mind-page' || action === 'memory-diary-page' || action === 'memory-day-page' || action === 'memory-session-page' || action === 'memory-todo-page' || action === 'memory-todo-closed-page' || action === 'learn-page') applyPage(action, value)
       else if (action === 'memory-todo-rest') {
         state.ui.todoRestOpen = !state.ui.todoRestOpen
         renderMemory()

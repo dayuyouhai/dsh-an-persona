@@ -10,7 +10,7 @@ export interface LearnAutoSettings {
     localFolder: string;
 }
 export declare const LEARN_AUTO_DEFAULTS: LearnAutoSettings;
-export declare const LEARN_AUTO_MIN_MINUTES = 10;
+export declare const LEARN_AUTO_MIN_MINUTES = 5;
 export declare const LEARN_AUTO_MAX_MINUTES = 1440;
 export declare const LEARN_AUTO_MAX_KEYWORDS = 8;
 export interface LearnAutoStatus {

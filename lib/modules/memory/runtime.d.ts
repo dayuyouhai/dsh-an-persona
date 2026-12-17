@@ -16,6 +16,7 @@ import type { PersonaProfile } from '../../memory/presets.js';
 import { type LearnSearchPort } from '../../controller/learn_search.js';
 import type { DebugEntry } from '../../memory/debug_log.js';
 import type { SessionSummaryStore } from '../../memory/session_summary.js';
+import type { SubjectiveLog } from '../../memory/subjective.js';
 interface ModelPort {
     canRun: () => boolean;
     canRunBrain?: () => boolean;
@@ -90,6 +91,7 @@ export interface MemoryRuntimeDeps {
     };
     sessionSummary?: SessionSummaryStore;
     factGuard?: FactGuardReviewPort;
+    subjective?: SubjectiveLog;
     onBatchApplied?: (result: ConsolidationResult, batch: ConsolidationBatchInfo) => void;
 }
 export interface MemoryRuntime {

@@ -2,7 +2,7 @@ import { type RecordVectorRow } from './records_vector.js';
 import type { DbHandle } from './connect.js';
 import type { SearchOptions } from './search.js';
 import { type OutboxStatus } from './index_outbox.js';
-import { type SummaryKeyHit, type SummaryKeyPart } from '../summary_keys.js';
+import { type SummaryCueHit, type SummaryCuePart, type SummaryKeyHit, type SummaryKeyPart } from '../summary_keys.js';
 export declare function textOf(value: unknown, depth?: number): string;
 export interface RecordInput {
     kind: string;
@@ -13,6 +13,7 @@ export interface RecordInput {
     scope?: string;
     keys?: string[];
     keyParts?: SummaryKeyPart[];
+    cueParts?: SummaryCuePart[];
     skipLayers?: boolean;
     skipBodyFts?: boolean;
 }
@@ -43,6 +44,7 @@ export interface RecordsDb {
     count(kind: string, scope?: string): number;
     search<T>(kind: string, query: string, options?: SearchOptions): T[];
     searchKeys(query: string, limit?: number): SummaryKeyHit[];
+    searchCues(query: string, limit?: number): SummaryCueHit[];
     remove(kind: string, id: string): boolean;
     removeNotIn(kind: string, ids: string[]): number;
     kinds(): KindStat[];

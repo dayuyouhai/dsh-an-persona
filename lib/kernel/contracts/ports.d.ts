@@ -8,6 +8,31 @@ export interface InitiativePort {
 export interface DiaryPort {
     due(): string | undefined;
     write(date: string): Promise<void>;
+    cuesTick?: () => Promise<'done' | 'skipped'>;
+    cuesStatus?: () => {
+        pendingCoverage: number;
+        pendingAsks: number;
+        pendingDayAsks: number;
+        pendingFactAsks: number;
+        running: boolean;
+        waiting?: boolean;
+        done: number;
+        total: number;
+        lastAt?: string;
+        lastError?: string;
+    };
+    cuesRun?: (stop?: boolean) => {
+        pendingCoverage: number;
+        pendingAsks: number;
+        pendingDayAsks: number;
+        pendingFactAsks: number;
+        running: boolean;
+        waiting?: boolean;
+        done: number;
+        total: number;
+        lastAt?: string;
+        lastError?: string;
+    };
 }
 export interface MemoryPort {
     consolidation: {
@@ -15,6 +40,18 @@ export interface MemoryPort {
     };
     liveSession: {
         closeDue(): number;
+    };
+    cardRepair?: {
+        tick(): Promise<'done' | 'skipped'>;
+        status(): unknown;
+    };
+    cardBackfill?: {
+        tick(): Promise<'done' | 'skipped'>;
+        status(): unknown;
+    };
+    calibrationBackfill?: {
+        tick(): Promise<'done' | 'skipped'>;
+        status(): unknown;
     };
 }
 export interface AuditPort {

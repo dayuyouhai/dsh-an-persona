@@ -40,6 +40,7 @@ export interface MidModuleDeps {
     growth: GrowthRuntime;
     drift: ObservationRuntime;
     factGuard?: FactGuardReviewPort;
+    subjective?: SubjectiveLog;
     llm: {
         canRun: () => boolean;
         canRunBrain?: () => boolean;
@@ -69,6 +70,7 @@ export interface LateModuleDeps {
         ok: boolean;
         error?: string;
     };
+    searchDayDates?: (query: string) => Promise<string[]>;
 }
 export interface LateModules {
     diary: DiaryModule;

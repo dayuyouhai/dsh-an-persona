@@ -1,0 +1,3 @@
+import type { DatabaseSync } from 'node:sqlite';
+export declare const CALIBRATION_BACKFILL_DDL = "\nCREATE TABLE IF NOT EXISTS calibration_backfill (\n  scope TEXT PRIMARY KEY,\n  cursor_at TEXT NOT NULL DEFAULT '',\n  cursor_id TEXT NOT NULL DEFAULT '',\n  until_at TEXT NOT NULL DEFAULT '',\n  status TEXT NOT NULL DEFAULT 'idle',\n  processed_queries INTEGER NOT NULL DEFAULT 0,\n  questions INTEGER NOT NULL DEFAULT 0,\n  skipped_insufficient INTEGER NOT NULL DEFAULT 0,\n  skipped_covered INTEGER NOT NULL DEFAULT 0,\n  attempts INTEGER NOT NULL DEFAULT 0,\n  last_batch_at TEXT NOT NULL DEFAULT '',\n  last_error TEXT NOT NULL DEFAULT '',\n  updated_at TEXT NOT NULL DEFAULT ''\n)";
+export declare function ensureCalibrationBackfillTable(db: DatabaseSync): void;

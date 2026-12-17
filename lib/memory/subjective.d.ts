@@ -1,8 +1,5 @@
 import type { RecordsDb } from './db/store.js';
 export type SubjectiveSource = 'confirmed' | 'said' | 'searched';
-export declare const SELF_FACT_KEYS: readonly ["name_origin", "nickname", "birthday", "address", "appearance", "voice", "temper", "boundary", "liking", "dislike", "fear"];
-export type SelfFactKey = (typeof SELF_FACT_KEYS)[number];
-export declare const SELF_FACT_LABELS: Record<SelfFactKey, string>;
 export interface SubjectiveRecord {
     id: string;
     key: string;

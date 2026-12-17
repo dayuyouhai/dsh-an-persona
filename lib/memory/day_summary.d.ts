@@ -13,6 +13,8 @@ export interface DaySection {
     weight: number;
     keys?: string[];
     topic?: string;
+    cues?: string[];
+    cuesVersion?: number;
 }
 export interface DaySummarySources {
     events: number;
@@ -32,6 +34,7 @@ export interface DaySummaryEntry {
     finalAt?: string;
     keys?: string[];
     topic?: string;
+    cues?: string[];
 }
 export interface DaySectionInput {
     id?: string;
@@ -42,6 +45,8 @@ export interface DaySectionInput {
     eventIds: string[];
     chatIds?: string[];
     weight?: number;
+    cues?: string[];
+    cuesVersion?: number;
 }
 export interface PutDaySummaryInput {
     date: string;
@@ -69,6 +74,8 @@ export interface DaySummaryStore {
     count(): number;
     page(limit?: number, offset?: number): DaySectionPage;
     put(input: PutDaySummaryInput): DaySummaryEntry | undefined;
+    cuesStatus?(): import('./day_cues.js').DayCuesStatus;
+    cuesRun?(stop?: boolean): import('./day_cues.js').DayCuesStatus;
 }
 export declare function daySummaryId(date: string): string;
 export declare function daySummaryFinal(entry: DaySummaryEntry | undefined): boolean;

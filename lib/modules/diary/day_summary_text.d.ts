@@ -3,6 +3,7 @@ export interface RawSection {
     title: string;
     summary: string;
     events: number[];
+    cues: string[];
 }
 export interface RawDay {
     headline: string;
@@ -18,6 +19,8 @@ export interface WorkSection {
     to: string;
     startMs: number;
     weight: number;
+    cues: string[];
+    cuesVersion?: number;
 }
 export interface BuiltSection {
     from: string;
@@ -27,6 +30,8 @@ export interface BuiltSection {
     eventIds: string[];
     chatIds?: string[];
     weight: number;
+    cues?: string[];
+    cuesVersion?: number;
 }
 export declare function parseRaw(raw: string): RawDay | undefined;
 export declare function parseSection(raw: string): RawSection | undefined;

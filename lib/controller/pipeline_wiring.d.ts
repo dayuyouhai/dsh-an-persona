@@ -24,6 +24,7 @@ export interface PipelineWiringDeps {
     pickupFiles?: PipelineDeps['pickupFiles'];
     autoRecall?: PipelineDeps['autoRecall'];
     recallUsage?: PipelineDeps['recallUsage'];
+    onOwnerRecall?: PipelineDeps['onOwnerRecall'];
     ownWords?: PipelineDeps['ownWords'];
     learn?: PipelineDeps['learn'];
     reasoner: PipelineDeps['reasoner'];

@@ -18,5 +18,6 @@ export interface DiaryWiring {
         ok: boolean;
         error?: string;
     };
+    searchDayDates?: (query: string) => Promise<string[]>;
 }
 export declare function wireDiary(ctx: WiringContext, extra: DiaryWiring): DiaryModuleDeps;

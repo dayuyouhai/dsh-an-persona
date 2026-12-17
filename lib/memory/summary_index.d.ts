@@ -19,6 +19,8 @@ export interface SummaryNode {
     keys: string[];
     topic: string;
     keyHit?: boolean;
+    cues: string[];
+    cueHit?: boolean;
     eventIds: string[];
     sessionIds: string[];
     chatIds: string[];

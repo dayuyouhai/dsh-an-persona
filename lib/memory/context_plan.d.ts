@@ -1,6 +1,6 @@
 import type { LookupKind } from './lookup_hit.js';
 import type { FileRowLike } from './lookup_kernel.js';
-export declare const EVIDENCE_SLOTS: readonly ["object", "summary", "time", "person", "expand", "knowledge", "literal", "self", "place", "quote", "artifact", "event", "query", "preference", "general", "bm25"];
+export declare const EVIDENCE_SLOTS: readonly ["object", "summary", "time", "person", "expand", "knowledge", "literal", "self", "fact", "place", "quote", "artifact", "event", "query", "preference", "general", "bm25"];
 export type EvidenceSlot = (typeof EVIDENCE_SLOTS)[number];
 export interface ContextSlotPlan {
     slot: EvidenceSlot;
@@ -16,6 +16,7 @@ export interface ContextSlotPlan {
     since?: string;
     until?: string;
     selfFacts?: boolean;
+    gapOnMiss?: boolean;
     lexicalOnly?: boolean;
 }
 export interface ContextPlan {

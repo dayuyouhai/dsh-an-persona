@@ -21,7 +21,7 @@ export interface ModelVectorPort {
         error?: string;
     }>;
 }
-export interface FactAuditModelPort {
+export interface FactGuardModelPort {
     status(): {
         model: {
             state: string;
@@ -75,7 +75,7 @@ export interface CustomReleaseMeta {
 export declare function readCustomMeta(dir: string): CustomReleaseMeta | undefined;
 export declare function createModelAssets(deps: {
     vectors: ModelVectorPort;
-    factAudit?: FactAuditModelPort;
+    factGuard?: FactGuardModelPort;
     root?: string;
     customRoot?: string;
     activeSourceId?: () => string;

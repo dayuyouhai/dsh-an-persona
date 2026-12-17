@@ -69,6 +69,7 @@ export interface PeopleRuntime extends JudgmentApi {
     calls(): string[];
     selfCalls(): string[];
     noteCalls(said: string): number;
+    noteSelfCalls(said: string): number;
     hasOpenPending(): boolean;
     openImpressionRefs(scope?: string): Array<{
         id: string;

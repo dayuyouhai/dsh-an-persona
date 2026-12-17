@@ -15,6 +15,7 @@ export interface FactViewEntry {
     validTo: string;
     updatedAt: string;
     quotes: FactQuote[];
+    legacyQuotes?: string[];
 }
 export interface FactView {
     active(personId: string): FactViewEntry[];

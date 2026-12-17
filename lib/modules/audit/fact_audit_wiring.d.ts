@@ -1,6 +1,6 @@
 import type { ModelSettingsStore } from '../../config/model_settings.js';
 import type { DbHandle } from '../../memory/db/connect.js';
-import type { FactAuditPort } from './fact_audit_compat.js';
+import { type FactLabelStore } from '../../memory/fact_labels.js';
 import { type FactGuardPort } from './fact_guard.js';
 export interface FactAuditSetupDeps {
     db?: DbHandle;
@@ -10,7 +10,7 @@ export interface FactAuditSetupDeps {
     enabled?: () => boolean;
 }
 export interface FactAuditSetup {
-    audit: FactAuditPort;
     guard: FactGuardPort;
+    factLabels?: FactLabelStore;
 }
 export declare function setupFactAudit(deps: FactAuditSetupDeps): FactAuditSetup;

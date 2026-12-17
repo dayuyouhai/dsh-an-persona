@@ -18,7 +18,7 @@ export declare const LIFE_NUMBER_LIMITS: {
     };
     readonly maxKeepsPerDay: {
         readonly min: 0;
-        readonly max: 5;
+        readonly max: number;
     };
 };
 export declare const LIFE_DEFAULTS: LifeSettings;

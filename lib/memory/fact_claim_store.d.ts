@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { type FactQuote } from './fact_quote.js';
 export type FactClaimStatus = 'pending' | 'active' | 'rejected' | 'disputed' | 'superseded';
 export interface FactClaimSeed {
     id: string;
@@ -7,7 +8,7 @@ export interface FactClaimSeed {
     claim: string;
     expr: string;
     quote: string;
-    quotes: string[];
+    quotes: FactQuote[];
     chatId: string;
     quoteAt: string;
     quoteVerified: boolean;
@@ -33,6 +34,7 @@ export interface FactClaimSeed {
     nextAt: string;
 }
 export interface FactClaimRow extends FactClaimSeed {
+    legacyQuotes?: string[];
     impressionId: string;
     supersededBy: string;
     reviewedBy: string;
@@ -52,6 +54,7 @@ export interface FactClaimCounts {
     recent: FactClaimRow[];
 }
 export interface FactClaimPatch {
+    quotes?: FactQuote[];
     status?: FactClaimStatus;
     personId?: string;
     reasonCode?: string;
@@ -101,6 +104,7 @@ export interface FactClaimStore {
     }): FactClaimRow[];
     counts(): FactClaimCounts;
     activesInSlot(personId: string, slot: string, excludeId: string): FactClaimRow[];
+    attachEvidence(id: string, incoming: FactQuote[]): FactClaimRow | undefined;
     mark(id: string, patch: FactClaimPatch): boolean;
     attach(id: string, impressionId: string): boolean;
     event(input: {

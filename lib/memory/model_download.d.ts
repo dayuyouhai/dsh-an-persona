@@ -1,4 +1,4 @@
-import { type FactAuditModelPort, type ModelVectorPort } from './model_assets.js';
+import { type FactGuardModelPort, type ModelVectorPort } from './model_assets.js';
 import { type ModelRelease } from './model_files.js';
 import { type ModelKind } from './model_paths.js';
 export declare const DOWNLOAD_STATES: readonly ["queued", "downloading", "verifying", "installing", "ready", "paused", "cancelled", "failed"];
@@ -29,7 +29,7 @@ export interface ModelDownloader {
 }
 export interface ModelDownloaderDeps {
     vectors: ModelVectorPort;
-    factAudit?: FactAuditModelPort;
+    factGuard?: FactGuardModelPort;
     fetchImpl?: typeof fetch;
     catalog?: {
         vector: ModelRelease[];

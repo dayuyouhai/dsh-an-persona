@@ -57,6 +57,7 @@ export declare function personaSettingsSnapshot(deps: PersonaApiDeps): {
     };
     wake: import("../../config/schema.js").WakeSettings;
     search: {
+        dayCues?: import("../../memory/day_cues.js").DayCuesStatus | undefined;
         maxRounds: number;
         evidenceMin: number;
         evidenceMax: number;
@@ -139,6 +140,7 @@ export declare function wakeSettingsSnapshot(deps: PersonaApiDeps): {
     stats: import("./api_contract_views.js").WakeStatsView;
 };
 export declare function searchView(deps: PersonaApiDeps): {
+    dayCues?: import("../../memory/day_cues.js").DayCuesStatus | undefined;
     maxRounds: number;
     evidenceMin: number;
     evidenceMax: number;
@@ -179,6 +181,7 @@ export declare function searchView(deps: PersonaApiDeps): {
 };
 export declare function searchSnapshot(deps: PersonaApiDeps): {
     search: {
+        dayCues?: import("../../memory/day_cues.js").DayCuesStatus | undefined;
         maxRounds: number;
         evidenceMin: number;
         evidenceMax: number;

@@ -3,6 +3,8 @@ import type { EventLog } from '../../memory/events.js';
 import type { DaySectionRequest } from './day_summary_writer.js';
 import type { InferPort } from '../../llm/gateway.js';
 import type { DayMaterialContext } from './day_material.js';
+import { type DayCuesHealDeps } from './day_cues_heal.js';
+import type { DayCuesStatus } from '../../memory/day_cues.js';
 export interface DaySummaryWiringDeps {
     infer: InferPort;
     events: Pick<EventLog, 'all'>;
@@ -21,6 +23,7 @@ export interface DaySummaryWiringDeps {
         raw: string;
         ms: number;
     }) => void;
+    cues?: Pick<DayCuesHealDeps, 'asks' | 'failures' | 'factLabels' | 'searchDayDates' | 'onProblem' | 'now'>;
 }
 export interface DaySummaryWiring {
     due(): string | undefined;
@@ -36,6 +39,9 @@ export interface DaySummaryWiring {
         to: string;
         boundary?: string;
     }): void;
+    cuesStatus(): DayCuesStatus;
+    cuesTick(): Promise<'done' | 'skipped'>;
+    cuesRun(stop?: boolean): DayCuesStatus;
 }
 export interface DaySegmentInput extends Omit<DaySectionRequest, 'date'> {
     at: string;

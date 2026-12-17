@@ -109,6 +109,11 @@ export interface PipelineDeps {
     pickupFiles?: (rows: FileRowLike[]) => Promise<PromptAttachment[]>;
     autoRecall?: (input: AutoRecallInput) => Promise<AutoRecallResult>;
     recallUsage?: (surfaced: string[], used: string[] | undefined) => void;
+    onOwnerRecall?: (input: {
+        query: string;
+        at: string;
+        evidence: EvidencePack;
+    }) => void;
     ownWords?: (text: string) => OwnWordReport;
     actions?: () => Array<{
         name: string;
@@ -151,6 +156,7 @@ export interface PipelineDeps {
     settleReminded?: () => number;
     identity?: (claim: IdentityClaim) => void;
     mindSpoken?: (messages: string[]) => void;
+    noteSelfCalls?: (said: string) => number;
     factGate?: (input: FactGateInput) => Promise<FactGateResult>;
     mindSpokenById?: (id: string) => void;
     learn?: LearnRuntime;

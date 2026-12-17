@@ -2,6 +2,7 @@ import { type Disposition } from '../memory/disposition.js';
 import { type FactExpr } from '../memory/fact_expr.js';
 import { type ImpressionKind } from '../memory/people_belief.js';
 import { type RelationScore } from '../memory/people.js';
+import { type SelfFactKey } from '../memory/fact_labels.js';
 export declare function fillEntities(raw: string[], text: string): string[];
 export declare function extractTerms(text: string): Array<{
     text: string;
@@ -72,3 +73,9 @@ export declare function extractOwn(text: string): {
     why: string;
 } | undefined;
 export declare function extractOwnSettled(text: string): boolean;
+export interface SelfFactDraft {
+    key: SelfFactKey;
+    value: string;
+    quote: string;
+}
+export declare function extractSelfFacts(text: string): SelfFactDraft[] | undefined;

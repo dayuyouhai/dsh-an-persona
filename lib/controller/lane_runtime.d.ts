@@ -73,6 +73,7 @@ export interface LaneHostDeps {
     pickup?: AttachmentPickupRuntime;
     autoRecall: PipelineWiringDeps['autoRecall'];
     recallUsage?: PipelineWiringDeps['recallUsage'];
+    onOwnerRecall?: PipelineWiringDeps['onOwnerRecall'];
     ownWords?: PipelineWiringDeps['ownWords'];
     learn?: PipelineWiringDeps['learn'];
     claimIdentity: (claim: {

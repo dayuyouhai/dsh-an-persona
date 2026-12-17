@@ -1,7 +1,9 @@
 import type { AdmittedImageRef, ImageAttachment, PromptAttachment } from '../../core/attachment.js';
 import type { PersonaConfig } from '../../config/schema.js';
 import type { ModelCapabilitySnapshot } from '../../core/model_capability.js';
-import type { FactAuditApi, FactGuardApi } from './fact_audit_api.js';
+import type { FactGuardApi } from './fact_audit_api.js';
+import type { FactLabelStore } from '../../memory/fact_labels.js';
+import type { DayCuesStatus } from '../../memory/day_cues.js';
 import type { ControlApi } from './control_contract.js';
 import type { Tracer } from '../../tracing/tracer.js';
 import type { JsonlStore } from '../../memory/store.js';
@@ -172,9 +174,14 @@ export type PersonaApiDeps = import('../../kernel/contracts/http.js').KernelHttp
     visionSettings: VisionSettingsStore;
     modelSettings: ModelSettingsStore;
     modelCatalog: () => Promise<ModelCatalogSnapshot>;
-    factAudit?: FactAuditApi;
     factGuard?: FactGuardApi;
+    factLabels?: FactLabelStore;
+    dayCues?: {
+        status(): DayCuesStatus;
+        run(stop?: boolean): DayCuesStatus;
+    };
     calibration?: import('./calibration.js').CalibrationApi;
+    cardAudit?: import('./card_audit_routes.js').CardAuditDeps;
     modelAssets?: ModelAssetsPort;
     settingsStore: SettingsStore;
     control?: ControlApi;

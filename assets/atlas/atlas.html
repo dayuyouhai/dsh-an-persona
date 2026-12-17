@@ -265,9 +265,13 @@
       <section class="tabpane pad" id="pane-memory" role="tabpanel" aria-labelledby="tab-memory" aria-hidden="true">
         <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;MEMORY</div>
           <h2>记忆</h2><p>你是谁、记得的事与最近对话窗口。账号关联在插件页，聊天记录与主观标注都在 persona.db。</p></div>
-        <div class="settings-grid equal">
-          <div class="box" id="memoryOwner"></div>
-          <div class="memory-side">
+        <div class="memory-top">
+          <div class="box memory-owner-panels" id="memoryOwnerCard">
+            <div class="memory-owner-col" id="memoryOwner"></div>
+            <div class="memory-owner-col term-card" id="memoryCalls"></div>
+            <div class="memory-owner-col term-card" id="memorySelfCalls"></div>
+          </div>
+          <div class="memory-side-panels">
             <div class="box" id="memoryContext"></div>
             <div class="box compact-card" id="memoryConsolidate"></div>
           </div>

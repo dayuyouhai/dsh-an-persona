@@ -250,11 +250,13 @@
   }
 
   function numberInput(key, label, value, min, max, unit, step) {
+    var maxData = max === null || max === undefined ? '' : ' data-max="' + max + '"'
+    var maxHtml = max === null || max === undefined ? '' : ' max="' + max + '"'
     return '<div class="stat-line" style="margin:0">' +
       '<input class="form-input narrow mono" type="number"' +
       ' data-settings-number="' + esc(key) + '"' +
-      ' data-min="' + min + '" data-max="' + max + '" data-original="' + value + '" data-step="' + (step || 1) + '"' +
-      ' min="' + min + '" max="' + max + '" step="' + (step || 1) + '" value="' + value + '"' +
+      ' data-min="' + min + '"' + maxData + ' data-original="' + value + '" data-step="' + (step || 1) + '"' +
+      ' min="' + min + '"' + maxHtml + ' step="' + (step || 1) + '" value="' + value + '"' +
       ' aria-label="' + esc(label) + '">' +
       '<span class="field-hint">' + esc(unit) + '</span></div>'
   }
@@ -475,7 +477,21 @@
     slot_conflict: '槽位冲突',
     duplicate_fact: '同一句重复',
     expr_echo: '整句回声',
-    fact_not_nominal: '不是具体名词',
+    slot_missing: '缺属性槽位',
+    expr_missing: '缺结构化表达式',
+    expr_invalid: '表达式无效',
+    expr_cue_missing: '缺表达线索',
+    expr_evidence_outside_quote: '证据不在原话里',
+    expr_object_not_in_evidence: '对象不在证据里',
+    expr_polarity: '陈述方向不一致',
+    expr_modality: '事实/推测不一致',
+    fact_not_nominal: '不是事实陈述',
+    recheck: '待重审',
+    legacy_unstructured: '旧版无结构',
+    legacy_no_statement: '旧版无证据行',
+    legacy_unverified: '旧版原话未核',
+    legacy_no_expr: '旧版无表达式',
+    legacy: '旧版迁移',
     superseded: '已被新说法接班',
     human_rejected: '人工打回',
     human_disputed: '人工存疑',
@@ -490,12 +506,123 @@
     return FACT_REASON_LABELS[code] || (code || '未记录')
   }
 
+  var FACT_CARD_PAGE_SIZE = 10
+  var CARD_STATE_LABELS = { confirmed: '已确认', active: '已生效', said: '自述', searched: '检索来源' }
+  var CARD_SELF_LABELS = {
+    name_origin: '名字出处', nickname: '昵称', birthday: '生日', address: '住址', appearance: '外貌',
+    voice: '声音', temper: '性格', boundary: '边界', liking: '喜好', dislike: '讨厌', fear: '害怕',
+  }
+  var CARD_SLOT_LABELS = {
+    name: '名字', city: '住址', job: '工作', birthday: '生日', allergy: '过敏',
+    diet: '饮食', pet: '宠物', family: '家人', preference: '偏好',
+  }
+  var CARD_BACKFILL_TEXT = { idle: '未开始/可补全', running: '补全中', done: '已完成', paused: '已暂停', error: '出错' }
+  var CALIB_BACKFILL_TEXT = { idle: '可补全', running: '补全中', done: '已完成', paused: '已暂停', error: '出错' }
+
+  function cardRoleLabel(role) {
+    return role === 'user' ? ownerRef() : role === 'persona' ? selfRef() : '未知'
+  }
+
+  function answerCardsHtml(data) {
+    if (!data) return '<h4>答案卡</h4><p class="field-hint">答案卡未接线或读取失败。</p>'
+    var cards = Array.isArray(data.cards) ? data.cards : []
+    var repair = data.repair || {}
+    var backfill = data.backfill || {}
+    var coverage = data.coverage || {}
+    var pageCount = Math.max(1, Math.ceil(cards.length / FACT_CARD_PAGE_SIZE))
+    var page = Math.min(Math.max(0, Math.floor(num(data.page))), pageCount - 1)
+    var pageCards = cards.slice(page * FACT_CARD_PAGE_SIZE, (page + 1) * FACT_CARD_PAGE_SIZE)
+    var statusText = CARD_BACKFILL_TEXT[backfill.status] || '未开始'
+    var bfDisabled = backfill.status === 'running' ? ' disabled' : ''
+    var bfButtons = backfill.status === 'running'
+      ? '<button type="button" class="quick-btn ghost" data-settings-action="fact-cards-backfill-pause">暂停</button>'
+      : backfill.status === 'paused' || backfill.status === 'error'
+        ? '<button type="button" class="quick-btn" data-settings-action="fact-cards-backfill">继续</button>' +
+          '<button type="button" class="quick-btn ghost" data-settings-action="fact-cards-backfill-reset">重新扫描</button>'
+        : backfill.status === 'done'
+          ? '<button type="button" class="quick-btn ghost" data-settings-action="fact-cards-backfill-reset">已补齐（重新扫描）</button>'
+          : '<button type="button" class="quick-btn" data-settings-action="fact-cards-backfill"' + bfDisabled + '>补全历史答案卡</button>'
+    var bfError = backfill.lastError ? '<div class="field-hint" style="color:var(--bad)">' + esc(backfill.lastError) + '</div>' : ''
+    var emptyKeys = (Array.isArray(coverage.emptySelfKeys) ? coverage.emptySelfKeys : []).map(function (key) {
+      return CARD_SELF_LABELS[key] || key
+    }).concat((Array.isArray(coverage.emptySlots) ? coverage.emptySlots : []).map(function (slot) {
+      return CARD_SLOT_LABELS[slot] || slot
+    }))
+    var emptyLine = emptyKeys.length > 0
+      ? '<p class="field-hint">暂无答案卡的槽位：' + esc(emptyKeys.slice(0, 12).join('、')) + (emptyKeys.length > 12 ? ' 等 ' + emptyKeys.length + ' 项' : '') + '</p>'
+      : ''
+    var body = pageCards.length === 0
+      ? '<div class="fact-empty">还没有答案卡：历史还没补全或还没核实出带原话的答案；可点「补全历史答案卡」或等空闲任务。</div>'
+      : pageCards.map(function (card) {
+        var st = card.state || 'said'
+        var sourceText = card.source === 'self' ? '我的说法' : '事实'
+        var primary = card.primary || null
+        var later = Array.isArray(card.later) ? card.later.length : 0
+        var replays = Array.isArray(card.replays) ? card.replays.length : 0
+        var legacy = Array.isArray(card.legacyQuotes) ? card.legacyQuotes.length : 0
+        var evidence = Array.isArray(card.evidence) ? card.evidence : []
+        var direct = evidence.slice()
+        if (primary && !direct.some(function (item) {
+          return item.chatId === primary.chatId && item.quote === primary.quote
+        })) direct.push(primary)
+        direct.sort(function (a, b) {
+          return String(a.at || '').localeCompare(String(b.at || '')) ||
+            String(a.chatId || '').localeCompare(String(b.chatId || ''))
+        })
+        var earliest = direct.slice(0, 2)
+        var quoteLine = earliest.length > 0
+          ? '<div class="fact-card-quotes">' + earliest.map(function (item, index) {
+            var quoteTitle = earliest.length > 1 ? '最早原话 ' + (index + 1) : '最早原话'
+            return '<div class="fact-card-quote"><div class="fact-card-quote-meta">' + esc(quoteTitle) +
+              '（' + esc(cardRoleLabel(item.role)) + '，' + esc(fmtDateTime(item.at)) + '）</div>' +
+              '<div class="fact-card-quote-text">' + esc(item.quote || '') + '</div></div>'
+          }).join('') + '</div>'
+          : '<div class="fact-card-quote fact-card-quote-empty">未找到可读原话（只有记录，不当作已确认原话）</div>'
+        var allQuotes = evidence.concat(Array.isArray(card.replays) ? card.replays : [])
+        var details = allQuotes.length > 0
+          ? '<details class="fact-card-evidence"><summary>证据明细</summary>' + allQuotes.map(function (item) {
+            return '<div class="fact-meta"><span>' + esc(fmtDateTime(item.at)) + ' · ' + esc(cardRoleLabel(item.role)) +
+              ' · ' + esc(item.chatId || '') + '</span><span>' + esc(item.quote || '') + '</span></div>'
+          }).join('') + '</details>'
+          : ''
+        var labels = Array.isArray(card.labels) ? card.labels : []
+        var labelLine = labels.length > 0
+          ? '<div class="fact-card-tags"><span class="fact-card-tags-label">标签：</span>' + labels.map(function (label) {
+            return '<span class="chip">' + esc(label) + '</span>'
+          }).join('') + '</div>'
+          : ''
+        return '<article class="fact-card">' +
+          '<div class="fact-card-head"><span class="chip">' + esc(CARD_STATE_LABELS[st] || st) + '</span>' +
+          '<span class="fact-card-title">' + esc(card.label || card.key || '') + '</span>' +
+          '<span class="mono">' + esc(card.source === 'self' ? card.key : card.slot) + '</span>' +
+          '<span class="fact-card-source">来源：' + esc(sourceText) + '</span></div>' +
+          '<div class="fact-card-answer">答案：' + esc(card.answer || '') + '</div>' + quoteLine +
+          '<div class="fact-meta">后续提及 ' + later + ' 条（不算独立确认） · 复述 ' + replays + ' 条 · 旧无指针 ' + legacy + ' 条</div>' +
+          details + labelLine + '</article>'
+      }).join('')
+    var pager = pagerHtml('fact-card-page', page, pageCount, cards.length, '张')
+    return '<h4>答案卡</h4>' +
+      '<p class="field-hint">只读卡：当前答案 + 最早原话证据；后续提及/复述不算独立确认。</p>' +
+      '<p class="field-hint">答案卡 ' + cards.length + ' 张 · 已检查 ' + num(repair.scanned) + ' 张卡 · 修补 ' + num(repair.repaired) +
+      ' 条旧证据 · ' + num(repair.unresolved) + ' 条无指针' +
+      (repair.lastAt ? ' · 最近修补 ' + esc(fmtTime(repair.lastAt)) : '') + '</p>' +
+      '<div class="form-actions"><button type="button" class="quick-btn" data-settings-action="fact-cards-repair"' +
+      (repair.running ? ' disabled' : '') + '>' + (repair.running ? '修补中…' : '答案卡自检') + '</button>' +
+      '<button type="button" class="quick-btn ghost" data-settings-action="fact-cards-refresh">刷新</button></div>' +
+      '<p class="field-hint">历史补全：已扫 ' + num(backfill.processed) + '/' + (backfill.total ? num(backfill.total) : '—') + ' 条消息（' +
+      num(backfill.percent) + '%）· 候选 ' + num(backfill.candidates) + ' · 成卡 ' + num(backfill.cards) + ' · 状态：' + esc(statusText) +
+      (backfill.lastBatchAt ? ' · 最近批次 ' + esc(fmtTime(backfill.lastBatchAt)) : '') + '</p>' + bfError +
+      '<div class="form-actions">' + bfButtons + '</div>' + emptyLine +
+      '<div class="fact-cards-list">' + body + '</div>' + pager
+  }
+
   function factAuditHtml(data, notices) {
     var audit = data || {}
     var status = audit.status || null
     var claims = Array.isArray(audit.claims) ? audit.claims : []
+    var cardsHtml = answerCardsHtml(audit.answerCards ? Object.assign({}, audit.answerCards, { page: data.cardPage }) : null)
     if (!status) {
-      return '<h3>审计</h3><p class="field-hint">事实闸未接线：没有可读的候选台账。</p>' +
+      return '<h3>审计</h3>' + cardsHtml + '<p class="field-hint">事实闸未接线：没有可读的候选台账。</p>' +
         noticeBlock(notices, 'general-fact-audit')
     }
     var model = status.model || {}
@@ -545,7 +672,12 @@
     var rows = pageClaims.map(function (claim) {
       var st = claim.status || 'pending'
       var reason = claim.reasonCode || ''
-      var canConfirm = claim.quoteVerified === true && typeof claim.expr === 'string' && claim.expr.trim() !== ''
+      var canConfirmSlot = typeof claim.slot === 'string' && claim.slot.trim() !== '' &&
+        typeof claim.value === 'string' && claim.value.trim() !== '' &&
+        typeof claim.statementId === 'string' && claim.statementId.trim() !== ''
+      var canConfirmExpr = claim.quoteVerified === true && typeof claim.expr === 'string' && claim.expr.trim() !== ''
+      var canConfirm = canConfirmSlot && canConfirmExpr
+      var confirmMissing = canConfirmSlot ? '缺少原话核验或结构化表达式' : '缺少可识别的属性槽位（居住地/职业/过敏/偏好等）'
       var alreadyActive = st === 'active'
       var actions = [
         ['recheck', '重审'],
@@ -560,7 +692,7 @@
             ? ' disabled title="这条已经生效，不必再确认；要重新核一遍点「重审」"'
             : st === 'superseded'
               ? ' disabled title="这条已被新说法接班，要恢复就点「重审」"'
-              : ' disabled title="这条候选缺少原话核验或结构化表达式，不能确认；只能重审、打回或存疑"')
+              : ' disabled title="' + esc(confirmMissing) + '，不能确认；只能保留原话、重审、打回或存疑"')
           : '') + (pair[0] !== 'confirm' && st === 'superseded' ? ' disabled title="已退位：只留档，不再参与对话；要翻案先重审"' : '')
         return '<button type="button" class="fact-act-btn' + (pair[0] === 'reject' ? ' danger' : '') +
           '" data-settings-action="fact-audit-review" data-claim-id="' + esc(claim.id) +
@@ -570,7 +702,7 @@
         ? '<span class="fact-act-note">已退位：被后来的说法接班，保留只为答得出「以前是这样」</span>'
         : alreadyActive
           ? '<span class="fact-act-note">已生效：确认过就不再重复计</span>'
-          : (canConfirm ? '' : '<span class="fact-act-note">确认不可用：缺少原话核验或结构化表达式</span>')
+          : (canConfirm ? '' : '<span class="fact-act-note">确认不可用：' + esc(confirmMissing) + '</span>')
       var confidence = typeof claim.nliConfidence === 'number' && claim.nliConfidence > 0
         ? '判官 ' + (claim.nliLabel || '—') + ' · ' + num(claim.nliConfidence).toFixed(3) +
           (typeof claim.nliMargin === 'number' && claim.nliMargin > 0 ? ' · margin ' + claim.nliMargin.toFixed(3) : '')
@@ -592,13 +724,40 @@
     }).join('')
     var list = rows === '' ? '<div class="fact-empty">这个筛选下没有候选。' +
       (filter === 'all' ? '整理跑过之后，候选会先落到这里；不会直接进人物卡。' : '') + '</div>' : rows
+    var labelBox = ''
+    var fl = audit.factLabels
+    if (fl && fl.defaults && typeof fl.defaults === 'object') {
+      var learnedByKey = {}
+      ;(Array.isArray(fl.labels) ? fl.labels : []).forEach(function (row) {
+        if (row && typeof row.key === 'string') learnedByKey[row.key] = Array.isArray(row.labels) ? row.labels : []
+      })
+      var labelRows = []
+      ;['self', 'slot'].forEach(function (group) {
+        var table = fl.defaults[group] || {}
+        Object.keys(table).forEach(function (id) {
+          var key = group + ':' + id
+          var defaults = Array.isArray(table[id]) ? table[id] : []
+          var learned = learnedByKey[key] || []
+          labelRows.push('<div class="fact-label-row"><span class="fact-label-key mono">' + esc(key) + '</span>' +
+            '<span class="fact-label-defaults">默认：' + esc(defaults.join(' ')) + '</span>' +
+            '<input class="form-input fact-label-input" type="text" data-fact-label-input="' + esc(key) + '" value="' + esc(learned.join(' ')) + '" placeholder="补充词，空格或逗号分隔">' +
+            '<button type="button" class="quick-btn" data-settings-action="fact-label-save" data-key="' + esc(key) + '">保存</button></div>')
+        })
+      })
+      labelBox = '<details class="fact-label-fold"><summary>检索词</summary>' +
+        '<p class="field-hint">默认词来自代码；补充词只影响事实检索打分，不写事实值或状态。</p>' +
+        labelRows.join('') + noticeBlock(notices, 'fact-labels') + '</details>'
+    } else {
+      labelBox = '<details class="fact-label-fold"><summary>检索词</summary><p class="field-hint">事实检索词未接线或读取失败。</p>' +
+        noticeBlock(notices, 'fact-labels') + '</details>'
+    }
     return '<h3>审计' + (status.running ? ' · 复核中' : '') + '</h3>' +
       '<p><b>候选先记账，过了逐字 + 判官 + 规则 + 槽位才写人物卡。</b>只有「已生效」会进 prompt；其余留在这本台账里，不参与对话。</p>' +
       '<p class="field-hint">' + esc(status.target || '') + '；模型：' + esc(stateText) +
       (model.model ? '（' + esc(model.model) + '）' : '') + '。阈值 ' + (num(status.threshold) || 0.9) + '。</p>' +
       '<p class="field-hint">' + esc(counts) + (status.lastAt ? '；上次复核 ' + esc(fmtTime(status.lastAt)) : '') + '</p>' +
-      (reasonChips ? '<div class="fact-reason-row">' + reasonChips + '</div>' : '') +
-      filterHtml + runBtn + '<div class="fact-list">' + list + '</div>' + pager +
+      cardsHtml + (reasonChips ? '<div class="fact-reason-row">' + reasonChips + '</div>' : '') +
+      filterHtml + runBtn + '<div class="fact-list">' + list + '</div>' + pager + labelBox +
       noticeBlock(notices, 'general-fact-audit')
   }
 
@@ -607,19 +766,48 @@
     var panel = data || {}
     var stats = panel.stats || {}
     var questions = Array.isArray(panel.questions) ? panel.questions : []
+    var bf = panel.backfill || {}
+    var cov = bf.coverage || {}
+    var months = Array.isArray(cov.months) ? cov.months : []
+    var coveredMonths = months.filter(function (month) { return num(month.samples) >= 2 }).length
     var answered = num(stats.answered)
     var skipped = num(stats.skipped)
     var pending = num(stats.pending, questions.length)
     var threshold = num(stats.threshold, 100)
+    var bfStatus = bf.status || 'idle'
+    var bfButtons = bfStatus === 'running'
+      ? '<button type="button" class="quick-btn ghost" data-settings-action="calibration-backfill-pause">暂停</button>'
+      : bfStatus === 'paused' || bfStatus === 'error'
+        ? '<button type="button" class="quick-btn" data-settings-action="calibration-backfill-resume">继续</button>' +
+          '<button type="button" class="quick-btn ghost" data-settings-action="calibration-backfill-reset">重新扫描</button>'
+        : bfStatus === 'done'
+          ? '<button type="button" class="quick-btn ghost" data-settings-action="calibration-backfill-reset">已补齐（重新扫描）</button>'
+          : '<button type="button" class="quick-btn" data-settings-action="calibration-backfill-start">补全历史题目</button>'
+    var monthList = (Array.isArray(cov.emptyMonths) ? cov.emptyMonths : []).map(function (ym) { return ym + '（空）' })
+      .concat((Array.isArray(cov.thinMonths) ? cov.thinMonths : []).map(function (ym) { return ym + '（薄弱）' }))
+    var gapText = '待答 A ' + num(cov.pendingA) + ' / B ' + num(cov.pendingB) +
+      ' · 候选不足 ' + num(bf.skippedInsufficient) + ' · 已覆盖跳过 ' + num(bf.skippedCovered) +
+      (monthList.length > 0 ? ' · 空月/薄弱月：' + monthList.slice(0, 6).join('、') + (monthList.length > 6 ? ' 等 ' + monthList.length + ' 个月' : '') : '')
+    var bfBlock = '<div class="calib-backfill"><p class="field-hint">历史补全：' + esc(CALIB_BACKFILL_TEXT[bfStatus] || '未开始') +
+      ' · 已扫 ' + num(bf.processedQueries) + ' 问句 · 生成 ' + num(bf.questions) + ' 题 · 候选不足 ' + num(bf.skippedInsufficient) +
+      ' · 覆盖月份 ' + coveredMonths + '/' + months.length +
+      (bf.cursorAt ? ' · 进度至 ' + esc(fmtDateTime(bf.cursorAt)) : '') + '</p>' +
+      (bf.lastError ? '<p class="field-hint" style="color:var(--bad)">' + esc(bf.lastError) + '</p>' : '') +
+      '<p class="field-hint">' + esc(gapText) + '</p>' +
+      '<div class="form-actions">' + bfButtons + '</div></div>'
     var head = '<h3>校准卡</h3>' +
       '<p class="field-hint">只问机器判不了的召回：A 型判这条该不该想起，B 型判两条是不是同一件事。' +
       '答过的题不再出现；跳过只记弱信号，不进正负样本。只积累标签，不改当前排序。</p>' +
       '<div class="calib-stats"><span>已答 <b>' + answered + '</b> 条</span><span>跳过 <b>' + skipped + '</b> 条</span>' +
+      '<span>低置信样本 <b>' + num(stats.samples) + '</b> 条</span>' +
       '<span>待答 <b>' + pending + '</b> 题</span><span class="calib-threshold">' +
       (answered >= threshold
         ? '已满 ' + threshold + ' 条，可以算第一次可信 Recall@5。'
         : '离第一次调参门槛还差 ' + Math.max(0, threshold - answered) + ' 条。') +
-      '</span></div>' + noticeBlock(notices, 'calibration')
+      '</span></div>' + bfBlock + noticeBlock(notices, 'calibration')
+    function optionRole(option) {
+      return option && option.role === 'user' ? ownerRef() : option && option.role === 'persona' ? selfRef() : '未知'
+    }
 
     if (panel.error) return head + '<div class="notice bad">' + esc(panel.error) + '</div>'
     if (panel.enabled === false) {
@@ -627,11 +815,12 @@
         '<div class="calib-foot"><button type="button" class="quick-btn" data-settings-action="calibration-enable">重新打开校准卡</button></div>'
     }
     if (questions.length === 0) {
-      return head + '<div class="calib-empty">暂时没有低置信轮次可出题。等下一次召回偏弱时再来。</div>'
+      return head + '<div class="calib-empty">暂时没有低置信轮次可出题。新对话里召回 ≤2 条且带回至少 2 条原话时会自动记样；也可以点「补全历史题目」从历史问句重建样本。</div>'
     }
 
     var q = questions[0]
-    var kicker = q.kind === 'A' ? 'A 型 · 判召回' : 'B 型 · 判同族'
+    var kicker = (q.kind === 'A' ? 'A 型 · 判召回' : 'B 型 · 判同族') +
+      (q.origin === 'backfill' ? ' <span class="chip">历史补全 · ' + esc(fmtDateTime(q.queryAt)) + '</span>' : '')
     var query = '<div class="calib-query">' + selfRef() + '当时听到：<span class="calib-query-text">' + esc(q.query || '') +
       '</span><span class="calib-query-at">' + esc(fmtDateTime(q.queryAt)) + '</span></div>'
     var body = ''
@@ -641,7 +830,7 @@
           return '<button type="button" class="calib-option" data-settings-action="calibration-pick" data-value="' + esc(option.key) + '">' +
             '<span class="calib-option-index">' + (index + 1) + '</span>' +
             '<span class="calib-option-text">' + esc(option.text || '') + '</span>' +
-            '<span class="calib-option-meta">' + esc((option.role === 'user' ? ownerRef() : selfRef()) + ' · ' + fmtDateTime(option.at)) + '</span>' +
+            '<span class="calib-option-meta">' + esc(optionRole(option) + ' · ' + fmtDateTime(option.at)) + '</span>' +
             '</button>'
         }).join('') +
         '<button type="button" class="calib-option calib-none" data-settings-action="calibration-pick" data-value="none">' +
@@ -652,7 +841,7 @@
         (q.options || []).map(function (option, index) {
           return '<blockquote class="calib-quote"><span class="calib-quote-index">' + (index + 1) + '</span>' +
             '<span class="calib-quote-text">' + esc(option.text || '') + '</span>' +
-            '<span class="calib-quote-meta">' + esc((option.role === 'user' ? ownerRef() : selfRef()) + ' · ' + fmtDateTime(option.at)) + '</span></blockquote>'
+            '<span class="calib-quote-meta">' + esc(optionRole(option) + ' · ' + fmtDateTime(option.at)) + '</span></blockquote>'
         }).join('') + '</div><div class="calib-actions">' +
         '<button type="button" class="quick-btn" data-settings-action="calibration-verdict" data-value="same">同一件事</button>' +
         '<button type="button" class="quick-btn ghost" data-settings-action="calibration-verdict" data-value="diff">不是</button></div>'
@@ -690,8 +879,6 @@
         return '<p class="field-hint">' + esc(row.claim || row.quote || '') + why + ' ← 「' + esc(row.quote || '') + '」</p>'
       }).join('')
     }
-    var runBtn = '<div class="form-actions"><button type="button" class="quick-btn" data-settings-action="factcheck-run"' +
-      (status && status.running ? ' disabled' : '') + '>立即复核一批</button></div>'
     return '<h3>事实复核</h3>' +
       '<p><b>事实层只收他亲口说过的原话。</b>模型写下的结论先放候选区，NLI 复核通过后才作为「事实」出现；不通过就只保留原话。复核不生成文字，只判原话与结论是蕴涵、矛盾还是中立。</p>' +
       '<p class="field-hint">关掉也能用：地板照常生效（事实=原话），只是结论一直留在待复核，不影响聊天。复核不在聊天热路径，整理落库后才跑。</p>' +
@@ -707,7 +894,7 @@
       '<p class="field-hint">模型：' + esc(stateText) + (modelName ? '（' + esc(modelName) + '）' : '') + '。</p>' +
       '<p class="field-hint">zip 至少包含 config.json、tokenizer.json、model.onnx（三分类 NLI）。上传即删除并替换包外 <span class="mono">~/.dsh/persona-models/vector/model</span> 下 <span class="mono">fact_</span> 前缀的整套文件（<span class="mono">fact_config.json</span>、<span class="mono">fact_tokenizer.json</span>、<span class="mono">fact_model.onnx</span>），向量模型文件不动；校验失败保留旧模型。必须是单文件 ONNX；带 <span class="mono">model.onnx.data</span> 外部权重的包会被拒绝。</p>' +
       '<p class="field-hint">当前：' + esc(status ? status.target : '未接线') + '。' + esc(counts) + (status && status.lastAt ? '；上次复核 ' + esc(fmtTime(status.lastAt)) : '') + '。</p>' +
-      recentHtml + runBtn +
+      recentHtml +
       noticeBlock(notices, 'fact-review')
   }
 
@@ -743,8 +930,11 @@
     var data = wake || {}
     return '<h3>整理器</h3><p>把对话切段、蒸馏成记忆与人物卡。补账只重跑失败的一段，不重置水位。</p>' +
       toggleInput('retry', '失败重试', data.retry === true, '关掉 = 失败一次就停，等下一段对话') +
-      field('最多', '', numberInput('wake:maxRetries', '最多重试', num(data.maxRetries, 2), 0, 10, '次')) +
+      '<div class="memory-consolidate-row">' +
+      '<div class="form-row inline"><div class="field-name">最多</div>' +
+      numberInput('wake:maxRetries', '最多重试', num(data.maxRetries, 2), 0, 10, '次') + '</div>' +
       '<div class="form-actions"><button class="quick-btn" type="button" data-settings-action="consolidation-retry">立即补账</button></div>' +
+      '</div>' +
       noticeBlock(notices, 'consolidation-retry')
   }
 
@@ -887,7 +1077,7 @@
           return '<div class="stat-line"><span>· ' + esc(item.text) + '</span>' +
             '<button class="quick-btn" type="button" data-settings-action="life-drop" data-value="' + esc(item.id) + '">删</button></div>'
         }).join('') + '</div>'
-    var searchCap = Math.max(-1, Math.min(12, Math.round(num(data.maxSearchesPerDay, -1))))
+    var searchCap = Math.max(-1, Math.min(12, Math.round(num(data.maxSearchesPerDay, 5))))
     var searchCapOptions = [['unlimited', '不限制'], ['0', '不查外面']]
     for (var cap = 1; cap <= 12; cap += 1) searchCapOptions.push([String(cap), cap + ' 次'])
     var searchCapSelect = '<select class="form-input" data-settings-select="life-search-cap" data-original="' +
@@ -902,7 +1092,7 @@
       '<div class="form-grid">' +
       field('最短间隔', '两次处置之间的最小间隔；调大省调用', numberInput('life:thinkMinutes', '最短间隔', num(data.thinkMinutes, 60), 10, 90, '分钟')) +
       field('每天搜索', '不限制 = 不按当日次数停；不查外面 = 一次也不搜；查证前先过隐私闸', searchCapSelect) +
-      field('每天留下', '搜索后最多留几条成「学问」；0 = 只当证据', numberInput('life:maxKeepsPerDay', '每天留下', num(data.maxKeepsPerDay, 1), 0, 5, '条')) +
+      field('每天留下', '搜索后最多留几条成「学问」；0 = 只当证据，上限不限', numberInput('life:maxKeepsPerDay', '每天留下', num(data.maxKeepsPerDay, 5), 0, null, '条')) +
       '</div>' +
       toggleInput('life:quietEnabled', '静默时段翻倍', data.quietEnabled !== false, '开 = 落在静默时段内的主动开口，冷却 ×2；关 = 只按冷却基数。静默本身不挡生活接管、念头与提醒。') +
       '<div class="form-grid">' +
@@ -1237,6 +1427,33 @@
       '</div>'
   }
 
+  function dayCuesErrorText(code) {
+    var labels = {
+      'infer-failed': '模型调用失败',
+      'empty-cues': '没有生成有效检索词',
+      'store-failed': '写回数据库失败',
+    }
+    var text = String(code || '')
+    return labels[text] || text
+  }
+
+  
+  function dayCuesHtml(dc, notices) {
+    if (!dc || typeof dc !== 'object') return ''
+    var bits = ['缺口 ' + num(dc.pendingCoverage) + ' 段', '待重写 ' + num(dc.pendingDayAsks) + ' 问', '事实标签 ' + num(dc.pendingFactAsks) + ' 问']
+    if (dc.running && dc.waiting === true) bits.push('等待前台空闲')
+    if (dc.running) bits.push('修补中 ' + num(dc.done) + '/' + num(dc.total))
+    if (dc.lastAt) bits.push('上次 ' + fmtTime(dc.lastAt))
+    if (dc.lastError) bits.push('失败：' + dayCuesErrorText(dc.lastError))
+    var running = dc.running === true
+    return '<div class="day-cues-panel" id="dayCuesPanel"><div class="day-cues-row">' +
+      '<div class="day-cues-main"><div class="day-cues-title">日段检索词</div>' +
+      '<p class="field-hint" id="dayCuesStatus">' + esc(bits.join(' · ')) + '</p></div>' +
+      '<button type="button" class="quick-btn' + (running ? ' ghost' : ' on') + '" data-settings-action="' +
+      (running ? 'day-cues-stop' : 'day-cues-heal') + '">' + (running ? '停止' : '立即补全') + '</button></div>' +
+      noticeBlock(notices, 'day-cues') + '</div>'
+  }
+
   function searchHtml(search, notices, assets, sources, apiSources, ui, dshModels) {
     var data = searchWithAssets(search, assets) || {}
     var status = searchStatus(data)
@@ -1271,6 +1488,7 @@
       '<button class="quick-btn" type="button" data-settings-action="refresh-general">刷新状态</button></div>' +
       downloadPickerHtml('vector', assets, ui) +
       modelTaskBar(task) +
+      dayCuesHtml(data.dayCues, notices) +
       noticeBlock(notices, 'general-search')
   }
 
@@ -2122,7 +2340,27 @@
       '</div>'
   }
 
-  function ownerHtml(card, calls, ui, notices, preferred, selfCalls) {
+  function termEntryOf(rows, text) {
+    var list = Array.isArray(rows) ? rows : []
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i] && list[i].text === text) return list[i]
+    }
+    return null
+  }
+
+  
+  function termRowHtml(text, index, entry, marks, side) {
+    var hits = entry && typeof entry.hits === 'number' ? entry.hits : 0
+    var last = entry && entry.lastAt ? shortDay(entry.lastAt) : ''
+    return '<div class="term-row">' +
+      '<div class="term-main"><span class="term-name">' + (index + 1) + '. ' + esc(text) + marks + '</span>' +
+      '<span class="term-meta"><span class="term-hits">' + (hits > 0 ? '叫过 ' + num(hits) + ' 次' : '') + '</span>' +
+      '<span class="term-last">' + (hits > 0 && last ? '最近 ' + esc(last) : '') + '</span></span></div>' +
+      '<button class="quick-btn" type="button" data-settings-action="cancel-term"' +
+      (side === 'self' ? ' data-side="self"' : '') + ' data-value="' + esc(text) + '">取消</button></div>'
+  }
+
+  function ownerHtml(card, ui, notices) {
     var data = card || {}
     var topics = Array.isArray(data.topics) ? data.topics.slice(0, 4) : []
     
@@ -2145,46 +2383,6 @@
     if (impressions.length > 0) {
       derived += '<p>' + selfRef() + '对' + ownerRef() + '的判断：' + esc(impressions.map(function (item) { return item.text }).join('；')) + '</p>'
     }
-    if (Array.isArray(calls) && calls.length > 0) {
-      
-      
-      
-      
-      var termRows = data && Array.isArray(data.terms) ? data.terms : []
-      derived += '<p>' + selfRef() + '认得这些叫法：按叫过的次数排，常叫的在前。</p><div class="term-list" aria-label="' + selfRef() + '认得这些叫法">' + calls.map(function (text, index) {
-        var entry = null
-        for (var i = 0; i < termRows.length; i += 1) {
-          if (termRows[i] && termRows[i].text === text) { entry = termRows[i]; break }
-        }
-        var hits = entry && typeof entry.hits === 'number' ? entry.hits : 0
-        var last = entry && entry.lastAt ? shortDay(entry.lastAt) : ''
-        var marks = (index === 0 ? tag('最常叫') : '') + (preferred === text ? tag('近期优先', true) : '')
-        
-        
-        
-        return '<div class="term-row"><span class="term-name">' + (index + 1) + '. ' + esc(text) + marks + '</span>' +
-          '<span class="term-hits">' + (hits > 0 ? '叫过 ' + num(hits) + ' 次' : '') + '</span>' +
-          '<span class="term-last">' + (hits > 0 && last ? '最近 ' + esc(last) : '') + '</span>' +
-          '<button class="quick-btn" type="button" data-settings-action="cancel-term" data-value="' + esc(text) + '">取消</button></div>'
-      }).join('') + '</div>'
-    }
-    
-    
-    if (Array.isArray(selfCalls) && selfCalls.length > 0) {
-      var selfRows = data && Array.isArray(data.selfTerms) ? data.selfTerms : []
-      derived += '<p>你怎么叫' + selfRef() + '：' + ownerRef() + '开口时对' + selfRef() + '的称呼。这里不是「' + selfRef() + '怎么叫你」。</p><div class="term-list" aria-label="你怎么叫' + selfRef() + '">' + selfCalls.map(function (text, index) {
-        var entry = null
-        for (var i = 0; i < selfRows.length; i += 1) {
-          if (selfRows[i] && selfRows[i].text === text) { entry = selfRows[i]; break }
-        }
-        var hits = entry && typeof entry.hits === 'number' ? entry.hits : 0
-        var last = entry && entry.lastAt ? shortDay(entry.lastAt) : ''
-        return '<div class="term-row"><span class="term-name">' + (index + 1) + '. ' + esc(text) + '</span>' +
-          '<span class="term-hits">' + (hits > 0 ? '叫过 ' + num(hits) + ' 次' : '') + '</span>' +
-          '<span class="term-last">' + (hits > 0 && last ? '最近 ' + esc(last) : '') + '</span>' +
-          '<button class="quick-btn" type="button" data-settings-action="cancel-term" data-side="self" data-value="' + esc(text) + '">取消</button></div>'
-      }).join('') + '</div>'
-    }
     return '<h3>你是谁</h3><p>' + selfRef() + '只从设置认识你，聊天改不了。</p>' +
       '<div class="form-grid owner-grid">' +
       '<div class="form-row"><label class="form-label" for="ownerName">你的姓名</label>' +
@@ -2201,6 +2399,35 @@
       '<button class="quick-btn on" type="button" data-settings-action="save-owner">保存</button>' +
       '<span id="ownerDirtyTag">' + (ui.ownerDirty ? tag('有未保存改动') : tag('已同步', true)) + '</span>' +
       '</div>' + noticeBlock(notices, 'memory-owner') + derived
+  }
+
+  function ownerCallsHtml(card, calls, preferred) {
+    var data = card || {}
+    var list = Array.isArray(calls) ? calls : []
+    var rows = Array.isArray(data.terms) ? data.terms : []
+    var body = list.length === 0
+      ? '<p class="field-hint term-empty">' + selfRef() + '还没记住特别的叫法。</p>'
+      : '<div class="term-list" aria-label="' + selfRef() + '认得这些叫法">' + list.map(function (text, index) {
+          
+          var marks = (index === 0 ? tag('最常叫') : '') + (preferred === text ? tag('近期优先', true) : '')
+          return termRowHtml(text, index, termEntryOf(rows, text), marks, '')
+        }).join('') + '</div>'
+    return '<h3>' + selfRef() + '认得这些叫法</h3>' +
+      '<p class="field-hint">按叫过的次数排，常叫的在前；取消只是标记作废，不删历史。</p>' + body
+  }
+
+  function ownerSelfCallsHtml(card, selfCalls) {
+    var data = card || {}
+    var list = Array.isArray(selfCalls) ? selfCalls : []
+    var rows = Array.isArray(data.selfTerms) ? data.selfTerms : []
+    
+    var body = list.length === 0
+      ? '<p class="field-hint term-empty">你还没用特别的称呼叫' + selfRef() + '。</p>'
+      : '<div class="term-list" aria-label="你怎么叫' + selfRef() + '">' + list.map(function (text, index) {
+          return termRowHtml(text, index, termEntryOf(rows, text), '', 'self')
+        }).join('') + '</div>'
+    return '<h3>你怎么叫' + selfRef() + '</h3>' +
+      '<p class="field-hint">你开口时对' + selfRef() + '的称呼。这里不是「' + selfRef() + '怎么叫你」。</p>' + body
   }
 
   
@@ -2437,8 +2664,9 @@
     var win = data.window || {}
     var limit = num(win.historyLimit, 10)
     return '<h3>最近对话</h3><p>每轮带几轮上文进模型。一轮是你一句加' + selfRef() + '一句，约 40 字。</p>' +
-      field('历史轮数', '0 = 每轮只看当前这一句，回复之间不会互相承接',
-        numberInput('context:historyLimit', '历史轮数', limit, 0, 40, '轮')) +
+      '<div class="form-row inline memory-inline-field"><div><div class="field-name">历史轮数</div>' +
+      '<div class="field-hint">0 = 每轮只看当前这一句，回复之间不会互相承接</div></div>' +
+      numberInput('context:historyLimit', '历史轮数', limit, 0, 40, '轮') + '</div>' +
       (data.available === false ? '<p>这个面板还没有聊天记录：调多少都不生效，先在浮球里说几句。</p>' : '') +
       noticeBlock(notices, 'memory-context')
   }
@@ -3160,7 +3388,7 @@
         ? '<div class="form-hint">搜索和文件夹都开着：每轮由' + selfRef() + '自己选一条来源，不用你指定。</div>'
         : '') +
       '<div class="form-grid">' +
-      field('隔多久学一次', '首次开启也先等满一个间隔；改完下一分钟生效', numberInput('learn:autoInterval', '隔多久学一次', num(auto.intervalMinutes, 120), 10, 1440, '分钟')) +
+      field('隔多久学一次', '首次开启也先等满一个间隔；改完下一分钟生效', numberInput('learn:autoInterval', '隔多久学一次', num(auto.intervalMinutes, 60), 5, 1440, '分钟')) +
       field('固定关键字', '逗号或换行分开，最多 8 个；轮着用，不盯着一个', '<textarea class="form-textarea" rows="2"' +
         ' data-settings-input="learn-keywords" placeholder="例如：认知偏差\n谈判 心理" aria-label="固定关键字">' +
         esc(keywordDraft) + '</textarea>') +
@@ -3761,6 +3989,9 @@
     observationHtml: observationHtml,
     growthSnapHtml: growthSnapHtml,
     ownerHtml: ownerHtml,
+    ownerCallsHtml: ownerCallsHtml,
+    ownerSelfCallsHtml: ownerSelfCallsHtml,
+    dayCuesHtml: dayCuesHtml,
     peopleHtml: peopleHtml,
     personDetailHtml: personDetailHtml,
     contextHtml: contextHtml,

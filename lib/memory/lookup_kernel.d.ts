@@ -106,6 +106,8 @@ export interface SubjectiveRow {
     key: string;
     value: string;
     label?: string;
+    basedOn?: string[];
+    source?: string;
 }
 export interface SubjectiveSource {
     current(): Record<string, SubjectiveRow>;
@@ -166,6 +168,8 @@ export interface LookupDeps {
     events: import('./lookup_source.js').EventSource;
     subjective: SubjectiveSource;
     person?: () => PersonRow | undefined;
+    facts?: import('./fact_view.js').FactView;
+    factLabels?: import('./fact_labels.js').FactLabelStore;
     mind?: () => MindRow[];
     files?: () => FileRowLike[];
     knowledge?: () => KnowledgeEntry[];

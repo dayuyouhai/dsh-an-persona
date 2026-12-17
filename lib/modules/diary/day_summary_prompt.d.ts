@@ -23,6 +23,7 @@ export interface DaySectionMaterial {
     moments?: string[];
     life?: string[];
 }
+export declare function dayEventLines(events: EventRecord[]): string;
 export declare function buildDaySummaryPrompt(material: DaySummaryMaterial): {
     system: string;
     material: string;

@@ -1,10 +1,10 @@
 import type { InferPort } from '../llm/gateway.js';
 import type { Disposition } from '../memory/disposition.js';
 import type { FactQuote, ImpressionKind } from '../memory/people_belief.js';
-import { type FactCandidate, type FactGuardReviewPort } from './consolidation_facts.js';
+import { type FactCandidate, type FactGuardReviewPort, type SelfFactCandidate } from './consolidation_facts.js';
 import type { RelationScore } from '../memory/people.js';
 import type { ConsolidationTurn } from './consolidation_spans.js';
-import { type ConsolidationFailure } from './consolidation_verdict.js';
+import type { ConsolidationFailure } from './consolidation_verdict.js';
 export type { ConsolidationTurn } from './consolidation_spans.js';
 export interface ConsolidationDeps {
     infer: InferPort;
@@ -88,6 +88,7 @@ export interface ConsolidationResult {
         quotes?: FactQuote[];
     }>;
     facts?: FactCandidate[];
+    selfFacts?: SelfFactCandidate[];
     confirmed?: string[];
     todoDrafts?: Array<{
         text: string;
@@ -111,4 +112,11 @@ export interface ConsolidationResult {
     };
     ownSettled?: boolean;
 }
+export declare function renderScript(turns: ConsolidationTurn[], marks: Array<{
+    at: string;
+    title: string;
+}>, ta: string): {
+    text: string;
+    turnEnds: string[];
+};
 export declare function consolidateRounds(deps: ConsolidationDeps): Promise<ConsolidationResult>;

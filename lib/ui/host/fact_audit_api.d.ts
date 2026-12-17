@@ -1,46 +1,4 @@
 import type { FactClaimRow } from '../../memory/fact_claim_store.js';
-export interface FactAuditApi {
-    status(): {
-        mode: 'off' | 'local';
-        target: string;
-        model: {
-            state: string;
-            reason?: string;
-            model?: string;
-            labels?: string[];
-        };
-        pending: number;
-        active: number;
-        rejected: number;
-        disputed: number;
-        superseded: number;
-        lastAt: string;
-        running: boolean;
-        recent: Array<{
-            who: string;
-            claim: string;
-            quote: string;
-            status: 'pending' | 'active' | 'rejected' | 'disputed' | 'superseded';
-            evidence: string;
-            lastError: string;
-            updatedAt: string;
-        }>;
-    };
-    runNow(): Promise<{
-        ran: boolean;
-        reason?: string;
-        checked?: number;
-        supported?: number;
-        rejected?: number;
-        disputed?: number;
-        error?: string;
-    }>;
-    reload(): Promise<{
-        state: string;
-        reason?: string;
-        model?: string;
-    }>;
-}
 export interface FactGuardApi {
     status(): {
         mode: 'off' | 'local';
@@ -90,5 +48,10 @@ export interface FactGuardApi {
         rejected: number;
         disputed: number;
         pending: number;
+    }>;
+    reload(): Promise<{
+        state: string;
+        reason?: string;
+        model?: string;
     }>;
 }

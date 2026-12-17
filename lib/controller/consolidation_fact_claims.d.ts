@@ -3,4 +3,6 @@ import type { FactCandidate } from './consolidation_facts.js';
 export interface FactClaimsApplyDeps {
     factClaims?: FactClaimStore;
 }
-export declare function applyFactClaims(deps: FactClaimsApplyDeps, facts: FactCandidate[], activeFacts: FactCandidate[], scope: string, personId: string, nowIso?: string): void;
+export declare function applyFactClaims(deps: FactClaimsApplyDeps, facts: FactCandidate[], activeFacts: FactCandidate[], scope: string, personId: string, nowIso?: string, options?: {
+    skipRejected?: boolean;
+}): void;

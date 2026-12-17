@@ -1,8 +1,10 @@
 import { type FactExpr } from '../memory/fact_expr.js';
 import type { FactQuote, ImpressionKind } from '../memory/people_belief.js';
 import type { ConsolidationTurn } from './consolidation_spans.js';
-import type { FactDraft } from './consolidation_parse.js';
+import type { FactDraft, SelfFactDraft } from './consolidation_parse.js';
 import type { FactClaimStore } from '../memory/fact_claim_store.js';
+import type { SubjectiveLog } from '../memory/subjective.js';
+import type { SelfFactKey } from '../memory/fact_labels.js';
 export interface FactReview {
     id: string;
     status: 'pending' | 'active' | 'rejected' | 'disputed' | 'superseded';
@@ -40,6 +42,14 @@ export interface FactGuardReviewPort {
     }): Promise<FactCandidate[]>;
     readonly claimStore: FactClaimStore;
 }
+export interface SelfFactCandidate {
+    key: SelfFactKey;
+    value: string;
+    quote: FactQuote;
+    at: string;
+}
+export declare function collectSelfFacts(drafts: SelfFactDraft[], turns: ConsolidationTurn[]): SelfFactCandidate[];
+export declare function applySelfFacts(subjective: SubjectiveLog | undefined, candidates: SelfFactCandidate[]): number;
 export declare function collectFacts(drafts: FactDraft[], turns: ConsolidationTurn[], pronoun?: string): FactCandidate[];
 export interface ImpressionDraft {
     kind: ImpressionKind;

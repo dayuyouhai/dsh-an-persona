@@ -8,6 +8,7 @@ import type { PeopleRuntime } from '../memory/people_runtime.js';
 import type { InferPort } from '../llm/gateway.js';
 import type { SessionSummaryStore } from '../memory/session_summary.js';
 import type { FactClaimStore } from '../memory/fact_claim_store.js';
+import type { SubjectiveLog } from '../memory/subjective.js';
 import type { FactGuardReviewPort } from './consolidation_facts.js';
 export interface ChatSource {
     page(options: {
@@ -53,6 +54,7 @@ export interface ConsolidationWiringDeps {
     noteTermHeard?: (text: string) => void;
     factGuard?: FactGuardReviewPort;
     factClaims?: FactClaimStore;
+    subjective?: SubjectiveLog;
     transact?: (work: () => void) => void;
     observations?: () => Array<{
         text: string;

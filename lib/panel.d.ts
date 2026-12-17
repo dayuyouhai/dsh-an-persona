@@ -77,11 +77,14 @@ export type PanelWiringDeps = import('./kernel/contracts/http.js').KernelHttpDep
     modelSettings: PersonaApiDeps['modelSettings'];
     modelCatalog: PersonaApiDeps['modelCatalog'];
     capabilities?: PersonaApiDeps['capabilities'];
-    factAudit?: PersonaApiDeps['factAudit'];
     factGuard?: PersonaApiDeps['factGuard'];
+    factLabels?: PersonaApiDeps['factLabels'];
+    dayCues?: PersonaApiDeps['dayCues'];
     facts?: PersonaApiDeps['facts'];
     factLedger?: PersonaApiDeps['factLedger'];
     modelAssets?: PersonaApiDeps['modelAssets'];
+    cardAudit?: PersonaApiDeps['cardAudit'];
+    calibrationBackfill?: import('./memory/calibration_backfill.js').CalibrationBackfill;
     settingsStore: PersonaApiDeps['settingsStore'];
     dataDirSettings: PersonaApiDeps['dataDirSettings'];
     control?: PersonaApiDeps['control'];

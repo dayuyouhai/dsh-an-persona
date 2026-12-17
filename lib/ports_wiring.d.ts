@@ -1,5 +1,6 @@
 import type { PortRegistry } from './kernel/ports/registry.js';
 import type { DiaryPort, InitiativePort, OpsPort } from './kernel/contracts/ports.js';
+import type { MemoryPort } from './kernel/contracts/ports.js';
 export interface RuntimePortDeps {
     wake: InitiativePort['wake'];
     diary: DiaryPort;
@@ -10,6 +11,9 @@ export interface RuntimePortDeps {
     liveSession: {
         closeDue(): number;
     };
+    cardRepair?: MemoryPort['cardRepair'];
+    cardBackfill?: MemoryPort['cardBackfill'];
+    calibrationBackfill?: MemoryPort['calibrationBackfill'];
     idle(): boolean;
     autoLearn?: {
         dueAt(): number | undefined;

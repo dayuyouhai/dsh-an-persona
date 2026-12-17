@@ -1,9 +1,9 @@
-export declare const LOOKUP_SCOPES: readonly ["chat", "events", "self", "person", "mind", "file", "think", "learn", "records", "summary", "capability"];
-export declare const LOOKUP_SCOPE_NAMES: readonly ["all", "chat", "events", "self", "person", "mind", "file", "think", "learn", "records", "summary", "capability"];
+export declare const LOOKUP_SCOPES: readonly ["chat", "events", "self", "fact", "person", "mind", "file", "think", "learn", "records", "summary", "capability"];
+export declare const LOOKUP_SCOPE_NAMES: readonly ["all", "chat", "events", "self", "fact", "person", "mind", "file", "think", "learn", "records", "summary", "capability"];
 export type LookupScope = (typeof LOOKUP_SCOPES)[number];
 export type LookupScopeName = (typeof LOOKUP_SCOPE_NAMES)[number];
 export type LookupKind = LookupScope;
-export declare const LOOKUP_KINDS: readonly ["chat", "events", "self", "person", "mind", "file", "think", "learn", "records", "summary", "capability"];
+export declare const LOOKUP_KINDS: readonly ["chat", "events", "self", "fact", "person", "mind", "file", "think", "learn", "records", "summary", "capability"];
 export type RecallProvenance = 'primary' | 'statement' | 'derived';
 export interface MemoryChild {
     kind: LookupKind;
@@ -30,6 +30,7 @@ export interface MemoryHit {
     contentHash?: string;
     handle?: string;
     trusted?: boolean;
+    card?: import('./answer_card.js').CardRef;
 }
 export interface HitLine {
     text: string;
@@ -46,6 +47,7 @@ export interface HitLine {
     children?: MemoryChild[];
     coverage?: 'full' | 'partial' | 'miss';
     trusted?: boolean;
+    card?: import('./answer_card.js').CardRef;
 }
 export interface HitContext {
     kind: LookupKind;

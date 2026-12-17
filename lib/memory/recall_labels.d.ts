@@ -1,5 +1,5 @@
 import type { DbHandle } from './db/connect.js';
-export declare const CALIBRATION_VERSION = "cal-v1";
+export declare const CALIBRATION_VERSION = "cal-v2";
 export type RecallVerdict = 'hit' | 'none' | 'same' | 'diff' | 'skip';
 export interface RecallLabel {
     id: string;
