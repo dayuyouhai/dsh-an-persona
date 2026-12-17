@@ -538,9 +538,10 @@
       ? '<button type="button" class="quick-btn ghost" data-settings-action="fact-cards-backfill-pause">暂停</button>'
       : backfill.status === 'paused' || backfill.status === 'error'
         ? '<button type="button" class="quick-btn" data-settings-action="fact-cards-backfill">继续</button>' +
-          '<button type="button" class="quick-btn ghost" data-settings-action="fact-cards-backfill-reset">重新扫描</button>'
+          '<button type="button" class="quick-btn ghost" data-settings-action="fact-cards-backfill-reset">清空进度并重新扫描全库</button>'
         : backfill.status === 'done'
-          ? '<button type="button" class="quick-btn ghost" data-settings-action="fact-cards-backfill-reset">已补齐（重新扫描）</button>'
+          ? '<button type="button" class="quick-btn" data-settings-action="fact-cards-backfill">补全新增</button>' +
+            '<button type="button" class="quick-btn ghost" data-settings-action="fact-cards-backfill-reset">清空进度并重新扫描全库</button>'
           : '<button type="button" class="quick-btn" data-settings-action="fact-cards-backfill"' + bfDisabled + '>补全历史答案卡</button>'
     var bfError = backfill.lastError ? '<div class="field-hint" style="color:var(--bad)">' + esc(backfill.lastError) + '</div>' : ''
     var emptyKeys = (Array.isArray(coverage.emptySelfKeys) ? coverage.emptySelfKeys : []).map(function (key) {
@@ -611,6 +612,7 @@
       '<button type="button" class="quick-btn ghost" data-settings-action="fact-cards-refresh">刷新</button></div>' +
       '<p class="field-hint">历史补全：已扫 ' + num(backfill.processed) + '/' + (backfill.total ? num(backfill.total) : '—') + ' 条消息（' +
       num(backfill.percent) + '%）· 候选 ' + num(backfill.candidates) + ' · 成卡 ' + num(backfill.cards) + ' · 状态：' + esc(statusText) +
+      (num(backfill.skipped) > 0 ? ' · 已跳过 ' + num(backfill.skipped) + ' 段' : '') +
       (backfill.lastBatchAt ? ' · 最近批次 ' + esc(fmtTime(backfill.lastBatchAt)) : '') + '</p>' + bfError +
       '<div class="form-actions">' + bfButtons + '</div>' + emptyLine +
       '<div class="fact-cards-list">' + body + '</div>' + pager
@@ -3260,7 +3262,7 @@
     var statusLabels = { active: '进行中', parked: '等待恢复', closed: '待恢复' }
     var stopLabels = {
       depth: '到深度预算', stalled: '连续空页（旧）', series: '系列到预算', done: '已收口',
-      migrated: '旧茶线迁移', quota: '领域配额', source: '搜索源故障', saturated: '没有新事实',
+      migrated: '旧茶线迁移', quota: '等空位暂停', source: '搜索源故障', saturated: '没有新事实',
       unsearchable: '搜不到可用来源'
     }
     var sourceDown = !!(autoStatus && autoStatus.sourceState === 'down')
@@ -3279,7 +3281,9 @@
         (num(topic.stalled) > 0 ? tag('无新事实 ' + num(topic.stalled) + ' 次') : '') +
         (num(topic.sourceMisses) > 0 ? tag('0 源 ' + num(topic.sourceMisses) + ' 次') : '') +
         (topic.stopReason ? tag('停因：' + (stopLabels[topic.stopReason] || topic.stopReason)) : '') +
-        (topic.retryAt ? tag('自动恢复 ' + fmtDateTime(topic.retryAt)) : '') +
+        (topic.status !== 'active' && topic.stopReason === 'quota' ? tag('有空位就恢复')
+          : topic.status !== 'active' && topic.stopReason === 'source' ? tag('源恢复就恢复')
+          : topic.retryAt ? tag('自动恢复 ' + fmtDateTime(topic.retryAt)) : '') +
         (topic.digestError ? tag('整理受阻，会自动重试') : '') +
         '</div>' +
         '<div class="field-hint">' + esc(topic.question || '') + '</div>' +

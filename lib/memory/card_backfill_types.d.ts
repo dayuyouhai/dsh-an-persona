@@ -4,6 +4,7 @@ export interface CardBackfillStatus {
     processed: number;
     candidates: number;
     cards: number;
+    skipped: number;
     cursorAt: string;
     lastBatchAt?: string;
     lastError?: string;

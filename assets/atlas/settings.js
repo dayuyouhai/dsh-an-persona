@@ -3537,8 +3537,11 @@
     var data = state.factAudit && state.factAudit.cardsData
     var status = data && data.backfill ? data.backfill.status : 'idle'
     var real = action === 'start' && (status === 'paused' || status === 'error') ? 'resume' : action
-    if (action === 'reset') return controlFactCards('/fact-audit/cards/backfill', { action: 'reset' }, '已重置扫描游标（不删除任何卡）')
-    return controlFactCards('/fact-audit/cards/backfill', { action: real }, action === 'pause' ? '补全已请求暂停' : '答案卡补全已启动')
+    if (action === 'reset') {
+      if (!window.confirm('清空历史补全进度，并从头重新扫描全库？已生成的答案卡不会删除。')) return
+      return controlFactCards('/fact-audit/cards/backfill', { action: 'reset' }, '已清空进度并开始重新扫描全库（不删除任何卡）')
+    }
+    return controlFactCards('/fact-audit/cards/backfill', { action: real }, action === 'pause' ? '补全已请求暂停' : status === 'done' ? '答案卡新增补全已启动' : '答案卡补全已启动')
   }
 
   function repairFactCards() {

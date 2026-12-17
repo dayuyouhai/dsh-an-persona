@@ -20,6 +20,7 @@ export interface LearnTopic {
     lastAt?: string;
     stopReason?: LearnTopicStopReason;
     heldAt?: string;
+    stoppedAt?: string;
     retryAt?: string;
     revives: number;
     digestId?: string;
@@ -93,8 +94,8 @@ export interface LearnSeriesView {
 export declare const LEARN_TOPIC_POLICY: {
     readonly minActive: 2;
     readonly maxActive: 3;
-    readonly topicDepth: 10;
-    readonly seriesDepth: 24;
+    readonly topicDepth: 30;
+    readonly seriesDepth: 90;
     readonly maxStalled: 2;
     readonly maxSourceMisses: 3;
     readonly sourceQueryHistory: 5;
@@ -116,7 +117,7 @@ export declare const LEARN_TOPIC_POLICY: {
         readonly stalled: number;
         readonly done: number;
         readonly migrated: number;
-        readonly quota: number;
+        readonly quota: 0;
         readonly source: 0;
     };
     readonly reviveMaxMs: number;
@@ -124,6 +125,9 @@ export declare const LEARN_TOPIC_POLICY: {
     readonly digestRetryMaxMs: number;
 };
 export declare function reviveDelayMs(reason: LearnTopicStopReason, revives: number): number;
+export declare function reviveAtMs(topic: LearnTopic): number;
+export declare function consecutiveRuns(board: LearnTopicBoard, key: 'topicId' | 'seriesId', value: string): number;
+export declare function pickEligible(board: LearnTopicBoard): LearnTopic[];
 export declare function emptyTopicBoard(): LearnTopicBoard;
 export declare function topicView(topic: LearnTopic): LearnTopicView;
 export declare function seriesView(board: LearnTopicBoard, series: LearnSeries): LearnSeriesView;

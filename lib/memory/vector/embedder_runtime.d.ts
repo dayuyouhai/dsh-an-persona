@@ -47,6 +47,7 @@ export interface TokenizerInstance {
 export interface TokenizerModule {
     Tokenizer: new (tokenizerJson: unknown, config: unknown) => TokenizerInstance;
 }
+export declare function preferOrtNodeEsm(resolved: string, exists: (path: string) => boolean): string;
 export declare function resolvePackage(name: string): string | undefined;
 export interface RuntimeProbeInput {
     modelFile: string;
