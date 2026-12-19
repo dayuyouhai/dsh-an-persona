@@ -6,6 +6,7 @@ export interface LifeStateApplyContext {
     finalSegments: string[];
     planKind: string;
     at?: number;
+    worldRecord?: string;
 }
 export interface LifeStateApplyReport {
     applied: LifePatch[];

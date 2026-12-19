@@ -131,6 +131,7 @@ export type PersonaApiDeps = import('../../kernel/contracts/http.js').KernelHttp
     replySettings: ReplySettingsStore;
     lifeSettings?: LifeSettingsStore;
     life?: import('./life_api.js').LifePanelApi;
+    mindStatus?: () => import('./api_contract_views.js').MindStatusView;
     diarySettings: DiarySettingsStore;
     weatherSettings: WeatherSettingsStore;
     districtLocator?: {

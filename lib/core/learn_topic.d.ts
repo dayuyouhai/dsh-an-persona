@@ -1,5 +1,8 @@
 export type LearnTopicStatus = 'active' | 'parked' | 'closed';
 export type LearnTopicStopReason = 'depth' | 'stalled' | 'series' | 'done' | 'migrated' | 'quota' | 'source' | 'saturated' | 'unsearchable';
+export declare const RETIRED_STOP_REASONS: readonly ["depth", "series", "done", "migrated"];
+export type RetiredStopReason = (typeof RETIRED_STOP_REASONS)[number];
+export declare function isRetiredStopReason(reason: LearnTopicStopReason | undefined): reason is RetiredStopReason;
 export interface LearnTopic {
     id: string;
     label: string;
@@ -112,19 +115,14 @@ export declare const LEARN_TOPIC_POLICY: {
     readonly reviveBaseMs: {
         readonly unsearchable: number;
         readonly saturated: number;
-        readonly depth: number;
-        readonly series: number;
         readonly stalled: number;
-        readonly done: number;
-        readonly migrated: number;
         readonly quota: 0;
         readonly source: 0;
     };
-    readonly reviveMaxMs: number;
     readonly digestRetryBaseMs: number;
     readonly digestRetryMaxMs: number;
 };
-export declare function reviveDelayMs(reason: LearnTopicStopReason, revives: number): number;
+export declare function reviveDelayMs(reason: LearnTopicStopReason): number;
 export declare function reviveAtMs(topic: LearnTopic): number;
 export declare function consecutiveRuns(board: LearnTopicBoard, key: 'topicId' | 'seriesId', value: string): number;
 export declare function pickEligible(board: LearnTopicBoard): LearnTopic[];

@@ -13,6 +13,7 @@ export interface LifePanelStats {
     cases: LifeCase[];
     summary: LifeCaseSummary;
     trail: LifeDecisionStep[];
+    recentTrail: LifeDecisionStep[];
     problems: string[];
     gate?: {
         code: string;

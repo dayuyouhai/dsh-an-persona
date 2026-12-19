@@ -6,6 +6,7 @@ export interface LifeSettings {
     quietEnabled: boolean;
     quietFrom: string;
     quietTo: string;
+    worldEnabled: boolean;
 }
 export declare const LIFE_NUMBER_LIMITS: {
     readonly thinkMinutes: {

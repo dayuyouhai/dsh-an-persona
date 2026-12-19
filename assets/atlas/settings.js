@@ -841,7 +841,8 @@
     var data = state.persona
     var persona = data.persona || {}
     setHtml('#generalWake', behaviorHtml(data.wake, state.notices))
-    setHtml('#lifeNow', lifeNowHtml(data.life, data.lifeStats))
+    setHtml('#lifeNow', lifeNowHtml(data.life, data.lifeStats, data.mindStatus))
+    if (window.AtlasWorld && typeof window.AtlasWorld.update === 'function') window.AtlasWorld.update(data.lifeStats && data.lifeStats.world, data.weatherStatus, data.lifeStats && data.lifeStats.now)
     setHtml('#generalLife', lifeHtml(data.life, data.lifeStats, state.notices))
     setHtml('#generalReject', rejectHtml(data.reject, data.rejectStats, state.notices, state.ui))
     setHtml('#generalWeather', weatherHtml(data.weather, data.weatherStatus, state.notices))
@@ -2684,6 +2685,17 @@
       if (!life) return
       var on = life.quietEnabled !== false
       saveLife({ quietEnabled: !on }, on ? '静默时段已关：主动说话只按冷却基数' : '静默时段已开：主动说话冷却在窗内 ×2')
+    })
+  }
+
+  
+  function toggleLifeWorld() {
+    if (!state.persona) return
+    loadPersona(true).then(function () {
+      var life = state.persona && state.persona.life
+      if (!life) return
+      var on = life.worldEnabled !== false
+      saveLife({ worldEnabled: !on }, on ? '岛景已关：只显示兜底日常，不写岛景、不查新闻' : '岛景已开：每天由模型写六条岛景并检索一次新闻')
     })
   }
 
@@ -4706,6 +4718,7 @@
         else if (toggleKey === 'drift:enabled') toggleDrift()
         else if (toggleKey === 'life:enabled') toggleLife()
         else if (toggleKey === 'life:quietEnabled') toggleLifeQuiet()
+        else if (toggleKey === 'life:worldEnabled') toggleLifeWorld()
         else if (toggleKey === 'reject:enabled') toggleReject()
         else if (toggleKey === 'tic:enabled') toggleTic()
         else if (toggleKey === 'model:local') toggleModelLocal()

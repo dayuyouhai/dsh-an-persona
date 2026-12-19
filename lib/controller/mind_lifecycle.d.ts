@@ -23,7 +23,7 @@ export declare function selectThought(entries: MindEntry[], now: number, opts: {
     random: () => number;
     lastDistractedId?: string;
 }): WakeThought | undefined;
-export declare function selectSeeds(entries: MindEntry[], now: number, random: () => number): {
+export declare function selectSeeds(entries: MindEntry[], now: number, random: () => number, offset?: number): {
     a: MindEntry;
     b?: MindEntry;
 } | undefined;

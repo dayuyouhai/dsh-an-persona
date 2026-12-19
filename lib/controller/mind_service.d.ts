@@ -1,15 +1,23 @@
 import type { MindStore } from '../memory/mind_store.js';
 import { type MindEntry, type MindInput } from '../memory/mind.js';
+import { type MindMove, type MindMoveResult } from '../memory/mind_evolve.js';
+import type { ImagineSeeds } from './imagine_rhythm.js';
 import { type WakeThought } from './mind_lifecycle.js';
 export type { WakeThought } from './mind_lifecycle.js';
 export interface MindService {
     all(): MindEntry[];
     capture(input: MindInput, basedOn: string[], sourceId?: string): string | undefined;
     topThread(): WakeThought | undefined;
-    imagineSeeds(): {
-        a: string;
-        b?: string;
-    } | undefined;
+    imagineSeeds(offset?: number): ImagineSeeds | undefined;
+    evolve(clusterHeadId: string, move: MindMove): {
+        ok: true;
+        applied: MindMoveResult;
+        id?: string;
+    } | {
+        ok: false;
+        code: 'stale' | 'rejected';
+        reason?: string;
+    };
     rememberWake(entry: {
         text: string;
         why: string;

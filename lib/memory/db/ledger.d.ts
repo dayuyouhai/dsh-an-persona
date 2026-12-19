@@ -15,6 +15,7 @@ export declare const LEDGER_KEYS: {
     readonly learnMerge: "ledger:learn-merge";
     readonly reject: "ledger:reject";
     readonly reply: "ledger:reply";
+    readonly mindEvolve: "ledger:mind-evolve";
 };
 export interface Ledger {
     read<T>(key: string): T | undefined;

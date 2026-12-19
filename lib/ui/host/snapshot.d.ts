@@ -24,6 +24,10 @@ export declare function catalogSnapshot(): {
     catalog: import("../../memory/persona_catalog_types.js").PersonaCatalog;
 };
 export declare function personaSettingsSnapshot(deps: PersonaApiDeps): {
+    reject: import("../../config/reject.js").RejectSettings;
+    rejectStats: import("./reject_stats.js").RejectStatsView;
+    reply: import("../../config/reply.js").ReplySettings;
+    mindStatus?: import("./api_contract_views.js").MindStatusView | undefined;
     persona: {
         profile: import("../../memory/presets.js").PersonaProfile;
         catalog: {
@@ -131,9 +135,6 @@ export declare function personaSettingsSnapshot(deps: PersonaApiDeps): {
     } | undefined;
     life: import("../../config/life.js").LifeSettings;
     lifeStats: import("./life_api.js").LifePanelStats | undefined;
-    reject: import("../../config/reject.js").RejectSettings;
-    rejectStats: import("./reject_stats.js").RejectStatsView;
-    reply: import("../../config/reply.js").ReplySettings;
 };
 export declare function wakeSettingsSnapshot(deps: PersonaApiDeps): {
     wake: import("../../config/schema.js").WakeSettings;

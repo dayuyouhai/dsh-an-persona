@@ -133,6 +133,10 @@ export interface PipelineDeps {
     lifeToday?: () => string[];
     lifeState?: () => string[];
     applyLifeState?: (patches: LifePatch[], context: LifeStateApplyContext) => void;
+    worldBeat?: (beat: {
+        world?: unknown;
+        island?: unknown;
+    }) => void;
     personNote?: (focus?: string) => string[];
     mind?: (candidate: MindCandidate, basedOn: string[], sourceId?: string) => string | undefined;
     mark?: (title: string, basedOn: string[]) => void;

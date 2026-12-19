@@ -37,6 +37,29 @@ export interface FeedSummary {
     failure?: boolean;
     commitTurn?: (chatIds?: string[]) => void;
 }
+export interface MindEvolveStatusView {
+    state: 'idle' | 'blocked' | 'stalled';
+    blocked?: 'no-model' | 'ledger-broken';
+    lastAt?: string;
+    lastMove?: string;
+    lastError?: string;
+    ripeCount: number;
+    pendingRipeCount: number;
+    oldestRipeHours?: number;
+    runsToday: number;
+    dailyCap: number;
+    stalled: boolean;
+}
+export interface MindStatusView {
+    evolve: MindEvolveStatusView;
+    imagine: {
+        todayCount: number;
+        target: number;
+        lastAt?: string;
+        lastHoursAgo?: number;
+        due: boolean;
+    };
+}
 export interface MemoryView {
     objective: number;
     subjective: number;
@@ -68,6 +91,7 @@ export interface MemoryView {
         supersededBy?: string;
         settled?: boolean;
     }>;
+    mindStatus?: MindStatusView;
     todos: TodoView[];
     drafts: DraftView[];
     aliases: Array<{

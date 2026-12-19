@@ -2,6 +2,8 @@ import type { KnowledgeDraft, LearnSkipKind } from '../core/learn.js';
 export type DistillParse = {
     kind: 'keep';
     draft: KnowledgeDraft;
+    answered?: string[];
+    newQuestions?: string[];
 } | {
     kind: 'skip';
     skipKind: LearnSkipKind;

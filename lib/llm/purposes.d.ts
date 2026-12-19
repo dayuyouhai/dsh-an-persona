@@ -1,5 +1,5 @@
 import type { LlmPurpose } from './guard.js';
-export type InferPurposeId = 'chat' | 'triage' | 'consolidate' | 'reconcile' | 'diary' | 'day' | 'learn' | 'learn_plan' | 'learn_pick' | 'tic' | 'upkeep' | 'search' | 'caption' | 'repair';
+export type InferPurposeId = 'chat' | 'triage' | 'consolidate' | 'reconcile' | 'diary' | 'day' | 'mind_evolve' | 'learn' | 'learn_plan' | 'learn_pick' | 'tic' | 'upkeep' | 'search' | 'caption' | 'repair';
 export type InferKind = 'reason' | 'transform';
 export type InferLane = 'foreground' | 'background';
 export type InferModelRole = 'chat' | 'brain' | 'search' | 'vision';

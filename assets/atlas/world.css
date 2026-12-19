@@ -1,0 +1,156 @@
+/* 鲸梦岛 · 生活内景（生活 TAB 顶部）。全部规则收在 #worldScene 下，不碰面板全局样式。 */
+#worldScene {
+  --bg: #0b0f1a;
+  --ink: #eef1f8;
+  --muted: #8f9bb3;
+  --hair: rgba(160, 180, 220, .16);
+  --gold: #f2c56b;
+  --card: rgba(18, 24, 40, .72);
+  color: var(--ink);
+  font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#worldScene * { box-sizing: border-box; }
+#worldScene .stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(160, 180, 220, .12);
+  background: #16324a;
+}
+#worldScene .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#worldScene .zone-tag {
+  position: absolute; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; letter-spacing: .1em;
+  color: rgba(255, 255, 255, .95);
+  padding: 3px 9px 3px 8px;
+  border-radius: 999px;
+  background: rgba(14, 22, 38, .42);
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, .14);
+  pointer-events: auto; cursor: pointer; white-space: nowrap;
+  transition: opacity .4s ease, transform .4s ease, background .3s ease, box-shadow .3s ease;
+}
+#worldScene .zone-tag::before {
+  content: ""; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--gold); box-shadow: 0 0 0 3px rgba(242, 197, 107, .25);
+}
+#worldScene .zone-tag em { font-style: normal; opacity: .72; font-size: 10px; letter-spacing: .06em; }
+#worldScene .stage.night .zone-tag { color: rgba(235, 240, 255, .86); }
+#worldScene .zone-tag.here {
+  background: linear-gradient(180deg, #F8D68A, #EFC163);
+  color: #241b0e;
+  border-color: rgba(255, 246, 220, .95);
+  box-shadow: 0 0 0 3px rgba(242, 197, 107, .26), 0 8px 18px -8px rgba(0, 0, 0, .55);
+}
+#worldScene .zone-tag.here::before { background: #241b0e; box-shadow: 0 0 0 3px rgba(36, 27, 14, .16); }
+#worldScene .zone-tag.here em { opacity: .82; }
+#worldScene .stage.night .zone-tag.here { color: #241b0e; }
+#worldScene .inset {
+  position: absolute; left: 18px; top: 14px;
+  padding: 10px 14px 11px;
+  border-radius: 14px;
+  background: rgba(12, 18, 32, .38);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, .12);
+  color: #fff;
+}
+#worldScene .inset .daytime { font-family: "Iowan Old Style", "Songti SC", Georgia, serif; font-size: 24px; line-height: 1.1; letter-spacing: .02em; }
+#worldScene .inset .meta { font-size: 11.5px; opacity: .78; margin-top: 4px; letter-spacing: .09em; }
+#worldScene .panel {
+  border-radius: 14px; padding: 11px 14px 12px;
+  background: var(--card);
+  border: 1px solid var(--hair);
+  backdrop-filter: blur(14px);
+}
+#worldScene .panel .cap { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+#worldScene .panel .cap span { font-size: 11px; letter-spacing: .14em; color: var(--muted); }
+#worldScene .panel .cap b { font-size: 12px; color: var(--gold); font-weight: 600; letter-spacing: .04em; }
+#worldScene .almanac {
+  display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px;
+  padding: 9px 16px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--hair);
+  backdrop-filter: blur(14px);
+  font-size: 12.5px; color: var(--muted); letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
+}
+#worldScene .almanac b { color: var(--ink); font-weight: 600; }
+#worldScene .almanac .al-cond { color: var(--ink); }
+#worldScene .almanac i { font-style: normal; opacity: .38; margin: 0 9px; }
+#worldScene .almanac .al-now { margin-left: auto; color: var(--muted); font-size: 11.5px; letter-spacing: .06em; white-space: nowrap; }
+#worldScene .almanac .al-now b { color: var(--gold); }
+#worldScene #evMarkers { position: absolute; inset: 0; pointer-events: none; }
+#worldScene .ev-marker {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 28px; height: 28px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; pointer-events: auto;
+  background: radial-gradient(circle at 35% 28%, #fffdf4, #f4e3ba 78%);
+  border: 1.5px solid rgba(242, 197, 107, .95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .38), 0 0 0 4px rgba(242, 197, 107, .22);
+  animation: wlEvPulse 2.6s ease-out infinite;
+  transition: transform .16s ease, filter .2s ease, opacity .2s ease;
+}
+#worldScene .ev-marker:hover { transform: translate(-50%, -50%) scale(1.12); }
+#worldScene .ev-marker .ico { font-size: 14px; line-height: 1; }
+#worldScene .ev-marker .tick {
+  position: absolute; right: -5px; bottom: -5px; width: 13px; height: 13px; border-radius: 50%;
+  background: #5f9f6e; color: #fff; font-style: normal; font-size: 9px; line-height: 1;
+  display: none; place-items: center; box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+}
+#worldScene .ev-marker.done {
+  animation: none; background: radial-gradient(circle at 35% 28%, #f4f5f2, #d9d6c8);
+  border-color: rgba(255, 255, 255, .45); box-shadow: 0 2px 6px rgba(0, 0, 0, .32);
+  filter: saturate(.7); opacity: .86;
+}
+#worldScene .ev-marker.done .tick { display: grid; }
+@keyframes wlEvPulse {
+  0% { box-shadow: 0 0 0 0 rgba(242, 197, 107, .55), 0 2px 8px rgba(0, 0, 0, .38); }
+  70% { box-shadow: 0 0 0 12px rgba(242, 197, 107, 0), 0 2px 8px rgba(0, 0, 0, .38); }
+  100% { box-shadow: 0 0 0 0 rgba(242, 197, 107, 0), 0 2px 8px rgba(0, 0, 0, .38); }
+}
+#worldScene .ev-card {
+  position: absolute; right: 14px; bottom: 14px; width: min(260px, 56%);
+  padding: 12px 14px 11px; border-radius: 14px;
+  background: rgba(13, 19, 33, .82); backdrop-filter: blur(12px);
+  border: 1px solid rgba(242, 197, 107, .34);
+  color: #fff; box-shadow: 0 16px 40px -14px rgba(0, 0, 0, .75);
+}
+#worldScene .ev-card[hidden] { display: none; }
+#worldScene .ev-card .ev-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#worldScene .ev-card .ev-zone { font-size: 10.5px; letter-spacing: .14em; color: var(--gold); }
+#worldScene .ev-card .ev-x { appearance: none; border: 0; background: none; color: var(--muted); font-size: 17px; line-height: 1; cursor: pointer; padding: 0 2px; }
+#worldScene .ev-card .ev-x:hover { color: var(--ink); }
+#worldScene .ev-card .ev-title { font-family: "Iowan Old Style", "Songti SC", Georgia, serif; font-size: 15px; line-height: 1.35; margin: 6px 0 5px; }
+#worldScene .ev-card .ev-text { font-size: 12px; line-height: 1.72; color: rgba(238, 241, 248, .9); }
+#worldScene .ev-card .ev-news { margin-top: 6px; font-size: 11px; line-height: 1.6; color: var(--gold); }
+#worldScene .ev-card .ev-news[hidden] { display: none; }
+#worldScene .ev-card .ev-foot { margin-top: 8px; font-size: 10.5px; letter-spacing: .08em; color: #7fd08f; }
+#worldScene .ev-card .ev-foot.hint { color: var(--muted); }
+#worldScene .events-panel { width: 100%; }
+#worldScene .ev-row { display: flex; align-items: center; gap: 12px; }
+#worldScene .ev-chips { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+#worldScene .ev-chip {
+  appearance: none; display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 999px;
+  border: 1px solid rgba(242, 197, 107, .3); background: rgba(242, 197, 107, .07);
+  color: var(--ink); font: inherit; font-size: 12px; letter-spacing: .02em; cursor: pointer;
+  transition: all .18s ease;
+}
+#worldScene .ev-chip:hover { border-color: rgba(242, 197, 107, .7); background: rgba(242, 197, 107, .14); }
+#worldScene .ev-chip .ico { font-size: 13px; }
+#worldScene .ev-chip .zn { color: var(--muted); }
+#worldScene .ev-chip .sep { color: var(--muted); opacity: .6; }
+#worldScene .ev-chip .tick { display: none; font-style: normal; color: #7fd08f; font-size: 11px; }
+#worldScene .ev-chip.done { border-color: rgba(160, 180, 220, .2); background: rgba(255, 255, 255, .03); color: var(--muted); }
+#worldScene .ev-chip.done .tick { display: inline; }
+#worldScene .ev-progress { font-size: 11.5px; color: var(--muted); letter-spacing: .06em; white-space: nowrap; }
+#worldScene .world-line { font-size: 11.5px; color: var(--muted); line-height: 1.6; letter-spacing: .02em; }
+@media (max-width: 600px) {
+  #worldScene .ev-row { flex-direction: column; align-items: flex-start; }
+  #worldScene .ev-card { width: auto; left: 12px; }
+}

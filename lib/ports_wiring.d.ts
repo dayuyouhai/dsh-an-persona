@@ -14,6 +14,7 @@ export interface RuntimePortDeps {
     cardRepair?: MemoryPort['cardRepair'];
     cardBackfill?: MemoryPort['cardBackfill'];
     calibrationBackfill?: MemoryPort['calibrationBackfill'];
+    mindEvolve?: MemoryPort['mindEvolve'];
     idle(): boolean;
     autoLearn?: {
         dueAt(): number | undefined;

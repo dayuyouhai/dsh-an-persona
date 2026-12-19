@@ -3,6 +3,7 @@ import type { KnowledgeEntry } from '../core/learn.js';
 import type { FeedInput, PipelineResult } from './pipeline_types.js';
 import type { WakeScheduler, WakeTrace } from './wake_scheduler.js';
 import { buildImagineScene, type MomentBoardRow, type MomentFacts } from './wake_scene.js';
+import { type ImagineSeeds } from './imagine_rhythm.js';
 import { type SpeakQuiet } from './quiet_window.js';
 import type { LifeRuntime } from './life_triage_runtime.js';
 import type { EventRecord } from '../memory/events.js';
@@ -24,10 +25,7 @@ export interface WakeHostDeps {
     ownTimeEnabled?: () => boolean;
     speakQuiet?: () => SpeakQuiet;
     life?: LifeRuntime;
-    imagineSeeds?: () => {
-        a: string;
-        b?: string;
-    } | undefined;
+    imagineSeeds?: (offset?: number) => ImagineSeeds | undefined;
     todos: () => ReadonlyArray<TodoRef>;
     events: () => ReadonlyArray<EventRecord>;
     mindEntries: () => ReadonlyArray<MindEntry>;

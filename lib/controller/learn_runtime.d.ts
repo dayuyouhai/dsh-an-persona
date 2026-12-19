@@ -14,6 +14,11 @@ export interface LearnRuntime extends LearnApi {
         files?: StoredFile[];
     }): void;
     search(query: string): Promise<SearchOutcome>;
+    topics(): Array<{
+        label: string;
+        status: string;
+        createdAt?: string;
+    }>;
 }
 export interface LearnRuntimeDeps {
     knowledge: KnowledgeStore;
@@ -33,6 +38,11 @@ export interface LearnRuntimeDeps {
     note: (text: string) => void;
     trace?: (trace: LearnTrace) => void;
     syncVectors?: () => void;
+    topicBoard?: () => Array<{
+        label: string;
+        status: string;
+        createdAt?: string;
+    }>;
 }
 interface Material extends LearnMaterialView {
     source: KnowledgeSource;

@@ -1,6 +1,6 @@
 export type DayRelation = 'today' | 'yesterday' | 'before-yesterday' | 'older';
 export declare function dayRelation(at: number, now: number): DayRelation;
-export declare function nowLine(at: number, weather?: string): string;
+export declare function nowLine(at: number, weather?: string, sky?: string): string;
 export declare function agoLabel(at: string | undefined, now: number): string;
 export declare function elapsedPhrase(at: string | undefined, now: number): string;
 export declare function gapOpening(lastUserAt: string | undefined, now: number, lastTalkAt?: string, lastTalkIsWake?: boolean): {

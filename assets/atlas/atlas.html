@@ -29,6 +29,7 @@
      令牌先到，atlas.css 里的 calc(Npx * var(--ui-font-scale)) 才有值可乘。 -->
 <link rel="stylesheet" href="/api/dsh-an-persona/atlas/tokens.css">
 <link rel="stylesheet" href="/api/dsh-an-persona/atlas/atlas.css">
+<link rel="stylesheet" href="/api/dsh-an-persona/atlas/world.css">
 </head>
 <body>
 <div class="app">
@@ -290,7 +291,8 @@
       <!-- ── 设置 04 · 生活 ── -->
       <section class="tabpane pad" id="pane-life" role="tabpanel" aria-labelledby="tab-life" aria-hidden="true">
         <div class="tab-head"><div class="eyebrow">SETTINGS&nbsp; / &nbsp;LIFE</div>
-          <h2>生活</h2><p>人格的生活：此刻在哪、在做什么、有没有抱着对方；状态按“现在 / 刚才 / 上次知道”显示。一条真实来源一个 case，每一拍都留下痕迹。</p></div>
+          <h2>生活</h2><p>人格的生活：此刻在哪、在做什么、有没有抱着对方；状态按“现在 / 刚才 / 上次知道”显示。此刻下面的信息总览台账只读汇总接管状态机的状态分布、未结事项、最近处置与各线心跳。</p></div>
+        <div class="box" id="lifeWorld"><div id="worldScene" class="world-scene" aria-label="鲸梦岛生活内景"></div></div>
         <div class="box" id="lifeNow"></div>
         <div class="box" id="memoryDiary"></div>
         <div class="box" id="memoryTodo"></div>

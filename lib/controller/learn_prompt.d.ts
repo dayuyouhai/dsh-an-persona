@@ -5,6 +5,7 @@ export interface LearnContext {
     summary?: string;
     days?: string[];
     recentLearn?: string[];
+    openQuestions?: string[];
 }
 export interface LearnMaterialView {
     kind: 'attachment' | 'url' | 'text' | 'search' | 'local';

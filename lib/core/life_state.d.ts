@@ -4,7 +4,7 @@ export declare const LIFE_TIMED_RENDER_HORIZON_MS: number;
 export declare const LIFE_MAX_CONTACTS = 3;
 export type LifeSlot = 'scene' | 'activity' | 'contact';
 export type LifePatchOp = 'set' | 'open' | 'confirm' | 'close';
-export type LifeSource = 'user' | 'self';
+export type LifeSource = 'user' | 'self' | 'world';
 export type LifeDuration = 'moment' | 'contact' | 'scene';
 export type LifeStatus = 'active' | 'stale' | 'expired' | 'closed';
 export type LifePresence = 'together' | 'alone' | 'unknown';

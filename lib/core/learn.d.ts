@@ -62,6 +62,7 @@ export interface LearnTopicTag {
     seriesLabel: string;
     domain: string;
     tags: string[];
+    openQuestions?: string[];
 }
 export interface PendingUpload {
     name: string;
@@ -85,6 +86,8 @@ export type LearnOutcome = {
     entries: KnowledgeEntry[];
     skip?: LearnSkip;
     searchModel?: string;
+    answered?: string[];
+    newQuestions?: string[];
 } | {
     ok: false;
     code: string;
@@ -103,6 +106,8 @@ export type LearnFolderOutcome = {
     scanned: number;
     skipped: number;
     selected: string[];
+    answered?: string[];
+    newQuestions?: string[];
 } | {
     ok: false;
     code: string;

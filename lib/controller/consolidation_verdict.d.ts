@@ -1,4 +1,4 @@
-export type ConsolidationFailure = 'refused' | 'broken' | 'timeout' | 'no-model' | 'busy' | 'empty-batch' | 'uncovered' | 'store';
+export type ConsolidationFailure = 'refused' | 'broken' | 'timeout' | 'no-model' | 'queue-full' | 'empty-batch' | 'uncovered' | 'store';
 export declare function snippetOf(text: string, limit?: number): string;
 export declare function judgeOutput(text: string): {
     failure: 'refused' | 'broken';

@@ -2,7 +2,7 @@ import type { KnowledgeEntry } from '../core/learn.js';
 import type { EventRecord } from '../memory/events.js';
 import type { MindEntry } from '../memory/mind.js';
 import type { TodoRef } from '../memory/people_todo.js';
-export type MomentSourceKind = 'todo' | 'event' | 'thought' | 'imagine' | 'learn';
+export type MomentSourceKind = 'todo' | 'event' | 'thought' | 'thread' | 'stance' | 'imagine' | 'learn';
 export interface SaidMark {
     at: string;
     times: number;

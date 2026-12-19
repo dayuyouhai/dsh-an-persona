@@ -6,6 +6,7 @@ export interface DynamicsDeps {
     subjective: Pick<SubjectiveLog, 'current'>;
     voice?: () => string;
     weather?: () => string;
+    sky?: () => string;
     now?: () => number;
     includeState?: () => boolean;
 }

@@ -9,6 +9,7 @@ export interface DaySummaryMaterial {
     newPeople?: string[];
     moments?: string[];
     life?: string[];
+    island?: string[];
 }
 export interface DaySectionMaterial {
     date: string;
@@ -22,6 +23,7 @@ export interface DaySectionMaterial {
     newPeople?: string[];
     moments?: string[];
     life?: string[];
+    island?: string[];
 }
 export declare function dayEventLines(events: EventRecord[]): string;
 export declare function buildDaySummaryPrompt(material: DaySummaryMaterial): {

@@ -24,6 +24,7 @@ export interface DiaryMaterial {
     newPeople?: string[];
     moments?: string[];
     life?: string[];
+    island?: string[];
     observations?: Array<{
         text: string;
     }>;

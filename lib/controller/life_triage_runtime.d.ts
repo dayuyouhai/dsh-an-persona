@@ -36,10 +36,12 @@ export interface LifeStats {
     cases: LifeCase[];
     summary: ReturnType<LifeCaseStore['stats']>['summary'];
     trail: ReturnType<LifeCaseStore['trail']>;
+    recentTrail: ReturnType<LifeCaseStore['recentSteps']>;
     problems: string[];
     gate: LifeGate;
     state?: LifeState;
     now?: LifeStateView;
+    world?: import('../core/world.js').WorldView;
 }
 export interface LifeRuntime {
     due(): boolean;
@@ -59,5 +61,13 @@ export interface LifeRuntime {
     statePrompt(now?: number): string[];
     stateApply(patches: LifePatch[], context: LifeStateApplyContext): LifeStateApplyReport;
     stateProblems(): string[];
+    worldBeat?(beat: {
+        world?: unknown;
+        island?: unknown;
+    }, at?: number): void;
+    prepareIsland?(): Promise<void>;
+    islandBoard?(at?: number): import('../core/world.js').IslandBoard;
+    worldView?(): import('../core/world.js').WorldView | undefined;
+    tasteNow?(): import('../core/world.js').WorldTaste;
 }
 export declare function createLifeRuntime(deps: LifeRuntimeDeps): LifeRuntime;

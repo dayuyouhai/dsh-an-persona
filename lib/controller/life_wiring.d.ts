@@ -2,6 +2,8 @@ import type { LifeSettings } from '../config/schema.js';
 import type { DbHandle } from '../memory/db/connect.js';
 import type { Ledger } from '../memory/db/ledger.js';
 import type { PersonaLife } from '../memory/presets.js';
+import type { Disposition } from '../memory/disposition.js';
+import type { WeatherStatusLike } from '../core/world.js';
 import type { LearnRuntime } from './learn_runtime.js';
 import type { FeedInput, PipelineResult } from './pipeline_types.js';
 import { createLifeCaseStore } from '../memory/life_case_store.js';
@@ -17,6 +19,7 @@ export interface LifeWiringDeps {
         profile(): {
             life: PersonaLife;
         };
+        disposition?(): Disposition | undefined;
     };
     pipeline: {
         feed(input: FeedInput): Promise<PipelineResult>;
@@ -43,6 +46,7 @@ export interface LifeWiringDeps {
             city: string;
             district: string;
         };
+        status?(): WeatherStatusLike | undefined;
     };
     learn?: LearnRuntime;
     lifeState?: LifeStateRuntime;

@@ -2,6 +2,8 @@ import type { DbHandle } from './db/connect.js';
 import { type Ledger } from './db/ledger.js';
 import { type LifeState } from '../core/life.js';
 import { DECISION_LABEL, SOURCE_LABEL, type LifeCase, type LifeCaseCandidate, type LifeCaseSummary, type LifeBoardEntry, type LifeDecision, type LifeDecisionStep } from '../core/life_triage.js';
+import type { LifeClue, WorldNews, ZoneId } from '../core/world.js';
+import { type WorldStepRow } from './life_case_queries.js';
 export interface LifeCaseStore {
     read(): LifeState | undefined;
     cases(): LifeCase[];
@@ -22,6 +24,23 @@ export interface LifeCaseStore {
     fail(now: number): void;
     trail(from: string, to: string, limit?: number): LifeDecisionStep[];
     stepsOn(date: string, limit?: number): LifeDecisionStep[];
+    recentSteps(limit?: number): LifeDecisionStep[];
+    worldSteps(limit?: number): WorldStepRow[];
+    lastWorldStep(): WorldStepRow | undefined;
+    setIsland(input: {
+        day: string;
+        clues: LifeClue[];
+        news: WorldNews[];
+    }, now: number): void;
+    setNews(day: string, news: WorldNews[], tried: number, now: number): void;
+    noteIslandAttempt(error: string | undefined, now: number): void;
+    worldMove(input: {
+        at: number;
+        zone: ZoneId;
+        zoneName: string;
+        clueId?: string;
+        doing?: string;
+    }): void;
     stats(now: number): {
         state?: LifeState;
         cases: LifeCase[];

@@ -39,6 +39,7 @@ export type PanelWiringDeps = import('./kernel/contracts/http.js').KernelHttpDep
     aliases: AliasStore;
     accounts: PersonaApiDeps['accounts'];
     mind: MindService;
+    mindStatus?: () => import('./controller/mind_status.js').MindStatus;
     growth: GrowthRuntime;
     objective: ObjectiveLog;
     reasoning: ReasoningLog;

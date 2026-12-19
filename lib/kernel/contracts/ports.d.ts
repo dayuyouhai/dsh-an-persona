@@ -1,7 +1,7 @@
 export type PortId = 'initiative' | 'diary' | 'day' | 'memory' | 'audit' | 'knowledge' | 'ops' | 'dialogue';
 export interface InitiativePort {
     wake: {
-        poke(): Promise<'ran' | 'skipped'>;
+        poke(signal?: AbortSignal): Promise<'ran' | 'skipped'>;
         nextRemindAt(): number | undefined;
     };
 }
@@ -52,6 +52,10 @@ export interface MemoryPort {
     calibrationBackfill?: {
         tick(): Promise<'done' | 'skipped'>;
         status(): unknown;
+    };
+    mindEvolve?: {
+        dueAt(): number | undefined;
+        run(): Promise<'ran' | 'skipped' | 'retry'>;
     };
 }
 export interface AuditPort {

@@ -31,7 +31,7 @@ export interface WakeStats {
 export interface WakeScheduler {
     tick(): Promise<void>;
     stats(): WakeStats;
-    poke(): Promise<'ran' | 'skipped'>;
+    poke(signal?: AbortSignal): Promise<'ran' | 'skipped'>;
 }
 export declare function toDebugEntry(entry: WakeTrace): DebugEntry | undefined;
 export declare function createWakeScheduler(deps: WakeDeps): WakeScheduler;

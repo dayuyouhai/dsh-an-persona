@@ -8,6 +8,7 @@ import type { DaySectionRow, DaySummaryStore } from '../memory/day_summary.js';
 import type { SessionSummaryEntry, SessionSummaryStore } from '../memory/session_summary.js';
 import type { LiveSession, LiveSessionStore } from '../memory/live_session.js';
 import type { MindService } from './mind_service.js';
+import type { MindStatus } from './mind_status.js';
 export declare const MEMORY_CHAT_PAGE = 20;
 export declare function memorySnapshot(deps: {
     objective: {
@@ -38,6 +39,7 @@ export declare function memorySnapshot(deps: {
         }>;
     };
     mind: MindService;
+    mindStatus?: () => MindStatus;
     people: {
         ownerCard(): {
             impressions: Impression[];
@@ -87,6 +89,7 @@ export declare function memorySnapshot(deps: {
         supersededBy?: string;
         settled?: boolean;
     }>;
+    mindStatus?: MindStatus;
     todos: TodoView[];
     drafts: DraftView[];
     aliases: Array<{

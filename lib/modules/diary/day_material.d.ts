@@ -6,6 +6,7 @@ export interface DayMaterialContext {
     session?: string;
     mindLines?: string[];
     life?: string[];
+    island?: string[];
     newPeople?: string[];
     moments?: string[];
 }
@@ -13,7 +14,9 @@ export interface DayMaterialDeps {
     session?: Pick<SessionSummaryStore, 'get'>;
     mind: Pick<MindService, 'all'>;
     people: Pick<PeopleRuntime, 'cards'>;
-    life?: Pick<LifeCaseStore, 'stepsOn'>;
+    life?: Pick<LifeCaseStore, 'stepsOn'> & {
+        read?: LifeCaseStore['read'];
+    };
 }
 export declare function createDayMaterialContext(deps: DayMaterialDeps): (from: string, to: string) => DayMaterialContext;
 export declare function dayBounds(date: string): {

@@ -13,4 +13,5 @@ export interface JobSpec {
     retryMs?: number;
     maxAttempts?: number;
     timeoutMs?: number;
+    parallel?: boolean;
 }

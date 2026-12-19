@@ -1,4 +1,6 @@
 import type { MomentPage } from './moment_page.js';
+import type { ImagineSeeds } from './imagine_rhythm.js';
+import type { IslandBoard } from '../core/world.js';
 export type MomentBoardState = 'inbox' | 'active' | 'waiting' | 'done';
 export interface MomentBoardRow {
     state: MomentBoardState;
@@ -22,10 +24,8 @@ export interface MomentFacts {
     repliedSinceLastSpoke?: boolean;
     mood: string[];
     board: MomentBoardRow[];
-    seeds?: {
-        a: string;
-        b?: string;
-    };
+    seeds?: ImagineSeeds;
+    island?: IslandBoard;
 }
 export interface MomentSceneInput {
     page: MomentPage;
@@ -36,10 +36,7 @@ export interface MomentSceneInput {
     speakCoolingUntil?: number;
 }
 export declare function buildMomentScene(input: MomentSceneInput): string[];
-export declare function buildImagineScene(seeds: {
-    a: string;
-    b?: string;
-}, mode: 'think' | 'show'): string[];
+export declare function buildImagineScene(seeds: ImagineSeeds, mode: 'think' | 'show'): string[];
 export declare function pickLastScene(messages: ReadonlyArray<{
     role: string;
     text: string;

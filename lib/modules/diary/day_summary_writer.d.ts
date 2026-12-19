@@ -42,6 +42,7 @@ export interface DaySectionRequest {
     newPeople?: string[];
     moments?: string[];
     life?: string[];
+    island?: string[];
 }
 export interface DaySummaryWriter {
     write(date: string): Promise<DaySummaryWriteResult>;

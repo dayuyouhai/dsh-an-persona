@@ -6,6 +6,8 @@ import { type ParseDistilledOptions } from './learn_parse.js';
 export type DistillOutcome = {
     kind: 'keep';
     draft: KnowledgeDraft;
+    answered?: string[];
+    newQuestions?: string[];
     raw: string;
     model?: string;
 } | {

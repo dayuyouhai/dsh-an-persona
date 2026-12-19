@@ -1,3 +1,4 @@
+import type { LifeWorldState } from './world.js';
 export interface LifeQueueItem {
     id: string;
     text: string;
@@ -34,6 +35,7 @@ export interface LifeState {
         until?: string;
     };
     counts: LifeCounts;
+    world?: LifeWorldState;
 }
 export declare const LIFE_QUEUE_LIMIT = 6;
 export declare function emptyLifeState(day: string): LifeState;

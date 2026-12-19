@@ -56,6 +56,7 @@ export interface ScheduleKernelDeps {
     retryMs?: number;
     maxAttempts?: number;
     timeoutMs?: number;
+    maxParallel?: number;
     enabled?: (id: string) => boolean;
     onTrace?: (entry: ScheduleTrace) => void;
 }

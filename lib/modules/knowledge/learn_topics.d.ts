@@ -2,6 +2,10 @@ import { type LearnSeriesView, type LearnTopic, type LearnTopicBoard, type Learn
 import type { Ledger } from '../../memory/db/ledger.js';
 export { noteSourceMiss, parkTopic, resetSourceMisses, reviveParked, seriesBudget } from './learn_topic_revive.js';
 export type TopicOutcome = 'progress' | 'stalled' | 'error';
+export interface TopicEvidence {
+    answered?: string[];
+    newQuestions?: string[];
+}
 export type TopicPick = {
     kind: 'topic';
     topic: LearnTopic;
@@ -44,7 +48,7 @@ export declare function addTopic(board: LearnTopicBoard, draft: NewTopicDraft, n
     ignoreSeriesBudget?: boolean;
 }): LearnTopic | undefined;
 export declare function topicFromKeyword(keyword: string, now: number): NewTopicDraft | undefined;
-export declare function settleTopic(board: LearnTopicBoard, topicId: string, outcome: TopicOutcome, now: number): TopicSettlement | undefined;
+export declare function settleTopic(board: LearnTopicBoard, topicId: string, outcome: TopicOutcome, now: number, evidence?: TopicEvidence): TopicSettlement | undefined;
 export declare function markTopicDigest(board: LearnTopicBoard, topicId: string, digestId: string | undefined, error: string | undefined, now: number): void;
 export declare function pruneBoard(board: LearnTopicBoard): void;
 export declare function boardStatus(board: LearnTopicBoard): {

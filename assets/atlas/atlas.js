@@ -7,7 +7,7 @@ if(window.parent!==window)root.setAttribute('data-embed','1');
 
 const API='/api/dsh-an-persona';
 
-const LAZY_SCRIPTS=['views.js','settings.js','db_browser.js'];
+const LAZY_SCRIPTS=['views.js','world.js','settings.js','db_browser.js'];
 let lazyLoading=null;
 let lazyReady=false;
 let pendingTab='';

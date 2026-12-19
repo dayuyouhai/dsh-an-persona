@@ -67,6 +67,8 @@ export interface LifeDecisionStep {
     activity?: string;
     ref?: string;
     result?: string;
+    kind?: string;
+    place?: string;
 }
 export declare const DECISION_LABEL: Record<LifeDecision, string>;
 export declare const STATE_LABEL: Record<LifeCaseState, string>;

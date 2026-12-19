@@ -18,12 +18,23 @@ export interface WeatherStatus {
     sourceUrl?: string;
     sourceTitle?: string;
     sourceSnippet?: string;
+    sky: string;
+    ephem?: {
+        sunrise?: string;
+        sunset?: string;
+        moonrise?: string;
+        moonset?: string;
+        moonPhase: number;
+        moonIllum: number;
+    };
+    latitude?: number;
 }
 export interface WeatherService {
     peek(): string;
     forDate(date: string): string | undefined;
     refreshIfDue(): void;
     refreshNow(): Promise<void>;
+    sky(): string;
     status(): WeatherStatus;
 }
 export interface WeatherServiceDeps {

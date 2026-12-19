@@ -950,7 +950,7 @@
       view.contacts.forEach(function (item) { items.push({ slot: 'contact', item: item }) })
     }
     if (items.length === 0) {
-      return '<div class="group-name">' + selfRef() + '此刻</div><p class="field-hint">还没有状态记录。只有真实原话进来才写；没有就空着，不替' + selfRef() + '造场景。</p>'
+      return '<div class="group-name">' + selfRef() + '此刻</div><p class="field-hint">还没有状态记录。只有' + ownerRef() + '的原话、' + selfRef() + '上屏的台词，或' + selfRef() + '自己在岛上走到的记录才写；没有就空着，不替' + selfRef() + '造场景。</p>'
     }
     var slotLabel = { scene: '地点', activity: '正在做', contact: '接触' }
     var presenceLabel = { together: '和你一起', alone: '一个人', unknown: '' }
@@ -976,64 +976,105 @@
       '<p class="field-hint">“现在”只到软时限；“刚才 / 上次知道”是记录旧了，不表示' + selfRef() + '做了结束动作。</p>'
   }
 
-  
-  function lifeCaseHtml(stats) {
-    var st = stats || {}
-    var cases = Array.isArray(st.cases) ? st.cases : []
-    var sourceLabels = { queue: '手边', mind: '念头', learn: '学问', chat: '对话' }
-    var stateLabels = { inbox: '待接管', active: '手上', waiting: '等回看', done: '刚完成', settled: '已沉', superseded: '已并入' }
-    var decisionLabels = { advance: '推进', verify: '查证', connect: '连接', defer: '等待', complete: '做完', settle: '沉掉' }
-    var ageOf = function (iso) {
-      var at = Date.parse(iso || '')
-      if (!isFinite(at)) return '—'
-      return Math.max(0, Math.floor((Date.now() - at) / 86400000)) + ' 天'
-    }
-    var open = cases.filter(function (item) {
-      return item.state === 'inbox' || item.state === 'active' || item.state === 'waiting'
-    }).slice(0, 8)
-    var done = cases.filter(function (item) {
-      return item.state === 'done'
-    }).slice(-3)
-    var closed = cases.filter(function (item) {
-      return item.state === 'settled' || item.state === 'superseded'
-    }).slice(-3)
-    var caseHtml = open.length === 0 && done.length === 0 && closed.length === 0
-      ? '<p class="field-hint">台账还是空的。只有真实来源进来才建 case；没有就空着。</p>'
-      : open.concat(done, closed).map(function (item) {
-          var last = item.lastDecision ? (decisionLabels[item.lastDecision] || item.lastDecision) : '还没处置'
-          var next = item.nextReviewAt ? ' · 下次 ' + fmtDateTime(item.nextReviewAt) : ''
-          return '<div class="stat-line"><span>' + esc((sourceLabels[item.source] || item.source) + ' · ' + (stateLabels[item.state] || item.state) + ' · ' + ageOf(item.openedAt)) + '</span>' +
-            '<span class="field-hint">' + esc(last + next) + '</span></div>' +
-            '<div class="field-hint">' + esc(item.text) + '</div>' +
-            (item.decisionNote ? '<div class="field-hint">理由：' + esc(item.decisionNote) + '</div>' : '') +
-            (item.evidenceRef ? '<div class="field-hint">证据：' + esc(item.evidenceRef) + '</div>' : '') +
-            '<div class="field-hint">' + esc(item.ref) + '</div>'
-        }).join('')
-    return '<div class="group-name">接管台账</div>' + caseHtml
+  var LIFE_STATE_LABELS = { inbox: '待接管', active: '手上', waiting: '等回看', done: '刚完成', settled: '已沉', superseded: '已并入' }
+  var LIFE_DECISION_LABELS = { advance: '推进', verify: '查证', connect: '连接', defer: '等待', complete: '做完', settle: '沉掉' }
+  var LIFE_SOURCE_LABELS = { queue: '手边', mind: '念头', learn: '学问', chat: '对话' }
+
+  function lifeAgeText(iso) {
+    var at = Date.parse(iso || '')
+    if (!isFinite(at)) return '—'
+    return Math.max(0, Math.floor((Date.now() - at) / 86400000)) + ' 天'
+  }
+
+  function lifeGateText(gate, enabled) {
+    var code = gate && typeof gate.code === 'string' ? gate.code : ''
+    if (code === '') return enabled === false ? '总闸关着，不取新事' : '状态未知'
+    var at = gate && gate.at ? fmtDateTime(gate.at) : ''
+    if (code === 'off') return '总闸关着，不取新事'
+    if (code === 'no-talk') return '还没对话，未启动'
+    if (code === 'no-case') return '没有到期的事，空着'
+    if (code === 'talk-gap') return at ? '刚聊过；' + at + ' 后才起下一拍' : '刚聊过；等下一拍'
+    if (code === 'think-gap') return at ? '下一拍在 ' + at : '下一拍在'
+    if (code === 'schedule') return at ? '最早到期 ' + at : '最早到期'
+    if (code === 'circuit') return at ? '连续失败暂停到 ' + at : '暂停中'
+    if (code === 'ready') return '可以接管，等下一拍'
+    return '状态未知'
   }
 
   
-  function lifeNowHtml(settings, stats) {
-    var data = settings || {}
+  function lifeOverviewHtml(stats, mindStatus, settings) {
     var st = stats || {}
+    var data = settings || {}
+    var cases = Array.isArray(st.cases) ? st.cases : []
     var state = st.state || {}
     var summary = st.summary || {}
-    var queueRows = Array.isArray(state.queue) ? state.queue : []
-    var quiet = st.quiet || null
+    var queue = Array.isArray(state.queue) ? state.queue : []
     var problems = Array.isArray(st.problems) ? st.problems : []
-    var gate = st.gate || null
-    var nextGate = gate && gate.at
-      ? '<p class="field-hint">' + (gate.code === 'schedule' ? '最早一条到期：' : gate.code === 'circuit' ? '暂停到：' : '下一拍：') + esc(fmtTime(gate.at)) + '。</p>'
-      : ''
-    var bits = [
-      '到期 ' + num(summary.due) + ' / 待接管 ' + num(summary.inbox) + ' / 手上 ' + num(summary.active) + ' / 等回看 ' + num(summary.waiting) + ' / 刚完成 ' + num(summary.done),
-      '已沉 ' + num(summary.settled) + ' / 已并入 ' + num(summary.superseded),
-      '今天处置 ' + num(summary.todayDecisions) + ' 条 / 新增 ' + num(summary.newToday) + ' 条',
-      '手边 ' + queueRows.length + ' 条',
-    ]
-    if (state.lastThinkAt) bits.push('上次处置 ' + fmtTime(state.lastThinkAt))
+    var recent = (Array.isArray(st.recentTrail) ? st.recentTrail : []).filter(function (step) {
+      return step && step.legacy !== true && step.decision !== ''
+    }).slice(0, 10)
+    var total = num(summary.total, num(summary.inbox) + num(summary.active) + num(summary.waiting) + num(summary.done) + num(summary.settled) + num(summary.superseded))
+    var countLine = '待接管 ' + num(summary.inbox) + ' · 手上 ' + num(summary.active) + ' · 等回看 ' + num(summary.waiting) +
+      ' · 刚完成 ' + num(summary.done) + ' · 已沉 ' + num(summary.settled) + ' · 已并入 ' + num(summary.superseded) + ' · 共 ' + total + ' 条'
+    var runLine = '到期 ' + num(summary.due) + ' 条 · 今天处置 ' + num(summary.todayDecisions) + ' 条 / 新增 ' + num(summary.newToday) +
+      ' 条 · 手边 ' + queue.length + ' 条 · 上次处置 ' + (state.lastThinkAt ? fmtDateTime(state.lastThinkAt) : '还没处置过')
+    var open = cases.filter(function (item) {
+      return item && (item.state === 'inbox' || item.state === 'active' || item.state === 'waiting')
+    }).slice(0, 8)
+    var openHtml = open.length === 0
+      ? '<p class="field-hint">没有未结事项。新候选只从手边队列入；念头、学问、对话各走自己的线。</p>'
+      : open.map(function (item) {
+          var last = item.lastDecision ? (LIFE_DECISION_LABELS[item.lastDecision] || item.lastDecision) : ''
+          var parts = []
+          if (last !== '') parts.push('最近 ' + last)
+          if (item.decisionNote) parts.push('理由：' + item.decisionNote)
+          if (item.evidenceRef) parts.push('证据：' + item.evidenceRef)
+          if (item.ref) parts.push(item.ref)
+          return '<div class="stat-line"><span>' + esc((LIFE_STATE_LABELS[item.state] || item.state || '') + ' · ' + lifeAgeText(item.openedAt)) + '</span>' +
+            '<span class="field-hint">' + esc((item.nextReviewAt ? '下次 ' + fmtDateTime(item.nextReviewAt) : '未定回看') + ' · 处置 ' + num(item.reviewCount) + ' 次') + '</span></div>' +
+            '<div class="field-hint">' + esc(item.text) + '</div>' +
+            (parts.length === 0 ? '' : '<div class="field-hint">' + esc(parts.join(' · ')) + '</div>')
+        }).join('')
+    var recentHtml = recent.length === 0
+      ? '<p class="field-hint">最近还没有处置记录。每拍只处理一条；没有到期的事就不起拍。</p>'
+      : recent.map(function (step) {
+          var label = LIFE_DECISION_LABELS[step.decision] || step.decision || '处置'
+          var source = LIFE_SOURCE_LABELS[step.source] || step.source || '旧来源'
+          var from = LIFE_STATE_LABELS[step.fromState] || step.fromState || '—'
+          var to = LIFE_STATE_LABELS[step.toState] || step.toState || '—'
+          var detail = []
+          if (step.note) detail.push('理由：' + step.note)
+          if (step.nextReviewAt) detail.push('下次 ' + fmtDateTime(step.nextReviewAt))
+          if (step.caseRef) detail.push(step.caseRef)
+          return '<div class="stat-line"><span>' + esc(fmtDateTime(step.at) + ' · ' + label + ' · ' + source) + '</span>' +
+            '<span class="field-hint">' + esc(from + ' → ' + to) + '</span></div>' +
+            '<div class="field-hint">' + esc(step.text || step.caseRef || '') + '</div>' +
+            (detail.length === 0 ? '' : '<div class="field-hint">' + esc(detail.join(' · ')) + '</div>')
+        }).join('')
+    var beats = ['<div class="stat-line"><span>生活接管</span><span class="field-hint">' + esc(lifeGateText(st.gate, data.enabled !== false && st.enabled !== false)) + '</span></div>']
+    if (mindStatus && mindStatus.evolve) {
+      beats.push('<div class="stat-line"><span>念头整理</span><span class="field-hint">' + esc(mindEvolveParts(mindStatus.evolve).join(' · ')) + '</span></div>')
+    }
+    if (mindStatus && mindStatus.imagine) {
+      beats.push('<div class="stat-line"><span>天马行空</span><span class="field-hint">' + esc(mindImagineText(mindStatus.imagine)) + '</span></div>')
+    }
+    return '<div class="group-name">信息总览台账</div>' +
+      '<p class="field-hint">状态机只读总览：状态分布、未结事项、最近处置与各线心跳。</p>' +
+      '<div class="group-name">状态总览</div>' +
+      '<p class="field-hint">' + esc(countLine) + '</p>' +
+      '<p class="field-hint">' + esc(runLine) + '</p>' +
+      (problems.length > 0 ? '<div class="notice bad">账本：' + esc(problems.join('；')) + '</div>' : '') +
+      '<div class="group-name">未结事项</div>' + openHtml +
+      '<div class="group-name">最近处置</div>' + recentHtml +
+      '<div class="group-name">各线心跳</div>' + beats.join('')
+  }
+
+  
+  function lifeNowHtml(settings, stats, mindStatus) {
+    var data = settings || {}
+    var st = stats || {}
+    var quiet = st.quiet || null
     return '<h3>此刻</h3>' +
-      '<p>先看' + selfRef() + '现在在哪、在做什么、有没有抱着' + ownerRef() + '；下面是接管台账，每一条都从真实来源进来。</p>' +
       lifeNowStateHtml(st.now) +
       (quiet && quiet.active === true
         ? '<div class="notice">现在是静默时段（' + esc(quiet.from) + '–' + esc(quiet.to) + '）：只停主动说话，生活接管照常；' +
@@ -1042,37 +1083,15 @@
       (data.quietEnabled === false
         ? '<p class="field-hint">静默时段关着：主动说话只按冷却基数，生活接管照常。</p>'
         : '') +
-      nextGate +
-      '<p class="field-hint">' + esc(bits.join('；')) + '。</p>' +
-      (problems.length > 0 ? '<div class="notice bad">账本：' + esc(problems.join('；')) + '</div>' : '') +
       (data.enabled === false ? '<p class="field-hint">接管总闸关着：不取新 case，也没有她自己的时间；已有 case 与手边队列保留。回话与到点提醒不受影响。</p>' : '') +
-      lifeCaseHtml(st)
+      lifeOverviewHtml(st, mindStatus, data)
   }
 
   
   function lifeHtml(settings, stats, notices) {
     var data = settings || {}
-    var st = stats || {}
-    var state = st.state || {}
-    var trail = Array.isArray(st.trail) ? st.trail : []
+    var state = (stats || {}).state || {}
     var queueRows = Array.isArray(state.queue) ? state.queue : []
-    var stateLabels = { inbox: '待接管', active: '手上', waiting: '等回看', done: '刚完成', settled: '已沉', superseded: '已并入' }
-    var decisionLabels = { advance: '推进', verify: '查证', connect: '连接', defer: '等待', complete: '做完', settle: '沉掉' }
-    var trailHtml = trail.length === 0
-      ? '<p class="field-hint">今天还没有处置。每拍只处理一条；没有到期的事就不起拍。</p>'
-      : '<div class="field-hint">' + trail.slice().reverse().map(function (step) {
-          if (step.legacy === true) {
-            var old = [step.activity, step.result].filter(function (text) { return text && String(text).trim() !== '' }).join(' → ')
-            return '<div class="stat-line"><span>' + esc(fmtTime(step.at) + ' · 旧流水') + '</span></div>' +
-              (old ? '<div class="field-hint">' + esc(old) + '</div>' : '')
-          }
-          var label = decisionLabels[step.decision] || step.decision || '处置'
-          return '<div class="stat-line"><span>' + esc(fmtTime(step.at) + ' · ' + label) + '</span>' +
-            '<span class="field-hint">' + esc((stateLabels[step.fromState] || step.fromState || '—') + ' → ' + (stateLabels[step.toState] || step.toState || '—')) + '</span></div>' +
-            '<div class="field-hint">' + esc(step.note || step.text) + '</div>' +
-            (step.nextReviewAt ? '<div class="field-hint">下次 ' + esc(fmtDateTime(step.nextReviewAt)) + '</div>' : '') +
-            (step.caseRef ? '<div class="field-hint">' + esc(step.caseRef) + '</div>' : '')
-        }).join('') + '</div>'
     var queueHtml = queueRows.length === 0
       ? '<p class="field-hint">没有手边的事；等有真实来源再建 case，不凭空造一件。</p>'
       : '<div class="field-hint">' + queueRows.slice(0, 5).map(function (item) {
@@ -1089,7 +1108,7 @@
         return '<option value="' + esc(item[0]) + '"' + (selected ? ' selected' : '') + '>' + esc(item[1]) + '</option>'
       }).join('') + '</select>'
     return '<h3>接管台</h3>' +
-      '<p>接管参数、今天的处置记录和手边队列；每一件事的台账在上面「此刻」里。每 <b>' + esc(num(data.thinkMinutes, 60)) + '</b> 分钟最多处理一条，按到期取；没有到期的事就空着。生活页可以写场景和动作，但没有来源就不写；过期只降为“上次知道”，不自动说结束。</p>' +
+      '<p>接管参数和手边队列；状态、未结事项、最近处置与各线心跳在上面「此刻」的信息总览台账里。每 <b>' + esc(num(data.thinkMinutes, 60)) + '</b> 分钟最多处理一条，按到期取；没有到期的事就空着。生活页可以写场景和动作，但没有来源就不写；过期只降为“上次知道”，不自动说结束。</p>' +
       toggleInput('life:enabled', '让' + selfRef() + '接管', data.enabled === true, '关掉 = 不取新 case，也没有她自己的时间；回话与到点提醒不受影响') +
       '<div class="form-grid">' +
       field('最短间隔', '两次处置之间的最小间隔；调大省调用', numberInput('life:thinkMinutes', '最短间隔', num(data.thinkMinutes, 60), 10, 90, '分钟')) +
@@ -1097,13 +1116,13 @@
       field('每天留下', '搜索后最多留几条成「学问」；0 = 只当证据，上限不限', numberInput('life:maxKeepsPerDay', '每天留下', num(data.maxKeepsPerDay, 5), 0, null, '条')) +
       '</div>' +
       toggleInput('life:quietEnabled', '静默时段翻倍', data.quietEnabled !== false, '开 = 落在静默时段内的主动开口，冷却 ×2；关 = 只按冷却基数。静默本身不挡生活接管、念头与提醒。') +
+      toggleInput('life:worldEnabled', '每日岛景', data.worldEnabled !== false, '开 = 每天由模型写六条岛景并检索一次真实新闻；关 = 只显示按天气季节兜底的日常，不额外请模型写岛景。') +
       '<div class="form-grid">' +
       field('静默起点', '本地时间 HH:MM；只限制主动说话，不挡生活接管',
         '<input class="form-input" type="text" maxlength="5" data-settings-input="life-quiet-from" value="' + esc(data.quietFrom || '22:00') + '" aria-label="生活静默起点">') +
       field('静默终点', '本地时间 HH:MM；跨午夜允许起点大于终点',
         '<input class="form-input" type="text" maxlength="5" data-settings-input="life-quiet-to" value="' + esc(data.quietTo || '08:00') + '" aria-label="生活静默终点">') +
       '</div>' +
-      '<div class="group-name">今天的处置</div>' + trailHtml +
       '<div class="group-name">手边</div>' + queueHtml +
       '<div class="form-grid">' +
       '<input class="form-input" type="text" maxlength="40" data-settings-input="life-shift" placeholder="记一条手边事，例如：把抽屉里的票据理一遍" aria-label="记一条手边事">' +
@@ -1167,6 +1186,7 @@
     var statusText = status && typeof status.text === 'string' ? status.text : ''
     var fetchedAt = status && typeof status.fetchedAt === 'string' ? status.fetchedAt : ''
     var cacheState = status && typeof status.cacheState === 'string' ? status.cacheState : ''
+    var statusSky = status && typeof status.sky === 'string' ? status.sky : ''
     var statusError = status && typeof status.error === 'string' ? status.error : ''
     var fetchedText = weatherTimeText(fetchedAt)
     var modeRow = '<div class="mode-row">' +
@@ -1192,7 +1212,8 @@
       cacheText = '还没有取到天气；下一轮心跳会试一次，失败不会影响回复。'
     }
     var cacheLine = cacheText === '' ? '' : '<div class="field-hint">' + cacheText + '</div>'
-    return '<h3>天气</h3><p>只加在主人线的【现在】与摘要/日记材料里；群聊、陌生人线不带城市。</p>' +
+    var skyLine = statusSky === '' ? '' : '<div class="field-hint">今日天象：' + esc(statusSky) + '</div>'
+    return '<h3>天气</h3><p>只加在主人线的【现在】与摘要/日记材料里；群聊、陌生人线不带城市。日出日落、月出月落与月相按所选城市中心大致经纬本地算。</p>' +
       toggleInput('weather:enabled', '在动态里带天气', enabled, '关掉 = 不搜、不写摘要；已经写进日记的天气保留') +
       '<div class="form-grid two">' +
       tightField('定位方式', '自动定位只取最近的区县；坐标只用来选区县，不写进 prompt', modeRow) +
@@ -1200,6 +1221,7 @@
       '</div>' +
       field('更新间隔', '天气变化慢，15–360 分钟；改了间隔下一轮就按新值判断缓存', numberInput('weather:refreshMinutes', '更新间隔', num(data.refreshMinutes, 60), 15, 360, '分钟', 15)) +
       cacheLine +
+      skyLine +
       noticeBlock(notices, 'general-weather')
   }
 
@@ -3020,6 +3042,33 @@
   }
 
   
+  function mindEvolveParts(evArg) {
+    var ev = evArg || {}
+    var parts = []
+    if (ev.state === 'blocked') {
+      parts.push(ev.blocked === 'ledger-broken' ? '⚠ 整理账本损坏，念头整理停着' : '⚠ 缺 brain 模型，整理没在跑')
+    } else if (ev.state === 'stalled') {
+      parts.push('⚠ 成熟 ' + num(ev.ripeCount) + ' 簇，已经 ' + Math.round(num(ev.oldestRipeHours)) + ' 小时没整理')
+    }
+    if (ev.lastAt) parts.push('上次整理 ' + shortDay(ev.lastAt) + ' ' + fmtTime(ev.lastAt) + (ev.lastMove ? ' · ' + String(ev.lastMove) : ''))
+    else if (ev.state !== 'blocked') parts.push('还没整理过')
+    if (typeof ev.ripeCount === 'number') parts.push('成熟 ' + ev.ripeCount + ' 簇' + (ev.pendingRipeCount ? '（待 ' + ev.pendingRipeCount + '）' : ''))
+    if (typeof ev.runsToday === 'number') parts.push('今日整理 ' + ev.runsToday + '/' + num(ev.dailyCap))
+    if (ev.lastError) parts.push('上次错误：' + String(ev.lastError))
+    return parts
+  }
+
+  function mindImagineText(imArg) {
+    var im = imArg || {}
+    return '今日天马行空 ' + num(im.todayCount) + '/' + num(im.target) + (im.lastHoursAgo !== undefined ? ' · 上次 ' + im.lastHoursAgo + ' 小时前' : '') + (im.due ? ' · 到点' : '')
+  }
+
+  function mindStatusHtml(ms) {
+    if (!ms) return ''
+    var parts = mindEvolveParts(ms.evolve)
+    parts.push(mindImagineText(ms.imagine))
+    return '<p class="field-hint">' + esc(parts.join(' · ')) + '</p>'
+  }
   function mindHtml(memory, uiArg, noticesArg) {
     var ui = uiArg || {}
     var notices = noticesArg || {}
@@ -3054,7 +3103,8 @@
         '<td class="cell-now">' + esc(heat) + '</td><td class="cell-now">' + ctrl + '</td></tr>'
     })
     return '<h3>' + selfRef() + '的日记 · 随手记</h3>' +
-      '<p>私人记录：只在面板和显式 scope: mind 里出现，不参与记忆整理，也不会自动搬进对话。</p>' +
+      '<p>私人记录：只在面板和显式 scope: mind 里出现；自动演化走念头整理线（成熟簇由模型整理），普通记忆整理不碰它，也不会自动搬进对话。</p>' +
+      mindStatusHtml(memory && memory.mindStatus) +
       '<p class="field-hint">一页 ' + MIND_PAGE + ' 条，收起的排在后面；收起只是压到后面，记录还在。</p>' +
       noticeBlock(notices, 'memory-mind') +
       table(['日期', '类型', '内容', '翻看', '操作'], rows, '日记还是空的。', { widths: ['84px', '56px', 'auto', '64px', '230px'], className: 'fit' }) +
@@ -3259,10 +3309,10 @@
 
   function learnTopicsHtml(autoStatus) {
     var topics = Array.isArray(autoStatus && autoStatus.topics) ? autoStatus.topics : []
-    var statusLabels = { active: '进行中', parked: '等待恢复', closed: '待恢复' }
+    var statusLabels = { active: '进行中', parked: '等待恢复', closed: '已退休' }
     var stopLabels = {
-      depth: '到深度预算', stalled: '连续空页（旧）', series: '系列到预算', done: '已收口',
-      migrated: '旧茶线迁移', quota: '等空位暂停', source: '搜索源故障', saturated: '没有新事实',
+      depth: '到轮数上限', stalled: '连续无推进（旧）', series: '系列到上限', done: '问题答完',
+      migrated: '旧茶线迁移', quota: '等空位暂停', source: '搜索源故障', saturated: '连续无推进',
       unsearchable: '搜不到可用来源'
     }
     var sourceDown = !!(autoStatus && autoStatus.sourceState === 'down')
@@ -3275,10 +3325,10 @@
       var open = Array.isArray(topic.openQuestions) ? topic.openQuestions.slice(0, 2) : []
       return '<div class="learn-topic">' +
         '<div class="stat-line"><strong>' + esc(topic.label || topic.id) + '</strong>' +
-        tag(statusLabels[topic.status] || topic.status || '') +
+        tag(topic.status === 'closed' && topic.retryAt ? '冷却中' : (statusLabels[topic.status] || topic.status || '')) +
         tag((topic.seriesLabel || '') + ' · ' + (topic.domain || '')) +
         tag(num(topic.depth) + '/' + num(topic.depthBudget) + ' 轮') +
-        (num(topic.stalled) > 0 ? tag('无新事实 ' + num(topic.stalled) + ' 次') : '') +
+        (num(topic.stalled) > 0 ? tag('无推进 ' + num(topic.stalled) + ' 次') : '') +
         (num(topic.sourceMisses) > 0 ? tag('0 源 ' + num(topic.sourceMisses) + ' 次') : '') +
         (topic.stopReason ? tag('停因：' + (stopLabels[topic.stopReason] || topic.stopReason)) : '') +
         (topic.status !== 'active' && topic.stopReason === 'quota' ? tag('有空位就恢复')

@@ -32,6 +32,8 @@ export interface MindInput {
 }
 export declare const MIND_LIMITS: Record<MindKind, number>;
 export declare const MIND_FLOOR = 0.5;
+export declare function mindId(kind: string, text: string): string;
+export declare function clampWeight(value: unknown): number;
 export declare function mindSalience(entry: MindEntry, now?: number): number;
 export declare function mindSalienceForEviction(entry: MindEntry, now?: number): number;
 export declare function isLiveMind(entry: MindEntry): boolean;
@@ -45,5 +47,4 @@ export declare function markSpoken(entries: MindEntry[], messages: string[], now
 export declare function markSpokenById(entries: MindEntry[], id: string, now?: string): MindEntry[];
 export declare function markLooked(entries: MindEntry[], ids: string[], now?: string): MindEntry[];
 export declare function markUsed(entries: MindEntry[], id: string, now?: string): MindEntry[];
-export declare function advanceMind(entries: MindEntry[], now?: number): MindEntry[];
-export declare function pruneMind(entries: MindEntry[], now?: number): MindEntry[];
+export declare function pruneMind(entries: MindEntry[], now?: number, protectIds?: ReadonlySet<string>): MindEntry[];

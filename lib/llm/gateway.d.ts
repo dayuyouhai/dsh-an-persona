@@ -5,7 +5,7 @@ import type { PersonaSource } from '../kernel/contracts/persona.js';
 import { type BlockTrace, type PromptBlock } from './prompt_blocks.js';
 import { type WirePrompt } from './prompt_compiler.js';
 import { INFER_PURPOSES, type InferModelRole, type InferPurposeId } from './purposes.js';
-import { type ModelSlot } from './slot.js';
+import { type ModelSlot, type SlotSnapshot } from './slot.js';
 export interface InferRequest {
     purpose: InferPurposeId;
     model?: InferModelRole;
@@ -34,7 +34,7 @@ export interface InferOk {
 }
 export interface InferFail {
     ok: false;
-    reason: 'no-model' | 'foreground' | 'busy';
+    reason: 'no-model' | 'queue-full';
     system: string;
     user: string;
     model: '';
@@ -61,6 +61,7 @@ export interface InferStats {
         failures: number;
         lastMs: number;
     }>;
+    slot: SlotSnapshot[];
 }
 export interface PromptSnapshotBlock {
     id: string;
