@@ -26,6 +26,7 @@ export interface PeopleCard {
     facts?: import('./fact_view.js').FactViewEntry[];
     terms: TermEntry[];
     selfTerms: TermEntry[];
+    selfRefs: TermEntry[];
     firstSeen: string;
     lastAt: string;
     eventCount: number;
@@ -43,6 +44,7 @@ export interface PeopleBase {
     gender?: unknown;
     terms?: Array<string | TermEntry>;
     selfTerms?: Array<string | TermEntry>;
+    selfRefs?: Array<string | TermEntry>;
     relation?: Partial<RelationState>;
     impressions?: Impression[];
 }
@@ -79,6 +81,12 @@ export declare function applyConsolidation(card: PeopleCard, input: {
     }>;
     dropTerms?: string[];
     dropSelfTerms?: string[];
+    selfRefs?: Array<{
+        text: string;
+        why: string;
+        replaces?: string;
+    }>;
+    dropSelfRefs?: string[];
     confirmed?: string[];
     basedOn?: string[];
     ownerCloseness?: number;

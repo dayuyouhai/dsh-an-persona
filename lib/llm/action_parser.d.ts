@@ -1,7 +1,8 @@
 import { type CommitmentIntent, type ExperienceWrite, type IdentityClaim, type LearnIntent, type LookupIntent, type MindCandidate, type RemindIntent, type TurnRecordDraft } from './contract.js';
 import type { LifePatch } from '../core/life_state.js';
+import type { LifePlanOp } from '../core/life_plan.js';
 import type { CallIntent } from './call_intent.js';
-import { type WorldGoRaw } from './contract_world.js';
+import type { WorldGoRaw } from './contract_world.js';
 import type { TriageIntent } from '../core/life_triage.js';
 export interface ParsedAction {
     kind: 'silent' | 'speak' | 'lookup' | 'call';
@@ -17,6 +18,7 @@ export interface ParsedAction {
     record?: TurnRecordDraft;
     triage?: TriageIntent;
     life?: LifePatch[];
+    plan?: LifePlanOp[];
     world?: WorldGoRaw;
     island?: {
         clues: unknown[];

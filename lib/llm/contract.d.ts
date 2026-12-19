@@ -7,6 +7,9 @@ export type { LookupScopeName } from '../memory/lookup_kernel.js';
 import { type CallIntent } from './call_intent.js';
 import type { TriageIntent } from '../core/life_triage.js';
 import { type LookupIntent } from './contract_lookup.js';
+import { type WorldGoRaw } from './contract_world.js';
+import type { LifePatch } from '../core/life_state.js';
+import type { LifePlanOp } from '../core/life_plan.js';
 import type { SelfStats } from '../memory/self_stats.js';
 import type { SessionLearnItem } from '../memory/session_learn.js';
 export type { LookupIntent } from './contract_lookup.js';
@@ -47,6 +50,12 @@ export interface ReasonedOutput {
     learn?: LearnIntent;
     record?: TurnRecordDraft;
     triage?: TriageIntent;
+    life?: LifePatch[];
+    plan?: LifePlanOp[];
+    world?: WorldGoRaw;
+    island?: {
+        clues: unknown[];
+    };
     call?: CallIntent;
     identity?: IdentityClaim;
     reasoning?: string;

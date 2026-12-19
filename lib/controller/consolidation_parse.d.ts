@@ -13,6 +13,11 @@ export declare function extractSelfTerms(text: string): Array<{
     text: string;
     why: string;
 }>;
+export declare function extractSelfRefs(text: string): Array<{
+    text: string;
+    why: string;
+    replaces?: string;
+}>;
 export declare function extractDisposition(text: string): (Disposition & {
     why: string;
 }) | undefined;
@@ -65,6 +70,9 @@ export declare function extractTermCloses(text: string, known?: Array<{
     id: string;
 }>): string[] | undefined;
 export declare function extractSelfTermCloses(text: string, known?: Array<{
+    id: string;
+}>): string[] | undefined;
+export declare function extractSelfRefCloses(text: string, known?: Array<{
     id: string;
 }>): string[] | undefined;
 export declare function extractPrefer(text: string): string | undefined;

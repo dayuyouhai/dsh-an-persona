@@ -81,6 +81,10 @@ export interface ConsolidationWiringDeps {
         id: string;
         why: string;
     }>;
+    knownSelfRefs?: () => Array<{
+        id: string;
+        why: string;
+    }>;
     growth?: {
         read(): Array<{
             text: string;

@@ -1,6 +1,7 @@
 import { type PromptBlock } from './prompt_blocks.js';
 import type { WireMessage } from './messages.js';
 export declare function extractJson(text: string): unknown;
+export declare function splitSpeechParagraphs(said: string): string[];
 export interface RepairRequest {
     system: string;
     blocks: PromptBlock[];

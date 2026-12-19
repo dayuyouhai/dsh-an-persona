@@ -50,6 +50,10 @@ export interface ConsolidationDeps {
         id: string;
         why: string;
     }>;
+    knownSelfRefs?: () => Array<{
+        id: string;
+        why: string;
+    }>;
     marks?: Array<{
         at: string;
         title: string;
@@ -73,6 +77,11 @@ export interface ConsolidationResult {
     selfTerms: Array<{
         text: string;
         why: string;
+    }>;
+    selfRefs: Array<{
+        text: string;
+        why: string;
+        replaces?: string;
     }>;
     prefer?: string;
     disposition?: Disposition & {
@@ -102,6 +111,7 @@ export interface ConsolidationResult {
     adopt?: string[];
     unterm?: string[];
     selfUnterm?: string[];
+    selfRefUnterm?: string[];
     observe?: {
         text: string;
         why: string;

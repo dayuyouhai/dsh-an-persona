@@ -5,6 +5,7 @@ export declare function currentTermsOf(card: PeopleCard, input?: {
 }): {
     current?: string;
     selfCurrent?: string;
+    selfRef?: string;
 };
 export interface PersonLines {
     identity: string[];
@@ -14,6 +15,7 @@ export interface PersonPresentOptions {
     speaking?: boolean;
     current?: string;
     selfCurrent?: string;
+    selfRef?: string;
     displayName?: string;
     focus?: string;
 }

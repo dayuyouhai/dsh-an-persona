@@ -4,6 +4,7 @@ import type { LifeSearchRuntime } from './life_search.js';
 import type { LifeCaseStore } from '../memory/life_case_store.js';
 import type { LifeState } from '../core/life.js';
 import type { LifeStateView } from '../core/life_state.js';
+import type { LifePlanOp, PlanApplyReport } from '../core/life_plan.js';
 import type { LifeStateApplyContext, LifeStateApplyReport, LifeStateRuntime } from './life_state_runtime.js';
 import type { LifePatch } from '../core/life_state.js';
 import type { LifeCase, LifeBoardEntry } from '../core/life_triage.js';
@@ -60,6 +61,7 @@ export interface LifeRuntime {
     stateView(now?: number): LifeStateView;
     statePrompt(now?: number): string[];
     stateApply(patches: LifePatch[], context: LifeStateApplyContext): LifeStateApplyReport;
+    statePlanApply(ops: LifePlanOp[], atMs?: number): PlanApplyReport;
     stateProblems(): string[];
     worldBeat?(beat: {
         world?: unknown;

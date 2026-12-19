@@ -38,7 +38,7 @@ export interface Impression {
     forgottenAt?: string;
     evidence?: string[];
 }
-export type TermSide = 'owner' | 'self';
+export type TermSide = 'owner' | 'self' | 'selfref';
 export interface TermEntry {
     id: string;
     text: string;
@@ -66,6 +66,9 @@ export declare function termsOf(card: {
 }): string[];
 export declare function selfTermsOf(card: {
     selfTerms: TermEntry[];
+}): string[];
+export declare function selfRefsOf(card: {
+    selfRefs?: TermEntry[];
 }): string[];
 export declare function mergeTerm(list: TermEntry[], input: {
     text: string;

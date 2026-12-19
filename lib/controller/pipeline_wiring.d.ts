@@ -36,6 +36,8 @@ export interface PipelineWiringDeps {
     lifeToday?: PipelineDeps['lifeToday'];
     lifeState?: PipelineDeps['lifeState'];
     applyLifeState?: PipelineDeps['applyLifeState'];
+    applyPlans?: PipelineDeps['applyPlans'];
+    worldBeat?: PipelineDeps['worldBeat'];
     active: () => boolean;
     lookupCeil?: () => number;
     mark: (title: string, basedOn: string[]) => void;

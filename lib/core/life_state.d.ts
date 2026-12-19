@@ -1,3 +1,4 @@
+import { type LifePlan, type LifePlanView } from './life_plan.js';
 export declare const LIFE_STATE_VERSION = 1;
 export declare const LIFE_SCENE_FRESH_MS: number;
 export declare const LIFE_TIMED_RENDER_HORIZON_MS: number;
@@ -62,6 +63,7 @@ export interface LifeFrame {
     scene?: LifeScene;
     activity?: LifeActivity;
     contacts: LifeContact[];
+    plans?: LifePlan[];
     updatedAt?: string;
 }
 export interface LifeStateItemView {
@@ -84,6 +86,7 @@ export interface LifeStateView {
     scene?: LifeStateItemView;
     activity?: LifeStateItemView;
     contacts: LifeStateItemView[];
+    plans: LifePlanView[];
     updatedAt?: string;
 }
 export declare const DURATION_POLICY: Record<LifeDuration, {

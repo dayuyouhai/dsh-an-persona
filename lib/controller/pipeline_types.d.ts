@@ -133,6 +133,7 @@ export interface PipelineDeps {
     lifeToday?: () => string[];
     lifeState?: () => string[];
     applyLifeState?: (patches: LifePatch[], context: LifeStateApplyContext) => void;
+    applyPlans?: (ops: import('../core/life_plan.js').LifePlanOp[], at?: number) => void;
     worldBeat?: (beat: {
         world?: unknown;
         island?: unknown;

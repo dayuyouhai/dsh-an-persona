@@ -87,6 +87,7 @@ export interface PersonRow {
     facts?: import('./fact_view.js').FactViewEntry[];
     terms: PersonTermRow[];
     selfTerms: PersonTermRow[];
+    selfRefs?: PersonTermRow[];
 }
 export interface MindRow {
     id?: string;

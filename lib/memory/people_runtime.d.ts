@@ -39,8 +39,14 @@ export interface PeopleApplyInput {
         text: string;
         why: string;
     }>;
+    selfRefs?: Array<{
+        text: string;
+        why: string;
+        replaces?: string;
+    }>;
     dropTerms?: string[];
     dropSelfTerms?: string[];
+    dropSelfRefs?: string[];
     basedOn: string[];
 }
 export interface PeopleRuntimeDeps {

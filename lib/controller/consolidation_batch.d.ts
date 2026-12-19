@@ -67,6 +67,10 @@ export interface ConsolidationRunnerDeps {
         id: string;
         why: string;
     }>;
+    knownSelfRefsOf?: (scope: string) => Array<{
+        id: string;
+        why: string;
+    }>;
     marks?: {
         pending(afterAt: string): Array<{
             at: string;

@@ -26,6 +26,7 @@ export interface MomentFacts {
     board: MomentBoardRow[];
     seeds?: ImagineSeeds;
     island?: IslandBoard;
+    planLines?: string[];
 }
 export interface MomentSceneInput {
     page: MomentPage;
@@ -35,6 +36,13 @@ export interface MomentSceneInput {
     hasThink: boolean;
     speakCoolingUntil?: number;
 }
+export interface IslandLinesOptions {
+    hereLines?: readonly string[];
+    mode?: 'wake' | 'chat';
+    staleHint?: boolean;
+    planLines?: readonly string[];
+}
+export declare function islandLines(island: IslandBoard, options?: IslandLinesOptions): string[];
 export declare function buildMomentScene(input: MomentSceneInput): string[];
 export declare function buildImagineScene(seeds: ImagineSeeds, mode: 'think' | 'show'): string[];
 export declare function pickLastScene(messages: ReadonlyArray<{

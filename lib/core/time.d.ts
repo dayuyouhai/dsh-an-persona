@@ -10,6 +10,8 @@ export declare function gapOpening(lastUserAt: string | undefined, now: number, 
 export declare function localTimeZone(): string;
 export declare function localTime(iso: string, now?: number): string;
 export declare function localDateKey(at?: number | string): string;
+export declare function localDateStartMs(dateKey: string): number | undefined;
+export declare function localDateEndMs(dateKey: string): number | undefined;
 export declare function localStamp(iso: string): string;
 export declare function localClock(iso: string): string;
 export declare function localDateLabel(dateKey: string): string;
