@@ -40,6 +40,7 @@ export interface FeedInput {
     wake?: boolean;
     ordinary?: boolean;
     wakeContext?: string[];
+    lifeInScene?: boolean;
     thinkOnly?: 'imagine' | 'triage';
     inner?: boolean;
     momentSources?: string[];

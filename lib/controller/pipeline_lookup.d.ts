@@ -14,6 +14,7 @@ export interface LookupLoopInput {
     trigger: TraceTrigger;
     fsm: FsmState;
     scene: string[];
+    lifeInScene?: boolean;
     now: () => number;
     turnId: string;
     inner?: boolean;
