@@ -103,6 +103,8 @@
       
       personEditId: '',
       
+      personEditKind: '',
+      
       pluginSettings: '',
       
       pluginQr: null,
@@ -973,6 +975,7 @@
     var target = personNoteTarget(value)
     if (!target) return
     state.ui.personEditId = target.id
+    state.ui.personEditKind = 'note'
     setNotice('person', '')
     renderPersonDetail()
     var area = $('#personNoteText')
@@ -985,8 +988,83 @@
   function cancelPersonEdit() {
     if (state.ui.personEditId === '') return
     state.ui.personEditId = ''
+    state.ui.personEditKind = ''
     setNotice('person', '')
     renderPersonDetail()
+  }
+
+  
+  function factActionError(data) {
+    var code = errorCode(data)
+    var map = {
+      expr_object_not_in_evidence: '原话里没有这个说法',
+      'fact-claim-not-active': '这条事实已经不生效',
+      'fact-claim-not-found': '这条事实已经不在',
+      'fact-claim-invalid': '原话不支持这个改法',
+      fact_not_nominal: '原话里这句不是事实短语',
+    }
+    return map[code] || code
+  }
+
+  
+  function editPersonFact(value) {
+    var target = personNoteTarget(value)
+    if (!target) return
+    state.ui.personEditId = target.id
+    state.ui.personEditKind = 'fact'
+    setNotice('person', '')
+    renderPersonDetail()
+    var area = $('#personNoteText')
+    if (area) {
+      area.focus()
+      area.setSelectionRange(area.value.length, area.value.length)
+    }
+  }
+
+  
+  function retirePersonFact(value) {
+    var target = personNoteTarget(value)
+    if (!target) return
+    setNotice('person', '收回中…')
+    post('/facts/' + encodeURIComponent(target.id) + '/retract', { reason: 'human_retracted' }).then(function (data) {
+      if (!data || data.ok !== true) {
+        setNotice('person', '未收回：' + factActionError(data), true)
+        return
+      }
+      return loadPeople(true).then(function () {
+        openPerson(target.who)
+        setNotice('person', '已收回')
+      })
+    }).catch(function (error) {
+      setNotice('person', '请求失败：' + (error && error.message ? error.message : String(error)), true)
+    })
+  }
+
+  
+  function savePersonFact(value) {
+    var target = personNoteTarget(value)
+    var area = $('#personNoteText')
+    if (!target || !area) return
+    var text = String(area.value || '').trim()
+    if (text === '') {
+      setNotice('person', '事实不能为空', true)
+      return
+    }
+    setNotice('person', '保存中…')
+    post('/facts/' + encodeURIComponent(target.id) + '/revise', { value: text }).then(function (data) {
+      if (!data || data.ok !== true) {
+        setNotice('person', '未保存：' + factActionError(data), true)
+        return
+      }
+      state.ui.personEditId = ''
+      state.ui.personEditKind = ''
+      return loadPeople(true).then(function () {
+        openPerson(target.who)
+        setNotice('person', '已改好')
+      })
+    }).catch(function (error) {
+      setNotice('person', '请求失败：' + (error && error.message ? error.message : String(error)), true)
+    })
   }
 
   
@@ -1006,6 +1084,7 @@
         return
       }
       state.ui.personEditId = ''
+      state.ui.personEditKind = ''
       return loadPeople(true).then(function () {
         openPerson(target.who)
         setNotice('person', '已改好')
@@ -1041,6 +1120,7 @@
     if (!card) return
     state.ui.personWho = who
     state.ui.personEditId = ''
+    state.ui.personEditKind = ''
     setNotice('person', '')
     setHtml('#personDialogTitle', esc(card.name ? card.name : (card.owner ? '你' : '未命名')))
     setHtml('#personDialogMeta', card.owner ? 'PERSON · 主人线' : 'PERSON · 这条关系线')
@@ -1059,6 +1139,7 @@
     }
     state.ui.personWho = ''
     state.ui.personEditId = ''
+    state.ui.personEditKind = ''
   }
 
   function renderMemory() {
@@ -4838,8 +4919,11 @@
       else if (action === 'person-open') openPerson(value)
       else if (action === 'person-retire') retirePersonNote(value)
       else if (action === 'person-edit') editPersonNote(value)
+      else if (action === 'fact-edit') editPersonFact(value)
+      else if (action === 'fact-retract') retirePersonFact(value)
       else if (action === 'person-edit-cancel') cancelPersonEdit()
       else if (action === 'person-revise-save') savePersonNote(value)
+      else if (action === 'fact-revise-save') savePersonFact(value)
       else if (action === 'person-delete') deletePerson(value)
       else if (action === 'create-backup') createBackup()
       else if (action === 'pick-backup-dir') pickBackupDir()

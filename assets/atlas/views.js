@@ -2570,25 +2570,29 @@
       '</div>'
 
     var impressions = Array.isArray(data.impressions) ? data.impressions : []
+    var openJudge = function (item) {
+      return item && item.closed !== true && item.forgottenAt === undefined && item.supersededBy === undefined
+    }
+    
+    var judgments = impressions.filter(function (item) { return item && item.kind !== 'fact' })
+    var legacyFacts = impressions.filter(function (item) { return item && item.kind === 'fact' && openJudge(item) })
     
     
-    var open = impressions.filter(function (item) { return item && item.closed !== true && item.forgottenAt === undefined && item.supersededBy === undefined })
+    var open = judgments.filter(openJudge)
     
-    var superseded = impressions.filter(function (item) {
+    var superseded = judgments.filter(function (item) {
       return item && item.closed !== true && item.forgottenAt === undefined && item.supersededBy !== undefined
     }).length
-    var closed = impressions.length - open.length - superseded
+    var closed = judgments.length - open.length - superseded
+    var factsFromLedger = Array.isArray(data.facts)
+    var factRows = factsFromLedger
+      ? data.facts.filter(function (item) { return item && item.id })
+      : legacyFacts
 
     
     function noteHtml(item, kind) {
       var evidence = Array.isArray(item.evidence) ? item.evidence : []
-      
-      var quotes = Array.isArray(item.quotes) ? item.quotes : []
-      var quoteHint = quotes.length === 0 ? '' :
-        '<div class="field-hint">' + ta + '说「' + esc(String(quotes[0].quote || '')) + '」 · ' +
-        esc(quotes[0].at ? fmtDateTime(quotes[0].at) : '') +
-        (quotes.length > 1 ? '（共 ' + quotes.length + ' 处）' : '') + '</div>'
-      var editing = ui.personEditId === item.id
+      var editing = ui.personEditId === item.id && ui.personEditKind !== 'fact'
       var value = esc(data.who) + '|' + esc(item.id)
       var text = editing
         ? '<textarea class="form-textarea person-note-edit" id="personNoteText" rows="2" maxlength="160">' + esc(String(item.text || '').slice(0, 160)) + '</textarea>'
@@ -2604,8 +2608,38 @@
         (num(item.weight) > 0 ? ' · 权重 ' + num(item.weight) + '/5' : '') +
         (num(item.hits) > 1 ? ' · 确认过 ' + num(item.hits) + ' 次' : '') + '</div>' +
         (evidence.length > 0 ? '<div class="field-hint">来自：' + esc(evidence.join('；')) + '</div>' : '') +
-        quoteHint +
         '<div class="person-note-actions">' + actions + '</div>' +
+        '</div></div>'
+    }
+
+    
+    function factHtml(item) {
+      var quotes = Array.isArray(item.quotes) ? item.quotes : []
+      var quoteHint = quotes.length === 0 ? '' :
+        '<div class="field-hint">' + ta + '说「' + esc(String(quotes[0].quote || '')) + '」 · ' +
+        esc(quotes[0].at ? fmtDateTime(quotes[0].at) : '') +
+        (quotes.length > 1 ? '（共 ' + quotes.length + ' 处）' : '') + '</div>'
+      var editing = ui.personEditId === item.id && ui.personEditKind === 'fact'
+      var value = esc(data.who) + '|' + esc(item.id)
+      var canEdit = factsFromLedger && typeof item.value === 'string' && item.value !== ''
+      var shown = editing
+        ? '<textarea class="form-textarea person-note-edit" id="personNoteText" rows="2" maxlength="30">' +
+          esc(String(item.value || '').replace(/^!/, '').slice(0, 30)) + '</textarea>' +
+          '<div class="field-hint">只改原话里说到的那部分；原话里没有会被拒。</div>'
+        : '<div class="person-note-text">' + esc(item.text) + '</div>'
+      var actions = editing
+        ? '<button class="quick-btn on" type="button" data-settings-action="fact-revise-save" data-value="' + value + '">保存</button>' +
+          '<button class="quick-btn" type="button" data-settings-action="person-edit-cancel">取消</button>'
+        : (canEdit ? '<button class="link-btn" type="button" data-settings-action="fact-edit" data-value="' + value + '">改一条</button>' : '') +
+          (factsFromLedger ? '<button class="link-btn" type="button" data-settings-action="fact-retract" data-value="' + value + '">收回这条</button>' : '')
+      var why = item.why
+        ? esc(String(item.why))
+        : (item.updatedAt ? '更新于 ' + esc(fmtDateTime(item.updatedAt)) : '')
+      return '<div class="person-note"><span class="tag">' + esc(personKindLabel('fact')) + '</span>' +
+        '<div class="person-note-body">' + shown +
+        (why === '' ? '' : '<div class="person-note-why">' + why + '</div>') +
+        quoteHint +
+        (actions === '' ? '' : '<div class="person-note-actions">' + actions + '</div>') +
         '</div></div>'
     }
 
@@ -2619,8 +2653,7 @@
       notes += '<div class="person-note-group">' + group.map(function (item) { return noteHtml(item, kind) }).join('') + '</div>'
     }
     var dislikes = open.filter(function (item) { return item.kind === 'dislike' })
-    var facts = open.filter(function (item) { return item.kind === 'fact' })
-    var judgmentCount = open.length - dislikes.length - facts.length
+    var judgmentCount = open.length - dislikes.length
     var countTag = function (value) {
       return value > 0 ? ' <span class="person-col-count">' + value + '</span>' : ''
     }
@@ -2630,9 +2663,9 @@
         : '<div class="person-note-group">' + dislikes.map(function (item) { return noteHtml(item, 'dislike') }).join('') + '</div>')
     
     
-    var factsInner = facts.length === 0 ? '' :
-      '<h4>事实' + countTag(facts.length) + '</h4>' +
-      '<div class="person-note-group">' + facts.map(function (item) { return noteHtml(item, 'fact') }).join('') + '</div>'
+    var factsInner = factRows.length === 0 ? '' :
+      '<h4>事实' + countTag(factRows.length) + '</h4>' +
+      '<div class="person-note-group">' + factRows.map(function (item) { return factHtml(item) }).join('') + '</div>'
     var notesBlock = '<section class="person-judgment-col">' +
       '<div class="notice" data-notice="person"></div><h4>' + selfRef() + '对' + ta + '的判断' + countTag(judgmentCount) + '</h4>' +
       (notes === ''
