@@ -1,7 +1,8 @@
 import type { RecordsDb } from './db/store.js';
+import { SESSION_PROJECTION_KIND } from './record_kinds.js';
+export { SESSION_PROJECTION_KIND };
 export declare const SESSION_SUMMARY_KIND = "session";
 export declare const SESSION_SUMMARY_ID = "latest";
-export declare const SESSION_PROJECTION_KIND = "session_projection";
 export declare const SESSION_GAP_MS: number;
 export declare const SESSION_SUMMARY_PAGE = 8;
 export interface SessionSummaryEntry {
