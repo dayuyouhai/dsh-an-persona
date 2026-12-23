@@ -1,4 +1,4 @@
-import type { KnowledgeSource, LearnApi, LearnRequest, LearnSourceFailureKind } from '../core/learn.js';
+import type { KnowledgeSource, LearnApi, LearnRequest, LearnSourceFailureKind, LearnTopicTag } from '../core/learn.js';
 import type { LearnIntent } from '../llm/contract.js';
 import type { FileStore, StoredFile } from '../memory/attachment_files.js';
 import type { KnowledgeStore } from '../memory/knowledge.js';
@@ -43,6 +43,13 @@ export interface LearnRuntimeDeps {
         status: string;
         createdAt?: string;
     }>;
+    topicSeed?: (keyword: string) => {
+        label: string;
+        tag: LearnTopicTag;
+        created: boolean;
+        status: 'active' | 'parked' | 'closed';
+        retired: boolean;
+    } | undefined;
 }
 interface Material extends LearnMaterialView {
     source: KnowledgeSource;

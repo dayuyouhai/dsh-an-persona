@@ -3479,7 +3479,7 @@
           (mode === 'search' ? '关键词' : '网址、一段话或附件') + '</label>' +
           '<textarea class="form-textarea learn-drop-box" id="learnDrop" rows="3" data-settings-input="learn-input"' +
           ' placeholder="' + (mode === 'search'
-            ? '输入要搜的关键词，例如：认知偏差 决策；' + selfRef() + '会读结果列表，把几种来源整合成一篇心得'
+            ? '输入要搜的关键词，例如：认知偏差 决策；' + selfRef() + '会先在主题板开题，再读结果列表整合成一篇心得'
             : '贴一个 http(s) 网址，或一段值得记住的话（四千字以内）；也可以把文本文件拖进来') + '">' +
           esc((ui && ui.learnInput) || '') + '</textarea></div>') +
       '<div class="form-actions learn-tools">' +
@@ -3512,11 +3512,11 @@
         : '') +
       '<div class="form-grid">' +
       field('隔多久学一次', '首次开启也先等满一个间隔；改完下一分钟生效', numberInput('learn:autoInterval', '隔多久学一次', num(auto.intervalMinutes, 60), 5, 1440, '分钟')) +
-      field('固定关键字', '逗号或换行分开，最多 8 个；轮着用，不盯着一个', '<textarea class="form-textarea" rows="2"' +
+      field('固定关键字', '逗号或换行分开，最多 8 个；每个词在主题板上开一题，同时最多 3 条在挖，按题轮着挖', '<textarea class="form-textarea" rows="2"' +
         ' data-settings-input="learn-keywords" placeholder="例如：认知偏差\n谈判 心理" aria-label="固定关键字">' +
         esc(keywordDraft) + '</textarea>') +
       '</div>' +
-      toggleInput('learn:self', '自己想关键字', auto.inventKeyword === true, '开着' + selfRef() + '按当前主题的开放问题想关键词；最近学过只用来避免重复，不再决定选题。关掉就只轮换上面的固定关键字') +
+      toggleInput('learn:self', '自己想关键字', auto.inventKeyword === true, '开着' + selfRef() + '按当前主题的开放问题想关键词；最近学过只用来避免重复，不再决定选题。关掉就只按固定关键字开的题挖') +
       autoLog
     var optionsBox = '<div class="box">' + head + '</div>'
     var overview = '<div class="learn-overview">' + topicBoard + mergeBox + '</div>'

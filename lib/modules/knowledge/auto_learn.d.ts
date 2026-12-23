@@ -10,6 +10,7 @@ export interface AutoLearnScheduler {
     check(): Promise<AutoLearnCheck>;
     dueAt(): number | undefined;
     status(): LearnAutoStatus;
+    seedKeywords(): number;
 }
 export interface AutoLearnDeps {
     active: () => boolean;

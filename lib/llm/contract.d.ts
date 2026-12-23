@@ -20,7 +20,7 @@ export interface ExperienceDelta {
     confidence: number;
 }
 export interface LearnIntent {
-    source: 'attachment' | 'url' | 'text';
+    source: 'attachment' | 'url' | 'text' | 'topic';
     url?: string;
     text?: string;
     which?: number;

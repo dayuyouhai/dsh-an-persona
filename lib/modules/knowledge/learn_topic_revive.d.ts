@@ -8,6 +8,7 @@ export declare function noteSourceMiss(board: LearnTopicBoard, topicId: string, 
     midDigest: boolean;
 } | undefined;
 export declare function resetSourceMisses(board: LearnTopicBoard, topicId: string): void;
+export declare function reviveTopic(topic: LearnTopic, now: number): void;
 export declare function reviveParked(board: LearnTopicBoard, now: number, opts: {
     source: boolean;
     quota: boolean;

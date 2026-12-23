@@ -49,6 +49,7 @@ export declare function addTopic(board: LearnTopicBoard, draft: NewTopicDraft, n
 }): LearnTopic | undefined;
 export declare function topicFromKeyword(keyword: string, now: number): NewTopicDraft | undefined;
 export declare function settleTopic(board: LearnTopicBoard, topicId: string, outcome: TopicOutcome, now: number, evidence?: TopicEvidence): TopicSettlement | undefined;
+export declare function touchTopic(board: LearnTopicBoard, topicId: string, now: number): void;
 export declare function markTopicDigest(board: LearnTopicBoard, topicId: string, digestId: string | undefined, error: string | undefined, now: number): void;
 export declare function pruneBoard(board: LearnTopicBoard): void;
 export declare function boardStatus(board: LearnTopicBoard): {
