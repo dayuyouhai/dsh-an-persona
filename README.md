@@ -63,7 +63,7 @@ npm install --omit=dev
 ## 依赖
 
 - Node `^22.19.0 || >=24.0.0`
-- DSH `>=0.2.0-rc.2 <0.4.0-0`
+- DSH `>=0.2.0-rc.2`
 - 运行时依赖只有 `fflate`，`npm install --omit=dev` 会装好
 - 可选：`onnxruntime-web` 与 `@huggingface/tokenizers`，用于本地向量与事实复核
 
