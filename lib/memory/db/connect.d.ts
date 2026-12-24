@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { type LegacyMigrationResult } from '../../kernel/storage/legacy_migrate.js';
 export interface DbStats {
     records: number;
     bytes: number;
@@ -15,6 +16,7 @@ export interface DbHandle {
 export interface DbOpenResult {
     handle?: DbHandle;
     error?: string;
+    migrated?: LegacyMigrationResult;
 }
 export declare function handleOf(path: string): DbHandle | undefined;
 export declare function dbPathOf(dataDir: string): string;

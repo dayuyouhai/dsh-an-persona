@@ -29,6 +29,7 @@ export interface NewTopicDraft {
     domain: string;
     tags: string[];
     openQuestions: string[];
+    threadHeadId?: string;
 }
 export interface TopicSettlement {
     topic: LearnTopic;
@@ -47,6 +48,8 @@ export declare function pickTopic(board: LearnTopicBoard, now: number, options?:
 export declare function addTopic(board: LearnTopicBoard, draft: NewTopicDraft, now: number, options?: {
     ignoreSeriesBudget?: boolean;
 }): LearnTopic | undefined;
+export declare function linkTopic(board: LearnTopicBoard, topicId: string, headId: string, question: string, now: number): boolean;
+export declare function sameQuestion(left: string, right: string): boolean;
 export declare function topicFromKeyword(keyword: string, now: number): NewTopicDraft | undefined;
 export declare function settleTopic(board: LearnTopicBoard, topicId: string, outcome: TopicOutcome, now: number, evidence?: TopicEvidence): TopicSettlement | undefined;
 export declare function touchTopic(board: LearnTopicBoard, topicId: string, now: number): void;

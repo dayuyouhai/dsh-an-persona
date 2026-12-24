@@ -19,13 +19,14 @@ export interface LearnDigestDeps {
     syncVectors?: () => void;
     now?: () => number;
 }
-export declare function parseDigest(raw: string): {
+export declare function parseDigest(raw: string, allowedIds?: ReadonlySet<string>): {
     kind: 'ok';
     draft: KnowledgeDraft;
 } | {
     kind: 'bad';
     message: string;
 };
+export declare function digestCounter(content: string): string | undefined;
 export declare function digestBody(value: string): string;
 export declare function digestBodyLength(value: string): number;
 export declare function createLearnDigestRuntime(deps: LearnDigestDeps): LearnDigestRuntime;

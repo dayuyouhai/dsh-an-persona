@@ -1,4 +1,4 @@
-import type { MindMove } from '../memory/mind_evolve.js';
+import { type MindMove } from '../memory/mind_evolve.js';
 import type { LiveCluster } from '../memory/mind_stage.js';
 export interface MindEvolvePrompt {
     system: string;

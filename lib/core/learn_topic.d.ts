@@ -30,6 +30,7 @@ export interface LearnTopic {
     digestError?: string;
     digestRetryAt?: string;
     digestAttempts?: number;
+    threadHeadId?: string;
 }
 export interface LearnDigestTarget {
     id: string;
@@ -85,6 +86,7 @@ export interface LearnTopicView {
     revives: number;
     digestError?: string;
     digestRetryAt?: string;
+    threadHeadId?: string;
 }
 export interface LearnSeriesView {
     id: string;

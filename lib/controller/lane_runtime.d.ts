@@ -54,6 +54,7 @@ export interface LaneHostDeps {
     selfStats?: () => SelfStats;
     lifeToday?: () => string[];
     life?: () => LifeRuntime | undefined;
+    search?: PipelineWiringDeps['search'];
     briefOf?: (scope: string, inner?: boolean) => string;
     constitutionOf?: (scope: string) => string;
     active: () => boolean;

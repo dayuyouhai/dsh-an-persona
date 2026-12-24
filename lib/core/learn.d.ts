@@ -1,4 +1,5 @@
 import type { LearnMergeAudit } from './learn_merge.js';
+import type { SearchOutcome } from './search_types.js';
 export interface KnowledgeSourceLink {
     title: string;
     url: string;
@@ -73,6 +74,7 @@ export interface LearnRequest {
     url?: string;
     text?: string;
     search?: string;
+    searchOutcome?: SearchOutcome;
     file?: string;
     upload?: PendingUpload;
     focus?: string;

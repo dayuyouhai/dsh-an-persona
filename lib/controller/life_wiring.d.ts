@@ -5,7 +5,7 @@ import type { PersonaLife } from '../memory/presets.js';
 import type { Disposition } from '../memory/disposition.js';
 import type { WeatherStatusLike } from '../core/world.js';
 import type { LearnRuntime } from './learn_runtime.js';
-import type { FeedInput, PipelineResult } from './pipeline_types.js';
+import type { FeedInput, PipelineResult, SearchPort } from './pipeline_types.js';
 import { createLifeCaseStore } from '../memory/life_case_store.js';
 import { type LifeRuntime } from './life_triage_runtime.js';
 import { type LifeStateRuntime } from './life_state_runtime.js';
@@ -57,4 +57,5 @@ export interface LifeWiringDeps {
 export declare function setupLife(deps: LifeWiringDeps): {
     store: ReturnType<typeof createLifeCaseStore>;
     runtime: LifeRuntime;
+    search?: SearchPort;
 };

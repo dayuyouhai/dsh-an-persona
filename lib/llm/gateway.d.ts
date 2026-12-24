@@ -18,6 +18,7 @@ export interface InferRequest {
     temperature?: number;
     maxTokens?: number;
     onDelta?: (text: string) => void;
+    front?: boolean;
     signal?: AbortSignal;
 }
 export interface InferOk {

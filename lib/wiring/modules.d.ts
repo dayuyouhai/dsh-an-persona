@@ -50,6 +50,8 @@ export interface MidModuleDeps {
     learnNote: (text: string) => void;
     traceLearn: (trace: LearnTrace) => void;
     syncVectors: () => void | Promise<void>;
+    lifeState?: () => string[];
+    mind?: MindService;
 }
 export interface MidModules {
     memory: MemoryRuntime;

@@ -5,6 +5,11 @@ export interface DataDirSelection {
     source: DataDirSource;
     override: string;
     defaultDir: string;
+    staleOverride?: {
+        path: string;
+        reason: 'missing' | 'not-directory';
+        recovered: string;
+    };
 }
 export interface DataDirProbe {
     dir: string;
@@ -37,6 +42,7 @@ export declare function readDataDirOverride(): string;
 export declare function writeDataDirOverride(dir: string): void;
 export declare function clearDataDirOverride(): boolean;
 export declare function dataDirSelection(configured: string): DataDirSelection;
+export declare function findDataDirNear(missingPath: string): string | undefined;
 export declare function normalizeDataDirInput(raw: unknown): {
     ok: true;
     dir: string;

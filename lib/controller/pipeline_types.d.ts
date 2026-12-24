@@ -28,6 +28,7 @@ import type { TriageIntent } from '../core/life_triage.js';
 import type { LifePatch } from '../core/life_state.js';
 import type { LifeStateApplyContext } from './life_state_runtime.js';
 import type { ReplyDecision } from '../behavior/reply_mood.js';
+import type { SearchOnceResult } from '../core/search_types.js';
 export interface FeedInput {
     text: string;
     attachments?: PromptAttachment[];
@@ -94,6 +95,9 @@ export declare const STOP_HINTS: {
     readonly ceiling: "（查询次数到上限了，这一轮到此为止。用上面查到的东西直接回答；没查到就直说没找到，别沉默。）";
     readonly ceilingFinal: "（查询次数已经用完了，这次不能再查。现在必须开口回一句：把你查到的东西说清楚；没查到就直说「这几次没翻到」，不能只回一句「我去查」。）";
 };
+export interface SearchPort {
+    searchOnce(query: string): Promise<SearchOnceResult>;
+}
 export interface PipelineDeps {
     tracer: Tracer;
     bus: EventBus;
@@ -166,6 +170,7 @@ export interface PipelineDeps {
     factGate?: (input: FactGateInput) => Promise<FactGateResult>;
     mindSpokenById?: (id: string) => void;
     learn?: LearnRuntime;
+    search?: SearchPort;
     lookupRounds?: () => number;
     lookupCeil?: () => number;
     receipt?: () => string[];

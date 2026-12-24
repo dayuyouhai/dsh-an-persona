@@ -8,6 +8,7 @@ import { type FeedHooks, type PipelineDeps } from './pipeline_types.js';
 import { type EvidencePack } from '../memory/evidence_pack.js';
 import type { OwnWordReport } from '../memory/own_words.js';
 import type { SessionLearnItem } from '../memory/session_learn.js';
+import type { SearchOnceResult, WebPack } from '../core/search_types.js';
 export interface LookupLoopInput {
     deps: PipelineDeps;
     text: string;
@@ -42,6 +43,8 @@ export interface LookupLoopResult {
         scopes: string[];
     };
     lookupPack: EvidencePack;
+    lastSearch?: SearchOnceResult;
+    webPack?: WebPack;
     lookupHandles: string[];
     actions: ActionReceipt[];
     delivered: string[];

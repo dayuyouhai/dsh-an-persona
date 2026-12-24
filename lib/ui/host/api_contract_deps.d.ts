@@ -258,6 +258,7 @@ export type PersonaApiDeps = import('../../kernel/contracts/http.js').KernelHttp
     };
     dbCold?: () => ColdSnapshot | undefined;
     dbBrowse?: DbBrowseApi;
+    notes?: string[];
     dbMaintenance?: () => {
         due: boolean;
         last?: MaintenanceReport;

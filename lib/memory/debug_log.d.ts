@@ -1,7 +1,7 @@
 import type { RetrievalTrace } from './retrieval_trace.js';
 import type { JsonlStore } from './store.js';
 import type { SettingsStore } from '../core/settings.js';
-export declare const DEBUG_KINDS: readonly ["turn", "consolidate", "wake", "learn", "recall", "api", "action", "subplugin", "event", "lifecycle"];
+export declare const DEBUG_KINDS: readonly ["turn", "consolidate", "wake", "learn", "recall", "api", "action", "subplugin", "event", "lifecycle", "error"];
 export type DebugKind = typeof DEBUG_KINDS[number];
 export declare const DEBUG_KIND_LABELS: Record<DebugKind, string>;
 export declare const BEHAVIOR_KINDS: readonly ["api", "action", "subplugin", "event", "lifecycle"];
@@ -53,6 +53,10 @@ export interface DebugLog {
         bytes: number;
     };
 }
+export declare function flushBootNotes(deps: {
+    trace: (message: string) => void;
+    log: DebugLog;
+}, notes: string[]): void;
 export declare function writeBehavior(debug: Pick<DebugLog, 'write'> | undefined, kind: BehaviorKind, fields: {
     name: string;
     ok?: boolean;

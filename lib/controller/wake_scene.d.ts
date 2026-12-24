@@ -1,6 +1,6 @@
 import type { MomentPage } from './moment_page.js';
 import type { ImagineSeeds } from './imagine_rhythm.js';
-import type { IslandBoard } from '../core/world.js';
+import { type IslandBoard } from '../core/world.js';
 export type MomentBoardState = 'inbox' | 'active' | 'waiting' | 'done';
 export interface MomentBoardRow {
     state: MomentBoardState;

@@ -2,6 +2,7 @@ import { type LearnRuntime } from '../../controller/learn_runtime.js';
 import type { LearnTrace } from '../../controller/learn_distill.js';
 import type { LearnSearchPort } from '../../controller/learn_search.js';
 import { type AutoLearnScheduler } from './auto_learn.js';
+import type { PendingThread } from './learn_auto_plan.js';
 import type { LearnAutoSettings } from '../../core/learn_auto.js';
 import type { InferPort } from '../../llm/gateway.js';
 import type { KnowledgeStore } from '../../memory/knowledge.js';
@@ -29,6 +30,18 @@ export interface KnowledgeModuleDeps {
         settings: () => LearnAutoSettings;
         active: () => boolean;
     };
+    lifeState?: () => string[];
+    threads?: () => PendingThread[];
+    onEvidence?: (input: {
+        headId: string;
+        question: string;
+        knowledgeId: string;
+        title: string;
+    }) => void;
+    onCounter?: (input: {
+        headId: string;
+        counter: string;
+    }) => void;
 }
 export interface KnowledgeModule {
     learn: LearnRuntime;

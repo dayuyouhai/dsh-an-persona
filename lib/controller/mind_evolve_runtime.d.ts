@@ -21,6 +21,7 @@ export interface MindEvolveState {
     lastMove?: MindEvolveMove;
     dayKey?: string;
     dayRuns?: number;
+    dayActions?: number;
     clusters?: Record<string, MindEvolveClusterMark>;
     runs?: number;
     lastError?: string;
@@ -35,8 +36,11 @@ export interface MindEvolveStatus {
     ripeCount: number;
     pendingRipeCount: number;
     oldestRipeHours?: number;
+    actionsToday: number;
+    attemptsToday: number;
     runsToday: number;
     dailyCap: number;
+    batchSize: number;
     stalled: boolean;
 }
 export interface MindEvolveRuntime {

@@ -4,6 +4,19 @@ import { type MindMove, type MindMoveResult } from '../memory/mind_evolve.js';
 import type { ImagineSeeds } from './imagine_rhythm.js';
 import { type WakeThought } from './mind_lifecycle.js';
 export type { WakeThought } from './mind_lifecycle.js';
+export interface ThreadQuestion {
+    headId: string;
+    text: string;
+    question: string;
+    since: string;
+}
+export interface EvidenceInput {
+    headId: string;
+    text: string;
+    why: string;
+    knowledgeId: string;
+    counter?: string;
+}
 export interface MindService {
     all(): MindEntry[];
     capture(input: MindInput, basedOn: string[], sourceId?: string): string | undefined;
@@ -18,6 +31,9 @@ export interface MindService {
         code: 'stale' | 'rejected';
         reason?: string;
     };
+    threadQuestions(limit?: number): ThreadQuestion[];
+    rememberEvidence(input: EvidenceInput): string | undefined;
+    attachCounter(headId: string, counter: string): boolean;
     rememberWake(entry: {
         text: string;
         why: string;

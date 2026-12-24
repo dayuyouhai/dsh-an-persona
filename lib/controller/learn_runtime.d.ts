@@ -12,6 +12,7 @@ export interface LearnRuntime extends LearnApi {
     queue(input: {
         intent: LearnIntent;
         files?: StoredFile[];
+        searchOutcome?: SearchOutcome;
     }): void;
     search(query: string): Promise<SearchOutcome>;
     topics(): Array<{
@@ -50,6 +51,7 @@ export interface LearnRuntimeDeps {
         status: 'active' | 'parked' | 'closed';
         retired: boolean;
     } | undefined;
+    lifeState?: () => string[];
 }
 interface Material extends LearnMaterialView {
     source: KnowledgeSource;

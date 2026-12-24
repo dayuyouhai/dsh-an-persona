@@ -53,6 +53,7 @@ export interface IslandBoard {
     news: WorldNews[];
     prev: string[];
     env: WorldEnv;
+    zone?: ZoneId;
     lastError?: string;
     attempts: number;
 }

@@ -2,6 +2,7 @@ import { type PromptBlock } from './prompt_blocks.js';
 export interface SystemInput {
     platformConnected: boolean;
     actions?: boolean;
+    search?: boolean;
     triage?: boolean;
     share?: boolean;
 }

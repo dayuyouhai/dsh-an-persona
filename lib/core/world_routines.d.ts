@@ -16,3 +16,4 @@ export interface RoutineTables {
 export declare const ROUTINES: RoutineTables;
 export declare function actionKindOf(text: string): ActionKind | undefined;
 export declare function routineFor(zone: ZoneId, now: number, weatherKind: WeatherKind | null, taste?: WorldTaste): RoutineItem;
+export declare function routinePair(zone: ZoneId, now: number, weatherKind: WeatherKind | null, taste?: WorldTaste): [RoutineItem, RoutineItem];

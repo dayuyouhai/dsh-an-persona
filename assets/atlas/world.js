@@ -1906,18 +1906,27 @@ function renderMarkers() {
   const host = document.getElementById('evMarkers');
   if (!host) return;
   host.innerHTML = '';
+  const byZone = new Map();
   for (const clue of currentClues) {
-    const spot = EVENT_SPOTS[clue.zone];
+    const list = byZone.get(clue.zone) || [];
+    list.push(clue);
+    byZone.set(clue.zone, list);
+  }
+  for (const [zone, list] of byZone) {
+    const spot = EVENT_SPOTS[zone];
     if (!spot) continue;
+    const lead = list.find((c) => !c.explored) || list[0];
+    const allSeen = list.every((c) => c.explored);
     const p = iso(spot[0], spot[1], lvAt(Math.floor(spot[0]), Math.floor(spot[1])) + (spot[2] || 0));
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'ev-marker' + (clue.explored ? ' done' : '');
+    b.className = 'ev-marker' + (allSeen ? ' done' : '');
     b.style.left = (p[0] / W * 100) + '%';
     b.style.top = (p[1] / H * 100) + '%';
-    b.title = (ZONE_NAME_BY_KEY[clue.zone] || '') + ' · ' + (clue.label || '');
-    b.innerHTML = '<span class="ico">' + escText(clue.icon || '·') + '</span><i class="tick">✓</i>';
-    b.addEventListener('click', (e) => { e.stopPropagation(); openClue(clue.id); });
+    b.title = (ZONE_NAME_BY_KEY[zone] || '') + ' · ' + (list.length > 1 ? list.length + ' 条线索' : (lead.label || ''));
+    b.innerHTML = '<span class="ico">' + escText(lead.icon || '·') + '</span><i class="tick">✓</i>'
+      + (list.length > 1 ? '<em class="cnt">' + list.length + '</em>' : '');
+    b.addEventListener('click', (e) => { e.stopPropagation(); openClue(lead.id); });
     host.appendChild(b);
   }
 }
@@ -1927,7 +1936,9 @@ function renderClues() {
   const chips = document.getElementById('evChips');
   if (!chips) return;
   chips.innerHTML = '';
-  for (const clue of currentClues) {
+  const order = ZONES.map((z) => z.key);
+  const sorted = currentClues.slice().sort((a, b) => order.indexOf(a.zone) - order.indexOf(b.zone));
+  for (const clue of sorted) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'ev-chip' + (clue.explored ? ' done' : '');
@@ -1957,6 +1968,9 @@ function worldLineText() {
   }
   if (w.taste && Array.isArray(w.taste.actions) && w.taste.actions.length > 0) {
     parts.push('爱做：' + w.taste.actions.slice(0, 3).join('、'));
+  }
+  if (Array.isArray(w.taste.idle) && w.taste.idle.length > 0) {
+    parts.push('很久没去：' + w.taste.idle.map((z) => (z.days === null ? z.name + '（没去过）' : z.name + '（' + z.days + ' 天）')).join('、'));
   }
   if (Array.isArray(w.walked) && w.walked.length > 0) parts.push('今天走过：' + w.walked.join(' → '));
   if (w.source !== 'model') {
@@ -2030,7 +2044,8 @@ function layoutTags() {
     d.title = '点击查看这处的线索';
     d.addEventListener('click', (e) => {
       e.stopPropagation();
-      const clue = currentClues.find((c) => c.zone === z.key);
+      const clue = currentClues.find((c) => c.zone === z.key && !c.explored)
+        || currentClues.find((c) => c.zone === z.key);
       if (clue) openClue(clue.id);
     });
     host.appendChild(d);

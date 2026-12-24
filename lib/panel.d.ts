@@ -3,7 +3,7 @@ import type { PluginContext } from './core/types.js';
 import type { Tracer } from './tracing/tracer.js';
 import type { JsonlStore } from './memory/store.js';
 import type { ChatLog } from './ui/host/chat_log.js';
-import type { DebugLog } from './memory/debug_log.js';
+import { type DebugLog } from './memory/debug_log.js';
 import type { PersonaRuntime } from './memory/persona_runtime.js';
 import type { PeopleRuntime } from './memory/people_runtime.js';
 import type { AliasStore } from './memory/alias.js';

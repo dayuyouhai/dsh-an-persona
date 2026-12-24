@@ -1,12 +1,13 @@
 import { type LifeStateView } from './life_state.js';
 import { type ActionKind } from './world_routines.js';
-export { ROUTINES, actionKindOf, routineFor, type ActionKind, type RoutineItem, type RoutineTables } from './world_routines.js';
+export { ROUTINES, actionKindOf, routineFor, routinePair, type ActionKind, type RoutineItem, type RoutineTables } from './world_routines.js';
 export type ZoneId = 'mountain' | 'study' | 'home' | 'work' | 'play' | 'beach';
 export declare const ZONES: ZoneId[];
 export declare const ZONE_META: Record<ZoneId, {
     name: string;
     area: string;
 }>;
+export declare const ZONE_SIGHTS: Record<ZoneId, string[]>;
 export interface WorldNews {
     title: string;
     source: string;
@@ -49,6 +50,7 @@ export declare function tempOf(text: string): string;
 export declare const TASTE_HALF_LIFE_DAYS = 7;
 export declare const TASTE_THRESHOLD = 1.5;
 export declare const TASTE_WINDOW_DAYS = 60;
+export declare const IDLE_DAYS = 3;
 export interface WorldTaste {
     zones: Array<{
         zone: ZoneId;
@@ -57,6 +59,11 @@ export interface WorldTaste {
     actions: string[];
     kinds: ActionKind[];
     topics: string[];
+    idle?: Array<{
+        zone: ZoneId;
+        name: string;
+        days: number | null;
+    }>;
     hint?: string;
 }
 export declare const EMPTY_TASTE: WorldTaste;
@@ -96,9 +103,13 @@ export declare function worldNewsFromHits(hits: ReadonlyArray<{
     snippet?: string;
     publishedAt?: string;
 }>): WorldNews[];
+export declare const ISLAND_MIN = 6;
+export declare const ISLAND_MAX = 12;
+export declare const ZONE_CLUE_MAX = 3;
 export declare function normalizeIslandOutput(raw: unknown, news: WorldNews[], newsDay: string | undefined, today: string): {
     clues?: LifeClue[];
     error?: string;
+    missingAsk?: boolean;
 };
 export interface ResolvedWorldGo {
     zone: ZoneId;

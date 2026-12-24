@@ -27,6 +27,7 @@ export interface PipelineWiringDeps {
     onOwnerRecall?: PipelineDeps['onOwnerRecall'];
     ownWords?: PipelineDeps['ownWords'];
     learn?: PipelineDeps['learn'];
+    search?: PipelineDeps['search'];
     reasoner: PipelineDeps['reasoner'];
     scope?: PipelineDeps['scope'];
     reasonerName: () => string;

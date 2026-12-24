@@ -1,4 +1,5 @@
 import type { LearnRuntime } from './learn_runtime.js';
+import type { SearchOnceResult } from '../core/search_types.js';
 import type { LifeSearchIntent } from '../llm/life_intent.js';
 import type { LifeCaseStore } from '../memory/life_case_store.js';
 export interface LifeSearchDeps {
@@ -19,5 +20,6 @@ export interface LifeSearchRuntime {
         code: string;
         message?: string;
     }>;
+    runOnce(intent: Pick<LifeSearchIntent, 'query'>, maxSearchesPerDay: number): Promise<SearchOnceResult>;
 }
 export declare function createLifeSearch(deps: LifeSearchDeps): LifeSearchRuntime;

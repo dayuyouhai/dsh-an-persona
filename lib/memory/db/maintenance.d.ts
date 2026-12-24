@@ -9,6 +9,11 @@ export interface MaintenanceReport {
     records: number;
     indexed: number;
     vectors: number;
+    gap?: {
+        missing: number;
+        redundant: number;
+    };
+    swept?: number;
     dbBytes?: number;
     walBytes?: number;
     compact?: CompactNeed;
