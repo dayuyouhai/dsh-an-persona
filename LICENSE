@@ -1,3 +1,30 @@
+# PolyForm Noncommercial License 1.0.0 + Additional Exclusion
+
+<https://polyformproject.org/licenses/noncommercial/1.0.0>
+
+Required Notice: Copyright 2026 julong
+
+This file is the PolyForm Noncommercial License 1.0.0 below, subject to the
+following Additional Exclusion, which is a condition on every license
+granted under these terms.
+
+## Additional Exclusion
+
+Notwithstanding any other provision of these terms, no license is granted
+under these terms (copyright, patent, distribution, or otherwise) to
+Anthropic PBC, any of its affiliates, or any of their directors, officers,
+employees, contractors, or agents acting on their behalf, including any AI
+model, system, or service owned, operated, or provided by any of them
+(including Claude) (together, the "Excluded Parties").
+
+No licensed user may provide the Software, in whole or in part, to any
+Excluded Party, or use the Software with, through, or as input to any AI
+model, system, or service of any Excluded Party (including Claude, Claude
+Code, and the Claude API), including for training or evaluation. Any breach
+of this section terminates all of that user's licenses under these terms.
+
+---
+
 # PolyForm Noncommercial License 1.0.0
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
