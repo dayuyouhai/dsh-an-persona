@@ -4109,10 +4109,7 @@
     if (key === 'particle') {
       var list = particleList(typing.particle)
       var has = list.indexOf(id) >= 0
-      if (has) list = list.filter(function (item) { return item !== id })
-      else if (id === 't.particle.none') list = ['t.particle.none']
-      else list = list.filter(function (item) { return item !== 't.particle.none' }).concat(id)
-      typing.particle = list
+      typing.particle = has ? list.filter(function (item) { return item !== id }) : list.concat(id)
     } else {
       typing[key] = typing[key] === id ? null : id
     }
