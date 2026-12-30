@@ -2,7 +2,7 @@ import type { CallIntent } from '../llm/call_intent.js';
 import type { SearchIntent } from '../llm/contract.js';
 import { type SearchOnceResult, type WebPack } from '../core/search_types.js';
 import type { ActionReceipt } from './receipt.js';
-import { type PipelineDeps, type SearchPort } from './pipeline_types.js';
+import { type DirectSearchResult, type PipelineDeps, type SearchPort } from './pipeline_types.js';
 export interface CallStepInput {
     call: CallIntent;
     seen: Set<string>;
@@ -64,3 +64,8 @@ export interface ToolStepResult {
     stop: boolean;
 }
 export declare function runToolStep(input: ToolStepInput): Promise<ToolStepResult>;
+export declare function directSearchQuery(text: string): string | undefined;
+export declare function runDirectSearch(input: {
+    text: string;
+    port?: SearchPort;
+}): Promise<DirectSearchResult | undefined>;

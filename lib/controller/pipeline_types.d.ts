@@ -28,7 +28,7 @@ import type { TriageIntent } from '../core/life_triage.js';
 import type { LifePatch } from '../core/life_state.js';
 import type { LifeStateApplyContext } from './life_state_runtime.js';
 import type { ReplyDecision } from '../behavior/reply_mood.js';
-import type { SearchOnceResult } from '../core/search_types.js';
+import type { SearchOnceResult, WebPack } from '../core/search_types.js';
 export interface FeedInput {
     text: string;
     attachments?: PromptAttachment[];
@@ -97,6 +97,11 @@ export declare const STOP_HINTS: {
 };
 export interface SearchPort {
     searchOnce(query: string): Promise<SearchOnceResult>;
+}
+export interface DirectSearchResult {
+    lastSearch?: SearchOnceResult;
+    webPack?: WebPack;
+    note?: string;
 }
 export interface PipelineDeps {
     tracer: Tracer;
