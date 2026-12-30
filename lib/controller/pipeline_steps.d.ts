@@ -26,7 +26,8 @@ export declare function runCallStep(input: CallStepInput): Promise<CallStepResul
 export interface SearchStepInput {
     intent: SearchIntent;
     port?: SearchPort;
-    lastSearch?: SearchOnceResult;
+    seen?: Set<string>;
+    stopPushed?: number;
     rounds: number;
     hardCeil: number;
 }
@@ -34,6 +35,7 @@ export interface SearchStepResult {
     note?: string;
     stop: boolean;
     rounds: number;
+    stopPushed: number;
     lastSearch?: SearchOnceResult;
     webPack?: WebPack;
 }
